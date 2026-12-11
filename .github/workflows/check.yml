@@ -82,6 +82,7 @@ jobs:
           gh release download -R hardcraft-ai/pcbcraft -p pcbcraft-linux-x86_64.tar.gz -D "$RUNNER_TEMP"
           mkdir -p "$RUNNER_TEMP/bin"
           tar xzf "$RUNNER_TEMP/pcbcraft-linux-x86_64.tar.gz" -C "$RUNNER_TEMP/bin"
+          chmod +x "$RUNNER_TEMP/bin/"*     # releases up to v0.1.0 were packed without the mode
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: every sheet is drawn and up to date
         working-directory: modulecraft
