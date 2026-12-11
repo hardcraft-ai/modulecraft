@@ -258,6 +258,9 @@ def write_meta(m, sid, sub, cfg, parts, ports, check, dest):
 
 def module(mid):
     m = load_module(mid)
+    if not any("symbol" in x for x in m.get("circuit", {}).get("parts", [])):
+        raise SystemExit(f"{mid}: no [circuit] with a KiCad symbol for its parts, so there is no sheet to draw "
+                         "(FORMAT.md: The circuit as a KiCad sheet)")
     with tempfile.TemporaryDirectory() as work:
         sid, sub, top, cfg, parts, ports, out, check = draw(m, work)
         dest = m["_dir"]                                 # beside its module.toml, in whichever registry it is

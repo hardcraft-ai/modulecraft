@@ -7,7 +7,7 @@
     modulecraft check [ID ...]                check modules against the format (all when none named)
     modulecraft new ID                        a module.toml to fill in: in the first MODULECRAFT_PATH folder, else modules/
     modulecraft get ID [DIR]                  copy a module into a project: DIR/modules/ID (DIR: .)
-    modulecraft wire ID CONTROLLER            which controller pin each module pin goes to (a first proposal)
+    modulecraft wire ID CONTROLLER [--connector NAME]   which controller pin each module pin goes to (a first proposal)
     modulecraft sheet ID|FOLDER ... [--force] draw a module's circuit as its KiCad sheet (pcbcraft), beside its module.toml
     modulecraft site OUT [--head FILE]        the web site, into the folder OUT
 
@@ -335,7 +335,7 @@ def cmd_get(mid, dest):
     return 0
 
 
-def cmd_wire(mid, cid):
+def cmd_wire(mid, cid, conn=None):
     """A first proposal of which controller pin each module pin goes to: supply at a level both take, ground, a bus
     the controller has on free pins, plain signals on free GPIOs. The person checks it against the module in hand."""
     m, c = load(mid), load(cid)
@@ -360,9 +360,11 @@ def cmd_wire(mid, cid):
                 bus[kind] = u
                 return take(q), f"{kind}{u}.{role}"
         return None, ""
-    for _, q in pins(m):
-        if any(_ is x for x in m.get("other_connector", [])):
-            continue
+    conns = m.get("connector", [])
+    use = next((x for x in conns if x.get("name") == conn), None) if conn else (conns[0] if conns else None)
+    if conn and not use:
+        raise SystemExit(f"{mid} has no connector {conn}: " + ", ".join(x.get("name", "") for x in conns))
+    for q in (use or {}).get("pins", []):
         k, n = q.get("kind", ""), q["name"].upper()
         to, fn, note = None, "", ""
         if k == "ground":
@@ -391,15 +393,18 @@ def cmd_wire(mid, cid):
         rows.append((q, to, fn, note))
     if isinstance(mio, (int, float)) and abs(mio - cio) > 0.4:
         warn.append(f"logic levels differ: module {mio:g} V, controller {cio:g} V")
-    print(f"{m['name']} → {c['name']}")
+    print(f"{m['name']} → {c['name']}, by its connector {use.get('name')} ({use.get('type', 'header')})")
+    others = [x for x in conns if x is not use]
     print(f"  {'module pin':16s} {'controller pin':18s} as")
     for q, to, fn, note in rows:
         right = f"{to['n']:>3} {to['name']}" if to else ("    -" if note else "    ?  nothing free")
         print(f"  {q.get('n', ''):>3} {q['name']:12s} {right:18s} {fn or note}")
     for w in warn:
         print(f"  warning {w}")
+    for x in others:
+        print(f"  or     by {x.get('name')} ({x.get('type', 'header')}) instead: --connector "{x.get('name')}"; one or the other, not both")
     if m.get("verified") == "no":
-        print("  warning the module's pin order is not checked: read the names printed on it first")
+        print("  warning pin order not checked against the maker or a module in hand: read the names printed on it first")
     print("  a first proposal: move a line to another free pin that can do the same, as the build needs")
     return 0
 
@@ -419,8 +424,9 @@ def main(a):
         return cmd_new(rest[0])
     if c == "get" and rest:
         return cmd_get(rest[0], rest[1] if len(rest) > 1 else ".")
-    if c == "wire" and len(rest) == 2:
-        return cmd_wire(rest[0], rest[1])
+    if c == "wire" and len(rest) >= 2:
+        conn = rest[rest.index("--connector") + 1] if "--connector" in rest[:-1] else None
+        return cmd_wire(rest[0], rest[1], conn)
     if c == "sheet" and rest:
         return subprocess.call([sys.executable, os.path.join(ROOT, "tools", "sheets.py"), "module", *rest])
     if c == "site" and rest:

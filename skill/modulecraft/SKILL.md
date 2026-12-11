@@ -26,7 +26,8 @@ make one.
 
 ## Using one
 
-- **Jumper wires**: `modulecraft wire ID CONTROLLER` proposes which controller pin each module pin goes to (supply at
+- **Jumper wires**: `modulecraft wire ID CONTROLLER` (`--connector NAME` for a board with two ways in, a header
+  and a Qwiic socket) proposes which controller pin each module pin goes to (supply at
   a level both take, ground, a free I²C or UART unit, free GPIOs); give the user that table, moved where their build
   needs. `modulecraft get ID PROJECT/` puts the folder in `PROJECT/modules/ID/`. With a Hardcraft wiring file
   (`wiring.toml`, craftcore/wiring), name it as a part (`[part.x] module = "ID"`) and run `wiring.py`: drawing, checks,
@@ -46,8 +47,19 @@ make one.
      (size, holes, the order of the pads, part values); copy none of the files into the module.
    - When the page and the design files disagree (a socket on one and not the other), they are two revisions: ask
      the user which they have, describe that one, and say the other in `notes`.
+   - Finding the documents: search the web for the maker's guide or pinout page by product number and chip; many
+     makers' guides have a plain-text or "view all" form that reads better than the product page. Read the main
+     chip's datasheet too (its application circuit, its pin table).
+   - Pin order: the order of the printed labels along the edge, from the maker's pinout page, board files or their
+     product photos of that revision (reading the order is a fact; copy no picture). Found there: `verified =
+     "maker"`. Only the labels known, not their order: write the order you believe with `# est`, `verified = "no"`,
+     and tell the user to read it off their module.
    - A number found nowhere is left out (or estimated and marked `# est`), and the gap said in `[sources]`
-     `confidence`. When the main chip is not named, say so; draw no circuit for it rather than guess one.
+     `confidence`; a product size, when the board outline is not published, is the board's size `# est`.
+   - The circuit: from the maker's schematic when published. When it is not but the chip is named, write the usual
+     circuit around it (the chip's application circuit, plus what the guide says the board carries: a regulator, a
+     level shifter, pull-ups of a value) marked as an estimate, so that a sheet can be drawn. When the chip is not
+     named, write no circuit: the module has no sheet then (`sheet` says so), which is fine.
 2. `modulecraft new ID` (maker-part, lower case: `adafruit-bh1750`; an unbranded clone by its print: `gy-bme280`). With
    `MODULECRAFT_PATH` set it goes into the user's own registry; otherwise into the clone of the public one.
 3. Fill in `module.toml` as FORMAT.md in the repository says: pins in printed order with their kinds, supply range,
