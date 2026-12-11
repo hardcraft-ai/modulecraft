@@ -1,0 +1,134 @@
+# The module format
+
+A module is a folder `modules/<id>/`. The id is the maker and the part in lower case, joined by `-`
+(`adafruit-bh1750`, `seeed-grove-sht40`); a board of ours is `hardcraft-…`; an unbranded clone is named for what is
+printed on it (`gy-bme280`). A clone whose pins differ from the original is a module of its own.
+
+```
+modules/<id>/
+  module.toml        what the board is: pins in order, supply, circuit, size, sources
+  <id>.kicad_sch     its circuit as a KiCad sheet, when it has one (drawn by modulecraft sheet)
+  <id>.svg           how the sheet looks
+  sheet.toml         the sheet's ports, version, status and what is still missing
+  photo-*.jpg        our own photos of it, never the maker's
+```
+
+`modulecraft check ID` checks a module against what follows.
+
+## module.toml
+
+```toml
+id = "seeed-grove-sht40"
+name = "Grove SHT40"
+what = "temperature, humidity"
+category = "sensor"             # sensor, controller, output, radio, power, display, input, other
+maker = "Seeed Studio"
+part = "101021032"
+size = [20, 20]                 # mm
+colour = "#2b5fae"              # the board's colour, for the card
+supply = [3.3, 5.0]             # V, the range the module accepts on its supply pin
+io = "supply"                   # logic level: "supply" (follows the supply) or volts
+i2c = ["0x44"]
+verified = "maker"              # pin order from: "maker" (documentation), "module" (checked on one in hand),
+                                # or "no"; a dated note in verified_note
+[[connector]]
+name = "J1"
+type = "grove"                  # header, grove, qwiic, jst-ph, ...
+cable = true                    # the module's own cable: its colours count
+# viewed from the component side with the connector at the bottom, left to right
+pins = [
+  { n = 1, name = "SCL", kind = "clock", wire = "yellow" },
+  { n = 2, name = "SDA", kind = "data", wire = "white" },
+  { n = 3, name = "VCC", kind = "supply", wire = "red" },
+  { n = 4, name = "GND", kind = "ground", wire = "black" },
+]
+```
+
+The rest of the file is what the 3D view and the registry need. Numbers are millimetres, seen from the component
+side, origin at the lower left corner; a number that is an estimate carries `# est`, and `[sources]` says where the
+others came from:
+
+```toml
+part3d = [                      # what stands on the board, enough to recognise it
+  { ref = "U1", what = "SHT40", x = 10.0, y = 30.0, w = 1.5, h = 1.5, z = 0.5, colour = "#3a3a3a" },
+]                               # (before the first [table]: TOML puts a key after a table header into that table)
+
+[board]
+size = [20.0, 40.0]
+thickness = 1.6
+colour = "#1f5fa8"
+holes = [ { x = 0.0, y = 10.0, d = 2.2 } ]
+
+[[connector]]                   # as above, and where it is:
+pos = [7.0, 3.0]                # centre of pin 1
+dir = "x"                       # from pin 1 to pin 2: x, -x, y, -y
+pitch = 2.0
+faces = "-y"                    # cable connectors: the side the plug goes in
+
+[[other_connector]]             # drawn, never wired (a second Qwiic socket, an unfitted header)
+
+[circuit]                       # the module's circuit as facts: parts, values, which pins meet
+parts = [ { ref = "U1", part = "SHT40-AD1B", what = "sensor" }, { ref = "C1", value = "100nF" } ]
+nets = [ { net = "3V3", pins = ["U2.VOUT", "C1.1", "U1.3"] } ]
+notes = ["..."]
+
+[sources]
+urls = ["https://..."]
+confidence = { dimensions = "maker's board file", circuit = "maker's schematic" }
+```
+
+Facts only, in our own words and numbers: never a maker's photo, drawing or text. A circuit's topology and values are
+facts; a module whose maker publishes no schematic gets the usual circuit marked as an estimate.
+
+Pin kinds: `supply`, `supply-out` (a module that gives power, like the controller's regulator), `ground`, `clock`,
+`data`, `tx`, `rx`, `out` (driven by the module), `in` (driven into the module), `select`, `nc`.
+
+A controller module adds, per pin, what the processor can do there (`fn = ["i2c1.sda", "uart0.tx", "pwm1.a", ...]`).
+
+## The circuit as a KiCad sheet
+
+A module's `[circuit]` is the circuit on the little board; with a KiCad symbol for each part, and its `sheet` key
+saying how it is laid out, `modulecraft sheet ID` draws it with PCBCraft as a sheet of its own:
+
+```toml
+[circuit]
+sheet = { style = "labels", omit = ["J1", "D1", "R1"], rename = { VCC = "VIN" }, internal = ["3V3"],
+          mirror = ["IC1"], noconnect = ["U2.4"], place = ["U2.1@60.96,60.96", "C2.1@45.72,63.5/90"] }
+parts = [
+  { ref = "U2", part = "AP2112K-3.3", symbol = "Regulator_Linear:AP2112K-3.3" },
+  { ref = "C2", value = "10uF", symbol = "Device:C", footprint = "Capacitor_SMD:C_0805_2012Metric" },
+  { ref = "Q1", part = "BSS138 x2", symbol = "Transistor_FET:Q_Dual_NMOS_S1G1D2S2G2D1",
+    pins = { S1 = "1", G1 = "2", D2 = "3", S2 = "4", G2 = "5", D1 = "6" } },
+]
+```
+
+- `omit`: the module's connectors and what a board of ours does not want (a power LED). The nets that
+  reached an omitted part become the ports.
+- `ports`: ports beyond those, `internal`: nets that stay inside although they reached a connector.
+- `rename`: a net's name on the sheet.
+- `pins`: the module's pin names as the symbol numbers them.
+- `place`: where the parts stand, as `pcbcraft schematic move` takes them: a pin at a point (mm, y
+  down), `/90` to turn. Supplies up, ground down, signals left to right.
+- `headings`: a heading over each group, `"Words@x,y"` in the same frame as `place`.
+- `mirror`, `noconnect`, `style` (`wires` or `labels`): as pcbcraft's commands of those names.
+- `rewire_max` (20.32 mm): labels a wire this short or shorter can stand for become wires; `edges = false` leaves
+  the ports by their pins instead of taking them out to the sheet's edge.
+
+## What a sheet is made of
+
+Only symbols and footprints of KiCad's own libraries, and where KiCad has none, ours in
+[craftcore/kicad](https://github.com/hardcraft-ai/craftcore/tree/main/kicad). The sheet file carries its symbols inside, so it opens anywhere. A footprint
+of ours must be copied into the project with it: `sheet.toml` lists it under `missing` when there is
+none yet.
+
+Ports are named for what they carry (`VIN`, `SCL_HOST`, `SDA_HOST`, `SIG`). Ground is the one global
+net (`GND`). A supply is a port, never a global name: a sheet's `VCC` must not join a board's `VCC`
+behind its back.
+
+`status` says how far a sheet is trusted:
+
+| status | meaning |
+| --- | --- |
+| drawn | drawn from a module's circuit, not yet built on a board of ours |
+| built | on a board of ours that was made and powered |
+| tested | on a board that passed its tests, with the test named in `sheet.toml` |

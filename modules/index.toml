@@ -1,0 +1,10 @@
+# The sheets of the archive (tools/sheets.py index). sha256: the first 16 hex of the .kicad_sch.
+archive = "hardcraft"
+sheets = [
+  { id = "adafruit-bh1750", name = "BH1750 STEMMA QT", version = "0.1.0", status = "drawn", ports = ["VIN", "SCL_HOST", "SDA_HOST"], sha256 = "f468640c4903f2af" },
+  { id = "adafruit-ics43434", name = "ICS-43434 I2S mic", version = "0.1.0", status = "drawn", ports = ["3V3", "BCLK", "DATA", "WS", "SELECT"], sha256 = "00c502713160d832" },
+  { id = "gy-bme280", name = "GY-BME280", version = "0.1.0", status = "drawn", ports = ["VIN", "SCL_HOST", "SDA_HOST"], sha256 = "a7c50fce58de3773" },
+  { id = "hardcraft-ir-tx", name = "IR transmitter", version = "0.1.0", status = "drawn", ports = ["5V", "SIG"], sha256 = "6dbc9cefd04df043" },
+  { id = "seeed-grove-sht40", name = "Grove SHT40", version = "0.1.0", status = "drawn", ports = ["VIN", "SCL_HOST", "SDA_HOST"], sha256 = "9aa4e9c1509e3c17" },
+  { id = "vishay-tsop38238", name = "TSOP38238", version = "0.1.0", status = "drawn", ports = ["VS_IN", "OUT"], sha256 = "b6fed5e9a61d276f" },
+]
