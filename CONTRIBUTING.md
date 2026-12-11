@@ -11,5 +11,9 @@ A module here is used by projects that will plug a real board into it, so a wron
   hand (with a dated `verified_note`), `"no"` otherwise. Never `"module"` without a module.
 - **Photos are your own**, taken on your bench: `photo-*.jpg` in the module's folder.
 - **`modulecraft check` is clean** before a pull request; a sheet is drawn with `modulecraft sheet`, not by hand.
+- **The checks of a pull request** (`.github/workflows/check.yml`) run the same on every module: `check`, the site
+  built from them, and every sheet drawn again with KiCad and the latest pcbcraft. A sheet that draws otherwise than
+  the one committed fails; the run keeps the sheets as drawn, to look at. The site is published from main once a
+  commit's checks have passed.
 - One module per pull request, its folder only. Written by you or by your AI assistant; say which assistant if one did
   the work.
