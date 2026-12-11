@@ -11,6 +11,7 @@ ways to use it.
 python3 tools/modulecraft.py list                        # what there is
 python3 tools/modulecraft.py show seeed-grove-sht40      # one module
 python3 tools/modulecraft.py get seeed-grove-sht40 my-build/   # a copy into a project: my-build/modules/<id>/
+python3 tools/modulecraft.py wire seeed-grove-sht40 raspberrypi-pico-w   # which controller pin each pin goes to
 python3 tools/modulecraft.py new acme-thermo-probe       # a module.toml to fill in
 python3 tools/modulecraft.py check                       # every module against the format
 python3 tools/modulecraft.py sheet adafruit-bh1750       # its circuit as a KiCad sheet (needs pcbcraft)
@@ -34,8 +35,10 @@ this repository).
 
 ## Your own modules
 
-Modules of your own or your company's stay out of this registry: keep them in a folder and name it in
-`MODULECRAFT_PATH` (colon separated). The tool reads those folders first, then this one. `new` writes into the first.
+Modules of your own or your company's stay out of this registry: keep them in a registry of your own, laid out as
+`modules/` is (`REGISTRY/<id>/module.toml`), and name it in `MODULECRAFT_PATH` (colon separated). Every command reads
+those registries first, then this one; `new` writes into the first, and `sheet` draws a module's sheet into its own
+folder, wherever that is. A module there with a public id wins.
 
 ## Making a module
 

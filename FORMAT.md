@@ -15,6 +15,11 @@ modules/<id>/
 
 `modulecraft check ID` checks a module against what follows.
 
+A registry of one's own (named in `MODULECRAFT_PATH`) is laid out the same way: `REGISTRY/<id>/module.toml`.
+A part KiCad has no symbol for gets one drawn from its datasheet into a `.kicad_sym` file in the module's folder,
+named by the file: `symbol = "veml7700:VEML7700"` for `veml7700.kicad_sym`. A generic connector never stands in
+for a chip.
+
 ## module.toml
 
 ```toml
@@ -33,7 +38,7 @@ verified = "maker"              # pin order from: "maker" (documentation), "modu
                                 # or "no"; a dated note in verified_note
 [[connector]]
 name = "J1"
-type = "grove"                  # header, grove, qwiic, jst-ph, ...
+type = "grove"                  # header, grove, qwiic (also STEMMA QT), jst-ph, ...
 cable = true                    # the module's own cable: its colours count
 # viewed from the component side with the connector at the bottom, left to right
 pins = [
@@ -109,6 +114,8 @@ parts = [
 - `pins`: the module's pin names as the symbol numbers them.
 - `place`: where the parts stand, as `pcbcraft schematic move` takes them: a pin at a point (mm, y
   down), `/90` to turn. Supplies up, ground down, signals left to right.
+- Finding numbers for `place`: draw once without it, look at `<id>.svg`, and read where each part stands with
+  `pcbcraft schematic <id>.kicad_sch --json` (mm on the sheet, y down); a grid of 2.54 mm keeps pins on KiCad's grid.
 - `headings`: a heading over each group, `"Words@x,y"` in the same frame as `place`.
 - `mirror`, `noconnect`, `style` (`wires` or `labels`): as pcbcraft's commands of those names.
 - `rewire_max` (20.32 mm): labels a wire this short or shorter can stand for become wires; `edges = false` leaves
@@ -117,7 +124,7 @@ parts = [
 ## What a sheet is made of
 
 Only symbols and footprints of KiCad's own libraries, and where KiCad has none, ours in
-[craftcore/kicad](https://github.com/hardcraft-ai/craftcore/tree/main/kicad). The sheet file carries its symbols inside, so it opens anywhere. A footprint
+[craftcore/kicad](https://github.com/hardcraft-ai/craftcore/tree/main/kicad) or the module's own `.kicad_sym`. The sheet file carries its symbols inside, so it opens anywhere. A footprint
 of ours must be copied into the project with it: `sheet.toml` lists it under `missing` when there is
 none yet.
 

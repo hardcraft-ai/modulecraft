@@ -5,13 +5,15 @@
     modulecraft list [--json]                 the modules there are, one line each
     modulecraft show ID                       one module: what it is, its pins, its sheet
     modulecraft check [ID ...]                check modules against the format (all when none named)
-    modulecraft new ID                        a module.toml to fill in, in modules/ID/
+    modulecraft new ID                        a module.toml to fill in: in the first MODULECRAFT_PATH folder, else modules/
     modulecraft get ID [DIR]                  copy a module into a project: DIR/modules/ID (DIR: .)
-    modulecraft sheet ID ... [--force]        draw a module's circuit as its KiCad sheet (pcbcraft)
+    modulecraft wire ID CONTROLLER            which controller pin each module pin goes to (a first proposal)
+    modulecraft sheet ID|FOLDER ... [--force] draw a module's circuit as its KiCad sheet (pcbcraft), beside its module.toml
     modulecraft site OUT [--head FILE]        the web site, into the folder OUT
 
-Modules are read from modules/ beside this tool, and from each folder named in MODULECRAFT_PATH
-(colon separated) before it: an organisation keeps its own modules there, apart from the public ones.
+Modules are read from each folder named in MODULECRAFT_PATH (colon separated), then from modules/ beside this tool.
+A registry is laid out as modules/ is: one folder per module, REGISTRY/<id>/module.toml. An organisation keeps its own
+modules in a registry of its own, apart from the public ones; a module there with a public id wins.
 """
 import json
 import os
@@ -48,7 +50,7 @@ def find(mid):
 def load(mid):
     p = find(mid)
     if not p:
-        raise SystemExit(f"no module {mid} in " + ", ".join(dirs()))
+        raise SystemExit(f"no module {mid}: looked for <folder>/{mid}/module.toml in " + ", ".join(dirs()))
     with open(p, "rb") as f:
         m = tomllib.load(f)
     m["_file"] = p
@@ -129,6 +131,11 @@ def check(m, folder_id):
     for k in ("id", "name", "what", "category", "maker", "supply", "verified", "sources"):
         if k not in m:
             err.append(f"no {k}")
+    for k in ("name", "what", "maker"):
+        if k in m and not str(m[k]).strip():
+            err.append(f"{k} is empty")
+    if "i2c" in m and not (isinstance(m["i2c"], list) and all(re.match(r"^0x[0-9A-Fa-f]{2}$", str(x)) for x in m["i2c"])):
+        err.append('i2c: a list of addresses, ["0x44"]')
     if m.get("id") != folder_id:
         err.append(f"id {m.get('id')!r} is not its folder's name {folder_id!r}")
     if not ID_RE.match(folder_id):
@@ -142,8 +149,11 @@ def check(m, folder_id):
     s = m.get("supply")
     if s is not None and not (isinstance(s, list) and len(s) == 2 and s[0] <= s[1]):
         err.append("supply: [lowest, highest] in volts")
-    if not (m.get("board") or {}).get("size") and not m.get("size"):
+    size = (m.get("board") or {}).get("size") or m.get("size")
+    if not size:
         err.append("no size: [width, height] in mm")
+    elif not all(isinstance(v, (int, float)) and v > 0 for v in size):
+        err.append(f"size {size}: width and height in mm, both above 0 (an estimate marked # est is better than none)")
     if not m.get("connector"):
         err.append("no [[connector]]")
     for c in m.get("connector", []) + m.get("other_connector", []):
@@ -173,7 +183,9 @@ def check(m, folder_id):
         note.append("circuit without symbols: no KiCad sheet can be drawn from it")
     for x in circ.get("parts", []):
         if "symbol" in x and x.get("part") and not x.get("lcsc") and x.get("ref", "").startswith(("U", "IC", "Q")):
-            note.append(f"{x['ref']} {x['part']}: no lcsc number")
+            note.append(f"{x['ref']} {x['part']}: no lcsc number (find it with sourcecraft lookup, or on lcsc.com)")
+        if str(x.get("symbol", "")).startswith("Connector_Generic:") and x.get("ref", "")[:1] not in ("J", "P"):
+            err.append(f"{x['ref']}: a generic connector stands in for a part; give it a symbol (a .kicad_sym in the module's folder)")
     src = m.get("sources", {})
     if not src.get("urls"):
         err.append("sources: no urls; every number comes from somewhere")
@@ -187,6 +199,11 @@ def check(m, folder_id):
             err.append("sheet.toml without its .kicad_sch")
         for x in st.get("missing", []):
             note.append(f"sheet: {x}")
+        with open(st_path) as f:          # the check pcbcraft ran when the sheet was drawn, kept as comments
+            erc = [ln.strip("# ").strip() for ln in f if ln.lstrip("# ").startswith("error")]
+        for x in erc:
+            if "not driven" not in x:      # a supply comes in through a port: KiCad cannot see it driven, as expected
+                note.append(f"sheet erc: {x}")
     return err, note
 
 
@@ -224,17 +241,22 @@ def cmd_show(mid):
     if s["supply"]:
         print(f"  supply {s['supply'][0]}-{s['supply'][1]} V, logic {s['io'] if s['io'] != 'supply' else 'at the supply'}")
     print(f"  speaks {', '.join(s['buses']) or '-'}" + (f", I2C at {', '.join(s['i2c'])}" if s["i2c"] else ""))
+    print("  connector pin  name       kind        can be")
     for c, q in pins(m):
-        print(f"  {c.get('name', ''):6s} {q.get('n', ''):>3}  {q['name']:10s} {q.get('kind', '')}")
+        extra = f"{q['volts']:g} V" if q.get("volts") else ", ".join(q.get("fn", []))
+        print(f"  {c.get('name', ''):9s} {q.get('n', ''):>3}  {q['name']:10s} {q.get('kind', ''):11s} {extra}")
     if s["sheet"]:
-        print(f"  sheet {mid}.kicad_sch v{s['sheet']['version']} ({s['sheet']['status']}), ports {', '.join(s['sheet']['ports'])}")
+        print(f"  sheet {s['sheet']['status']} v{s['sheet']['version']}, ports {', '.join(s['sheet']['ports'])}")
+        print(f"        {os.path.join(m['_dir'], mid + '.kicad_sch')}")
+        print(f"        {os.path.join(m['_dir'], mid + '.svg')} (how it looks)")
     print(f"  file  {m['_file']}")
     return 0
 
 
 TEMPLATE = '''# {name}: one line on what the board is and what it carries.
 # Every number comes from the maker's documentation or a module in hand: say which under [sources].
-# A number estimated (from a photo, a seller's drawing) carries "# est" at its end.
+# A number estimated (from a photo, a seller's drawing) carries "# est" at its end. A number nowhere to be found is
+# left out, and the gap said under [sources] confidence. FORMAT.md has every field.
 id = "{id}"
 name = "{name}"
 what = ""                       # what it senses or does, in a few words: "temperature, humidity"
@@ -246,25 +268,35 @@ supply = [3.3, 5.0]             # lowest and highest supply, V
 io = "supply"                   # logic level, V, or "supply" when it follows the supply
 # i2c = ["0x44"]                # addresses it can take, the default first
 verified = "no"                 # maker: pin order from the maker; module: checked on a module in hand; no
+# verified_note = "checked on a module wired to a Pico W, 11 Dec 2026"
+part3d = [                      # what stands on the board, enough to recognise it (x, y: centre, mm)
+  # {{ ref = "U1", what = "", x = 0.0, y = 0.0, w = 2.0, h = 2.0, z = 0.8, colour = "#222222" }},
+]
 
 [board]
 size = [0.0, 0.0]
 thickness = 1.6
+# colour = "#1d4f8a"
+# holes = [ {{ x = 2.5, y = 2.5, d = 2.5 }} ]
 
 [[connector]]
 name = "J1"
-type = "header"                 # header, grove, stemma-qt
-pos = [0.0, 0.0]                # pin 1, mm from the board's bottom left corner
-dir = "x"                       # the way the pins run
+type = "header"                 # header, grove, qwiic (also STEMMA QT), jst-ph, ...
+pos = [0.0, 0.0]                # centre of pin 1, mm from the board's lower left corner, component side up
+dir = "x"                       # from pin 1 to pin 2: x, -x, y, -y
 pitch = 2.54
-pins = [
+pins = [                        # kinds: supply, supply-out, ground, clock, data, tx, rx, in, out, io, select, special, nc
   {{ n = 1, name = "VIN", kind = "supply" }},
-  {{ n = 2, name = "GND", kind = "ground" }},
+  {{ n = 2, name = "3V3", kind = "supply-out" }},   # a regulator's output brought out
+  {{ n = 3, name = "GND", kind = "ground" }},
 ]
 
+# [[other_connector]]           # drawn, never wired: a second Qwiic socket, an unfitted header
+
 # [circuit]                     # the circuit on the board, as facts: parts and nets; a KiCad sheet is drawn from it
-# parts = [ {{ ref = "U1", part = "", what = "", symbol = "LIB:NAME", lcsc = "" }} ]
+# parts = [ {{ ref = "U1", part = "", what = "", symbol = "LIB:NAME", footprint = "LIB:NAME", lcsc = "" }} ]
 # nets = [ {{ net = "VIN", pins = ["J1.1", "U1.VDD"] }} ]
+# A part KiCad has no symbol for: a .kicad_sym file in this folder, symbol = "FILE:NAME" (never a generic connector)
 
 [sources]
 urls = []
@@ -299,6 +331,76 @@ def cmd_get(mid, dest):
     if s["sheet"]:
         nets = ",".join(f"{p}=NET" for p in s["sheet"]["ports"])
         print(f"board      pcbcraft schematic sheet BOARD.kicad_sch --add {out}/{mid}.kicad_sch --nets {nets}")
+        print("           NET: the board's net for each port; which rail a supply port takes is the user's choice")
+    return 0
+
+
+def cmd_wire(mid, cid):
+    """A first proposal of which controller pin each module pin goes to: supply at a level both take, ground, a bus
+    the controller has on free pins, plain signals on free GPIOs. The person checks it against the module in hand."""
+    m, c = load(mid), load(cid)
+    cp = [q for _, q in pins(c)]
+    used, rows, warn = set(), [], []
+    def take(q):
+        used.add(q["n"])
+        return q
+    def free(test):
+        return next((q for q in sorted(cp, key=lambda q: q["n"]) if q["n"] not in used and test(q)), None)
+    lo, hi = m.get("supply") or [0, 99]
+    cio = c.get("io") if isinstance(c.get("io"), (int, float)) else 3.3
+    mio = m.get("io")
+    names = {q["name"].upper(): q for _, q in pins(m)}
+    bus = {}                                   # i2c / uart: one unit of the controller for both lines
+    def unit_pin(kind, role, want):
+        for u in range(4):
+            if kind in bus and bus[kind] != u:
+                continue
+            q = free(lambda q: f"{kind}{u}.{role}" in q.get("fn", []))
+            if q and (want is None or free(lambda q: f"{kind}{u}.{want}" in q.get("fn", []))):
+                bus[kind] = u
+                return take(q), f"{kind}{u}.{role}"
+        return None, ""
+    for _, q in pins(m):
+        if any(_ is x for x in m.get("other_connector", [])):
+            continue
+        k, n = q.get("kind", ""), q["name"].upper()
+        to, fn, note = None, "", ""
+        if k == "ground":
+            to = next((x for x in cp if x.get("kind") == "ground" and x["name"].upper() == "GND"), None)
+        elif k == "supply":
+            outs = [x for x in cp if x.get("kind") == "supply-out" and lo <= x.get("volts", 0) <= hi]
+            want = cio if mio == "supply" else (mio if isinstance(mio, (int, float)) else cio)
+            outs.sort(key=lambda x: (abs(x.get("volts", 0) - want), x["n"]))
+            to = outs[0] if outs else None
+            if not to:
+                warn.append(f"{q['name']}: the controller gives no supply in {lo:g}-{hi:g} V")
+        elif k in ("supply-out", "nc"):
+            note = "leave open"
+        elif k == "select":
+            note = "tie to GND or the supply: it chooses an address or a channel"
+        elif m.get("i2c") and n in ("SDA", "SCL"):
+            to, fn = unit_pin("i2c", n.lower(), "scl" if n == "SDA" else "sda")
+        elif n in ("TX", "TXD", "RX", "RXD"):
+            role = "rx" if n.startswith("TX") else "tx"         # the module's TX goes to the controller's RX
+            to, fn = unit_pin("uart", role, "tx" if role == "rx" else "rx")
+        else:
+            to = free(lambda x: "gpio" in x.get("fn", []))
+            if to:
+                take(to)
+                fn = "gpio" if not ({"BCLK", "LRCL", "WS", "DOUT", "DATA"} & {n}) else "gpio (I2S by PIO)"
+        rows.append((q, to, fn, note))
+    if isinstance(mio, (int, float)) and abs(mio - cio) > 0.4:
+        warn.append(f"logic levels differ: module {mio:g} V, controller {cio:g} V")
+    print(f"{m['name']} → {c['name']}")
+    print(f"  {'module pin':16s} {'controller pin':18s} as")
+    for q, to, fn, note in rows:
+        right = f"{to['n']:>3} {to['name']}" if to else ("    -" if note else "    ?  nothing free")
+        print(f"  {q.get('n', ''):>3} {q['name']:12s} {right:18s} {fn or note}")
+    for w in warn:
+        print(f"  warning {w}")
+    if m.get("verified") == "no":
+        print("  warning the module's pin order is not checked: read the names printed on it first")
+    print("  a first proposal: move a line to another free pin that can do the same, as the build needs")
     return 0
 
 
@@ -317,6 +419,8 @@ def main(a):
         return cmd_new(rest[0])
     if c == "get" and rest:
         return cmd_get(rest[0], rest[1] if len(rest) > 1 else ".")
+    if c == "wire" and len(rest) == 2:
+        return cmd_wire(rest[0], rest[1])
     if c == "sheet" and rest:
         return subprocess.call([sys.executable, os.path.join(ROOT, "tools", "sheets.py"), "module", *rest])
     if c == "site" and rest:

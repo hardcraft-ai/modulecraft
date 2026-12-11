@@ -361,7 +361,10 @@ python3 modulecraft/tools/modulecraft.py list</code></pre>
 modulecraft show seeed-grove-sht40</code></pre>
 <p>Or search <a href="/">the catalogue</a>. <code>/modules.json</code> lists them all for a program or an AI.</p>
 <h2>On jumper wires</h2>
-<pre class="koodi"><button class="kopioi" type="button">Copy</button><code>modulecraft get seeed-grove-sht40 my-build/</code></pre>
+<pre class="koodi"><button class="kopioi" type="button">Copy</button><code>modulecraft wire seeed-grove-sht40 raspberrypi-pico-w
+modulecraft get seeed-grove-sht40 my-build/</code></pre>
+<p><code>wire</code> proposes which controller pin each module pin goes to: the supply at a level both take, ground, a
+free I²C or UART unit, free GPIOs for the rest. Move a line where your build needs it, to a pin that can do the same.</p>
 <p>The module lands in <code>my-build/modules/</code>, where <a href="https://github.com/hardcraft-ai/craftcore/tree/main/wiring">Hardcraft
 wiring</a> finds it: name it in <code>wiring.toml</code> and the wiring drawing, its 3D view, the voltage and address checks and
 the firmware's pin header are made from it.</p>
@@ -372,8 +375,10 @@ the firmware's pin header are made from it.</p>
 version and checksum so you can tell later whether the module moved on. Supplies are ports, ground is <code>GND</code>:
 a sheet's <code>VCC</code> never joins your board's behind your back.</p>
 <h2>Your own registry</h2>
-<p>Modules of your own, or your company's, stay out of the public one: keep them in a folder of their own and name it in
-<code>MODULECRAFT_PATH</code>. The tool reads it before the public modules, so a module of yours with the same id wins.</p>
+<p>Modules of your own, or your company's, stay out of the public one: keep them in a registry of your own, laid out
+as the public one is (<code>REGISTRY/&lt;id&gt;/module.toml</code>), and name it in <code>MODULECRAFT_PATH</code>. Every
+command reads it before the public modules, so a module of yours with the same id wins; <code>new</code> writes into it
+and <code>sheet</code> draws a module's sheet into its own folder there.</p>
 <pre class="koodi"><button class="kopioi" type="button">Copy</button><code>export MODULECRAFT_PATH=~/work/modules
 modulecraft new acme-thermo-probe</code></pre>
 <h2>How far to trust a module</h2>

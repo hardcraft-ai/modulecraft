@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """ModuleCraft's sheets: each module's circuit as a KiCad sheet, ready to be dropped into a board as a hierarchical sheet.
 
-    python3 tools/sheets.py module MODULE_ID [--version V]    draw a module's circuit as its sheet
+    python3 tools/sheets.py module ID|FOLDER ...              draw a module's circuit as its sheet, beside its module.toml
     python3 tools/sheets.py modules                           every module that has a [circuit] with symbols
     python3 tools/sheets.py index                             modules/index.toml from the sheets there are
     --force                                                   write the sheet even when its circuit is the same (a new layout)
 
-A module's sheet lives in its folder modules/<id>/, beside module.toml:
+A module is found as modulecraft finds it (MODULECRAFT_PATH first, then modules/), and its sheet is written into the
+module's own folder, in whichever registry that is:
     <id>.kicad_sch   the sheet: its parts, and a hierarchical label for every port
     <id>.svg         how it looks
     sheet.toml       what it is: its ports, parts, where it came from, what is still missing
@@ -44,11 +45,20 @@ def run(*args, ok=(0,)):
 
 
 def load_module(mid):
-    for p in (os.path.join(MODULES, mid, "module.toml"), os.path.join(MODULES, mid + ".toml")):
-        if os.path.exists(p):
-            with open(p, "rb") as f:
-                return tomllib.load(f)
-    raise SystemExit(f"no module {mid}")
+    """A module by id (MODULECRAFT_PATH first, then the public modules) or by its folder's path."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import modulecraft
+    if os.path.isdir(mid) and os.path.exists(os.path.join(mid, "module.toml")):
+        p = os.path.join(os.path.abspath(mid), "module.toml")
+    else:
+        p = modulecraft.find(mid)
+    if not p:
+        raise SystemExit(f"no module {mid}: looked in " + ", ".join(modulecraft.dirs()) +
+                         " (each holds module folders <id>/module.toml)")
+    with open(p, "rb") as f:
+        m = tomllib.load(f)
+    m["_dir"] = os.path.dirname(p)
+    return m
 
 
 def pin_of(part, pin):
@@ -90,7 +100,9 @@ def draw(m, work):
     top = os.path.join(work, "top.kicad_sch")
     run("schematic", "new", top, "--title", m["name"], "--style", cfg.get("style", "wires"))
     with open(os.path.join(work, "sym-lib-table"), "w") as f:
-        f.write(f'(sym_lib_table\n  (version 7)\n  (lib (name "hardcraft")(type "KiCad")(uri "{KICAD_LIB}/hardcraft.kicad_sym")(options "")(descr "Hardcraft"))\n)\n')
+        libs = [("hardcraft", f"{KICAD_LIB}/hardcraft.kicad_sym")]
+        libs += [(x[:-len(".kicad_sym")], os.path.join(m["_dir"], x)) for x in sorted(os.listdir(m["_dir"])) if x.endswith(".kicad_sym")]
+        f.write("(sym_lib_table\n  (version 7)\n" + "".join(f'  (lib (name "{n}")(type "KiCad")(uri "{u}")(options "")(descr "{n}"))\n' for n, u in libs) + ")\n")
     # the parts: the active ones in a row, each passive by the first pin it joins that is already on the sheet
     active = [r for r, p in parts.items() if not p["symbol"].startswith(PASSIVE)]
     passive = [r for r in parts if r not in active]
@@ -194,6 +206,11 @@ def labels(path):
     return {n: k for n, k in re.findall(r'\(hierarchical_label "([^"]+)"\s*\(shape (\w+)\)', s)}
 
 
+def own_libs(m):
+    """Symbol libraries not KiCad's own: ours, and a module's .kicad_sym files (their symbols carry no footprint)."""
+    return {"hardcraft"} | {x[:-len(".kicad_sym")] for x in os.listdir(m["_dir"]) if x.endswith(".kicad_sym")}
+
+
 def toml_str(v):
     return json.dumps(v, ensure_ascii=False)
 
@@ -202,7 +219,7 @@ def write_meta(m, sid, sub, cfg, parts, ports, check, dest):
     kinds = labels(sub)
     conn = {p["name"]: p for c in m.get("connector", []) for p in c.get("pins", [])}
     missing = [f"{r}: no footprint (the symbol has none and none is given)" for r, p in parts.items()
-               if not p.get("footprint") and p["symbol"].startswith("hardcraft:")]
+               if not p.get("footprint") and p["symbol"].split(":")[0] in own_libs(m)]
     lines = [
         "# A sheet of Hardcraft ModuleCraft, drawn by tools/sheets.py from the module named below.",
         f"id = {toml_str(sid)}",
@@ -243,7 +260,7 @@ def module(mid):
     m = load_module(mid)
     with tempfile.TemporaryDirectory() as work:
         sid, sub, top, cfg, parts, ports, out, check = draw(m, work)
-        dest = os.path.join(SHEETS, sid)
+        dest = m["_dir"]                                 # beside its module.toml, in whichever registry it is
         os.makedirs(dest, exist_ok=True)
         old = os.path.join(dest, sid + ".kicad_sch")
         same = False
@@ -260,8 +277,9 @@ def module(mid):
         if svg and (not same or not os.path.exists(os.path.join(dest, sid + ".svg"))):
             with open(os.path.join(dest, sid + ".svg"), "w") as f:
                 f.write(svg)
-        write_meta(m, sid, old, cfg, parts, ports, check, dest)
-    print(f"{sid:20s} {'unchanged' if same else 'drawn'}  ports {', '.join(ports) or '-'}")
+        if not same or not os.path.exists(os.path.join(dest, "sheet.toml")):
+            write_meta(m, sid, old, cfg, parts, ports, check, dest)
+    print(f"{sid:20s} {'unchanged' if same else 'drawn'}  ports {', '.join(ports) or '-'}  in {dest}")
     for x in (check or "").strip().splitlines()[:6]:
         print("   ", x)
 
@@ -299,14 +317,17 @@ FORCE = False
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if x != "--force"]
     FORCE = "--force" in sys.argv
-    if a[:1] == ["module"] and len(a) >= 2:
+    if a[:1] == ["module"] and len(a) >= 2 and not set(a) & {"-h", "--help"}:
+        public = False
         for mid in a[1:]:
             module(mid)
-        index()
+            public |= os.path.dirname(load_module(mid)["_dir"]) == MODULES
+        if public:
+            index()                     # the public registry's index; a registry of one's own keeps none
     elif a[:1] == ["modules"]:
         modules()
     elif a[:1] == ["index"]:
         index()
     else:
         print(__doc__)
-        sys.exit(2)
+        sys.exit(0 if set(a) & {"-h", "--help"} else 2)
