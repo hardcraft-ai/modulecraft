@@ -402,7 +402,7 @@ def cmd_wire(mid, cid, conn=None):
     for w in warn:
         print(f"  warning {w}")
     for x in others:
-        print(f"  or     by {x.get('name')} ({x.get('type', 'header')}) instead: --connector "{x.get('name')}"; one or the other, not both")
+        print(f"  or     by {x.get('name')} ({x.get('type', 'header')}) instead: --connector \"{x.get('name')}\"; one or the other, not both")
     if m.get("verified") == "no":
         print("  warning pin order not checked against the maker or a module in hand: read the names printed on it first")
     print("  a first proposal: move a line to another free pin that can do the same, as the build needs")
