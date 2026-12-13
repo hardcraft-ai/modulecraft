@@ -162,6 +162,8 @@ belong to their makers. Made from the repository on {self.today}.</p>
         (out / "module.scene.json").write_text(json.dumps(wiring3d.module_scene(m), indent=1))
         (out / "top.svg").write_text(self.top_view(m))
         shutil.copy(m["_file"], out / "module.toml")
+        # the same data as JSON, for pages that wire modules in the browser (the craftcore IDE)
+        (out / "module.json").write_text(json.dumps({k: v for k, v in m.items() if not k.startswith("_")}, indent=1))
         self.zip_of(m)
         md = [f"# {m['name']}", "", f"{m.get('what', '')}. Maker: {m.get('maker', '')} {m.get('part', '')}".rstrip(), "",
               f"Module id: `{mid}`. Folder: {GITHUB}/tree/{self.ref}/modules/{mid} (module.toml"
@@ -443,7 +445,7 @@ can load for this work: <a href="{GITHUB}/blob/{self.ref}/skill/modulecraft/SKIL
 <ul>
 <li><a href="/llms.txt">llms.txt</a>: the map of this site; <a href="/llms-full.txt">llms-full.txt</a>: every module in one file.</li>
 <li><a href="/modules.json">modules.json</a>: every module's summary (category, buses, supply, sheet ports, parts with LCSC numbers).</li>
-<li><code>/md/ID.md</code>: one module as Markdown; <code>/modules/ID/module.toml</code>: its data; <code>/get/ID.zip</code>: its folder.</li>
+<li><code>/md/ID.md</code>: one module as Markdown; <code>/modules/ID/module.toml</code>: its data (<code>module.json</code> beside it: the same as JSON); <code>/get/ID.zip</code>: its folder.</li>
 <li>The skill: <a href="{GITHUB}/blob/{self.ref}/skill/modulecraft/SKILL.md">skill/modulecraft/SKILL.md</a>, for an assistant that loads skills.</li>
 </ul>
 <h2>What it should not do</h2>
@@ -457,6 +459,7 @@ can load for this work: <a href="{GITHUB}/blob/{self.ref}/skill/modulecraft/SKIL
 
     def machine(self):
         rows = [dict(s, url=f"https://{self.host}/modules/{i}/", md=f"https://{self.host}/md/{i}.md",
+                     json=f"https://{self.host}/modules/{i}/module.json",
                      zip=f"https://{self.host}/get/{i}.zip") for i, s in self.sums.items()]
         for r in rows:
             r.pop("public", None)

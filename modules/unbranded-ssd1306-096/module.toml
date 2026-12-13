@@ -1,0 +1,48 @@
+# The common unbranded 0.96" OLED: 128 x 64 pixels, SSD1306 driver, I2C on a 4-pin header, about 27 x 28 mm. A
+# regulator and a charge pump on the board, so it takes 3.3 or 5 V. Address 0x3C (a resistor moved on the back gives
+# 0x3D). The pin order is printed on the board and is not the same on every lot: GND VCC SCL SDA is the usual one,
+# VCC GND SCL SDA is sold too. Look at the print before wiring the supply.
+id = "unbranded-ssd1306-096"
+name = "OLED 0.96\""
+what = "display 128 x 64, SSD1306"
+category = "display"
+maker = "unbranded"
+part = "SSD1306 0.96 inch I2C"
+size = [27.3, 27.8]
+colour = "#1f4d8f"
+supply = [3.3, 5.0]
+io = 3.3
+supply_ma = 20                  # about 20 mA with many pixels lit, a few mA dark
+i2c = ["0x3C", "0x3D"]
+verified = "no"
+verified_note = "order GND VCC SCL SDA from a seller's listing; some lots swap GND and VCC: check the print on yours"
+
+part3d = [
+  { ref = "GLASS", what = "display", x = 13.65, y = 14.6, w = 26.7, h = 19.3, z = 1.4, colour = "#101418" },   # est
+]
+
+[board]
+size = [27.3, 27.8]
+thickness = 1.2
+colour = "#1f4d8f"
+holes = [ { x = 2.0, y = 2.0, d = 2.0 }, { x = 25.3, y = 2.0, d = 2.0 }, { x = 2.0, y = 25.8, d = 2.0 }, { x = 25.3, y = 25.8, d = 2.0 } ]   # est
+
+[[connector]]
+name = "J1"
+type = "header"
+pos = [9.84, 26.5]              # est: the header centred on the upper edge, the display below it
+dir = "x"
+pitch = 2.54
+pins = [
+  { n = 1, name = "GND", kind = "ground" },
+  { n = 2, name = "VCC", kind = "supply" },
+  { n = 3, name = "SCL", kind = "clock" },
+  { n = 4, name = "SDA", kind = "data" },
+]
+
+[sources]
+urls = [
+  "https://lcdwiki.com/0.96inch_OLED_Module_MC096GX",
+  "https://wiki.geekworm.com/0.96_inch_OLED_Shield",
+]
+confidence = { dimensions = "seller's outline; holes and header position est", pins = "seller's listing; order varies by lot" }
