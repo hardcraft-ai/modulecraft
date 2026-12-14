@@ -1,0 +1,86 @@
+# Nordic Semiconductor nRF52 DK (PCA10040): an nRF52832 on a development board with its own J-Link (SWD and a USB serial
+# port to the chip's UART on P0.06 and P0.08), four buttons (P0.13-P0.16) and four LEDs (P0.17-P0.20), all active low,
+# and headers laid out as an Arduino Uno's. Drawn here by those headers: the pin numbers are this file's own, in the
+# order of the rows; each pin's name is the chip's pin (P0.nn), its label the Arduino name. Any digital function of the
+# nRF52 routes to any pin; the analog inputs are on their own pins. The pins shared with the buttons and LEDs are kept
+# out of the automatic wiring. The board's supply is 3.0 V (VDD), not 3.3 V. More of P0 is on the board's other
+# headers, not drawn here.
+id = "nordic-nrf52-dk"
+name = "nRF52 DK"
+what = "nRF52832"
+chip = "nRF52832"
+category = "controller"
+maker = "Nordic Semiconductor"
+part = "PCA10040"
+size = [136, 63.5]              # est
+colour = "#1f4f7a"
+controller = true
+usb = "left"
+supply = [1.7, 3.6]             # VDD
+io = 3.0
+verified = "no"
+
+[board]
+size = [136, 63.5]              # est
+thickness = 1.6
+colour = "#1f4f7a"
+
+# The Arduino rows, seen from the top with the USB connector to the left
+[[connector]]
+name = "upper"
+type = "header"
+edge = "top"
+pos = [62, 58.4]                   # est
+dir = "x"
+pitch = 2.54
+pins = [
+  { n = 1, name = "P0.27", label = "SCL", kind = "io", fn = ["i2c0.sda", "i2c0.scl", "spi0.sck", "spi0.tx", "spi0.rx", "uart0.tx", "uart0.rx", "pwm0", "gpio"] },
+  { n = 2, name = "P0.26", label = "SDA", kind = "io", fn = ["i2c0.sda", "i2c0.scl", "spi0.sck", "spi0.tx", "spi0.rx", "uart0.tx", "uart0.rx", "pwm0", "gpio"] },
+  { n = 3, name = "P0.02", label = "AREF", kind = "io", fn = ["adc0", "i2c0.sda", "i2c0.scl", "spi0.sck", "spi0.tx", "spi0.rx", "uart0.tx", "uart0.rx", "pwm0", "gpio"] },
+  { n = 4, name = "GND", kind = "ground" },
+  { n = 5, name = "P0.25", label = "D13", kind = "io", fn = ["i2c0.sda", "i2c0.scl", "spi0.sck", "spi0.tx", "spi0.rx", "uart0.tx", "uart0.rx", "pwm0", "gpio"] },
+  { n = 6, name = "P0.24", label = "D12", kind = "io", fn = ["i2c0.sda", "i2c0.scl", "spi0.sck", "spi0.tx", "spi0.rx", "uart0.tx", "uart0.rx", "pwm0", "gpio"] },
+  { n = 7, name = "P0.23", label = "D11", kind = "io", fn = ["i2c0.sda", "i2c0.scl", "spi0.sck", "spi0.tx", "spi0.rx", "uart0.tx", "uart0.rx", "pwm0", "gpio"] },
+  { n = 8, name = "P0.22", label = "D10", kind = "io", fn = ["i2c0.sda", "i2c0.scl", "spi0.sck", "spi0.tx", "spi0.rx", "uart0.tx", "uart0.rx", "pwm0", "gpio"] },
+  { n = 9, name = "P0.20", label = "D9", kind = "special", note = "LED 4 on the board" },
+  { n = 10, name = "P0.19", label = "D8", kind = "special", note = "LED 3 on the board" },
+  { n = 11, name = "P0.18", label = "D7", kind = "special", note = "LED 2 on the board" },
+  { n = 12, name = "P0.17", label = "D6", kind = "special", note = "LED 1 on the board" },
+  { n = 13, name = "P0.16", label = "D5", kind = "special", note = "button 4 on the board" },
+  { n = 14, name = "P0.15", label = "D4", kind = "special", note = "button 3 on the board" },
+  { n = 15, name = "P0.14", label = "D3", kind = "special", note = "button 2 on the board" },
+  { n = 16, name = "P0.13", label = "D2", kind = "special", note = "button 1 on the board" },
+  { n = 17, name = "P0.12", label = "D1", kind = "io", fn = ["i2c0.sda", "i2c0.scl", "spi0.sck", "spi0.tx", "spi0.rx", "uart0.tx", "uart0.rx", "pwm0", "gpio"] },
+  { n = 18, name = "P0.11", label = "D0", kind = "io", fn = ["i2c0.sda", "i2c0.scl", "spi0.sck", "spi0.tx", "spi0.rx", "uart0.tx", "uart0.rx", "pwm0", "gpio"] },
+]
+
+[[connector]]
+name = "lower"
+type = "header"
+edge = "bottom"
+pos = [72, 5.1]                    # est
+dir = "x"
+pitch = 2.54
+pins = [
+  { n = 19, name = "NC", kind = "nc" },
+  { n = 20, name = "VDD", kind = "supply-out", volts = 3.0, max_ma = 100 },
+  { n = 21, name = "RESET", kind = "special", note = "P0.21 (reset)" },
+  { n = 22, name = "VDD", kind = "supply-out", volts = 3.0, max_ma = 100 },
+  { n = 23, name = "5V", kind = "supply-out", volts = 5.0 },
+  { n = 24, name = "GND", kind = "ground" },
+  { n = 25, name = "GND", kind = "ground" },
+  { n = 26, name = "VIN", kind = "special" },
+  { n = 27, name = "P0.03", label = "A0", kind = "io", fn = ["adc1", "i2c0.sda", "i2c0.scl", "spi0.sck", "spi0.tx", "spi0.rx", "uart0.tx", "uart0.rx", "pwm0", "gpio"] },
+  { n = 28, name = "P0.04", label = "A1", kind = "io", fn = ["adc2", "i2c0.sda", "i2c0.scl", "spi0.sck", "spi0.tx", "spi0.rx", "uart0.tx", "uart0.rx", "pwm0", "gpio"] },
+  { n = 29, name = "P0.28", label = "A2", kind = "io", fn = ["adc4", "i2c0.sda", "i2c0.scl", "spi0.sck", "spi0.tx", "spi0.rx", "uart0.tx", "uart0.rx", "pwm0", "gpio"] },
+  { n = 30, name = "P0.29", label = "A3", kind = "io", fn = ["adc5", "i2c0.sda", "i2c0.scl", "spi0.sck", "spi0.tx", "spi0.rx", "uart0.tx", "uart0.rx", "pwm0", "gpio"] },
+  { n = 31, name = "P0.30", label = "A4", kind = "io", fn = ["adc6", "i2c0.sda", "i2c0.scl", "spi0.sck", "spi0.tx", "spi0.rx", "uart0.tx", "uart0.rx", "pwm0", "gpio"] },
+  { n = 32, name = "P0.31", label = "A5", kind = "io", fn = ["adc7", "i2c0.sda", "i2c0.scl", "spi0.sck", "spi0.tx", "spi0.rx", "uart0.tx", "uart0.rx", "pwm0", "gpio"] },
+]
+
+[sources]
+urls = [
+  "https://docs.nordicsemi.com/bundle/ug_nrf52832_dk/page/UG/dk/intro.html",
+  "https://docs.nordicsemi.com/bundle/ps_nrf52832/page/keyfeatures_html5.html",
+]
+confidence = { pinout = "maker's user guide (Arduino header mapping), to be checked on the board", functions = "nRF52832 product specification: digital functions on any pin, analog inputs on their own", dimensions = "estimated" }
