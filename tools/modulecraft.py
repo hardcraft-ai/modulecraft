@@ -186,6 +186,14 @@ def check(m, folder_id):
             note.append(f"{x['ref']} {x['part']}: no lcsc number (find it with sourcecraft lookup, or on lcsc.com)")
         if str(x.get("symbol", "")).startswith("Connector_Generic:") and x.get("ref", "")[:1] not in ("J", "P"):
             err.append(f"{x['ref']}: a generic connector stands in for a part; give it a symbol (a .kicad_sym in the module's folder)")
+    d = m.get("driver")
+    if d:
+        if not os.path.exists(os.path.join(m["_dir"], str(d.get("name")) + ".c")):
+            err.append(f"driver: no {d.get('name')}.c in the module's folder")
+        names = {q.get("name") for c in m.get("connector", []) for q in c.get("pins", []) if isinstance(q, dict)}
+        err += [f"driver: {k} = {v!r} is no pin of the module" for k, v in d.get("pins", {}).items() if v not in names]
+    if not os.path.exists(os.path.join(m["_dir"], "NOTES.md")):
+        note.append("no NOTES.md: how to use it and what goes wrong, for an AI and a person")
     src = m.get("sources", {})
     if not src.get("urls"):
         err.append("sources: no urls; every number comes from somewhere")
@@ -249,6 +257,12 @@ def cmd_show(mid):
         print(f"  sheet {s['sheet']['status']} v{s['sheet']['version']}, ports {', '.join(s['sheet']['ports'])}")
         print(f"        {os.path.join(m['_dir'], mid + '.kicad_sch')}")
         print(f"        {os.path.join(m['_dir'], mid + '.svg')} (how it looks)")
+    d = m.get("driver")
+    if d:
+        print(f"  driver {os.path.join(m['_dir'], d['name'] + '.c')} (a craftcore module; arguments " + " ".join(f"{k}=" for k in d.get("pins", {})) + ")")
+    notes = os.path.join(m["_dir"], "NOTES.md")
+    if os.path.exists(notes):
+        print(f"  notes {notes} (how to use it, what goes wrong: read them first)")
     print(f"  file  {m['_file']}")
     return 0
 

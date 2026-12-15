@@ -12,7 +12,7 @@ Markdown and JSON for the reader's own AI.
 The 3D views come from craftcore (CRAFTCORE_PATH, default ../craftcore): its viewer, wiring3d.py and three.js
 fetched by its viewer/vendor.sh.
 """
-import argparse, datetime, html, io, json, os, shutil, subprocess, sys, tomllib, zipfile
+import argparse, datetime, html, io, json, os, re, shutil, subprocess, sys, tomllib, zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -37,6 +37,35 @@ e = html.escape
 
 def volts(s):
     return f"{s[0]:g}–{s[1]:g} V" if s else ""
+
+
+def prose(md):
+    """A module's NOTES.md as HTML: paragraphs, lists, bold, code and links are all it uses."""
+    def line(x):
+        x = e(x)
+        x = re.sub(r"`([^`]+)`", r"<code>\1</code>", x)
+        x = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", x)
+        return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', x)
+    out, kind, buf = [], None, []
+    def flush():
+        if buf:
+            out.append(f"<{'li' if kind == 'li' else 'p'}>{line(' '.join(buf))}</{'li' if kind == 'li' else 'p'}>")
+            buf.clear()
+    for l in md.splitlines():
+        if l.startswith("# "):
+            continue
+        new = "li" if l.startswith("- ") else None if not l.strip() else kind or "p"
+        if l.startswith("- ") or not l.strip():
+            flush()
+        if new == "li" and kind != "li":
+            out.append("<ul>")
+        if kind == "li" and new != "li":
+            out.append("</ul>")
+        kind = new
+        if l.strip():
+            buf.append(l[2:] if l.startswith("- ") else l.strip())
+    flush()
+    return "".join(out) + ("</ul>" if kind == "li" else "")
 
 
 class Site:
@@ -216,6 +245,15 @@ belong to their makers. Made from the repository on {self.today}.</p>
             md += ["", "| Net | Pins |", "|---|---|"]
             md += [f"| {n['net']} | {' '.join(n.get('pins', []))} |" for n in circ.get("nets", []) if isinstance(n, dict)]
             md += [""] + [f"- {x}" for x in circ.get("notes", [])] + [""]
+        notes_html, nf = "", Path(m["_dir"]) / "NOTES.md"
+        if nf.exists():
+            text = nf.read_text()
+            for name in re.findall(r"\]\(([a-z0-9_]+\.c)\)", text):
+                shutil.copy(Path(m["_dir"]) / name, out / name)
+            text = text.replace("](../", "](/modules/")
+            notes_html = f'<h2 id="notes">Notes: how to use it, what goes wrong</h2>{prose(text)}'
+            web = re.sub(r"\]\(([a-z0-9_]+\.c)\)", rf"](https://{self.host}/modules/{mid}/\1)", text)
+            md += ["## Notes: how to use it, what goes wrong", ""] + web.splitlines()[1:] + [""]
         sheet, st = "", mc.sheet(m)
         board_use = ""
         if st:
@@ -268,6 +306,7 @@ Photos here are our own, taken when the module is on the bench.</p></div>
 {board_use}
 </div></section>
 <article class="proosa">
+{notes_html}
 <h2 id="pins">Pins</h2>{pins}
 {circuit}
 {sheet}

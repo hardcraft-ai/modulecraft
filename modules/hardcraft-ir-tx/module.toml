@@ -40,6 +40,10 @@ pins = [
 ]
 
 
+[driver]                        # irtx.c, for craftcore
+name = "irtx"
+pins = { pin = "SIG" }      # its argument = the module's pin
+
 [circuit]
 sheet = { omit = ["J1"], place = [
   "R1.1@127,50.8", "D1.2@127,63.5/90", "D2.2@127,78.74/90", "Q1.3@127,93.98",

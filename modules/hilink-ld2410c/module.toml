@@ -48,6 +48,10 @@ pins = [
 ]
 
 
+[driver]                        # ld2410.c, for craftcore
+name = "ld2410"
+pins = { tx = "RX", rx = "TX" }      # its argument = the module's pin
+
 # The module as a part of a circuit: its interface only (what is inside is the maker's).
 [circuit]
 parts = [

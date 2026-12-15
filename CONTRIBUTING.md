@@ -9,7 +9,11 @@ A module here is used by projects that will plug a real board into it, so a wron
   schematic gets the usual circuit, marked as an estimate.
 - **Say how the pin order is known.** `verified = "maker"` from the maker's documents, `"module"` checked on one in
   hand (with a dated `verified_note`), `"no"` otherwise. Never `"module"` without a module.
-- **Photos are your own**, taken on your bench: `photo-*.jpg` in the module's folder.
+- **Photos are your own**, taken on your bench: `photo-*.jpg` in the module's folder
+  (`photo-top.jpg`, seen from above and cut at the board's edges, shows in wiring maps).
+- **What you learned goes into `NOTES.md`**: what went wrong, how it looked, what it was. `**Tested**` says what ran on
+  a real module, and nothing more.
+- **A driver** (`NAME.c`) uses craftcore's `common/hal.h` only, names no board and no pin, and has a test in `tests/`.
 - **`modulecraft check` is clean** before a pull request; a sheet is drawn with `modulecraft sheet`, not by hand.
 - **The checks of a pull request** (`.github/workflows/check.yml`) run the same on every module: `check`, the site
   built from them, and every sheet drawn again with KiCad and the latest pcbcraft. A sheet that draws otherwise than

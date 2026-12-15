@@ -40,6 +40,10 @@ pins = [
   { n = 4, name = "SDA", kind = "data" },
 ]
 
+[driver]                        # ssd1306.c, for craftcore
+name = "ssd1306"
+pins = { sda = "SDA", scl = "SCL", pwr = "VCC" }      # its argument = the module's pin
+
 [sources]
 urls = [
   "https://lcdwiki.com/0.96inch_OLED_Module_MC096GX",

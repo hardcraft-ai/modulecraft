@@ -15,6 +15,15 @@ i2c = ["0x76", "0x77"]
 verified = "no"
 verified_note = "order VIN GND SCL SDA confirmed by a seller; which end VIN is at is not: check the print on yours"
 
+part3d = [                       # all est
+  { ref = "U1", what = "BME280", x = 5.25, y = 9.0, w = 2.5, h = 2.5, z = 0.93, colour = "#c0c0c0" },
+  { ref = "U2", what = "", x = 2.5, y = 5.5, w = 1.6, h = 2.9, z = 1.1, colour = "#1a1a1a" },
+  { ref = "Q1", what = "", x = 5.5, y = 5.0, w = 2.9, h = 1.6, z = 1.1, colour = "#1a1a1a" },
+  { ref = "Q2", what = "", x = 8.3, y = 5.5, w = 1.6, h = 2.9, z = 1.1, colour = "#1a1a1a" },
+  { ref = "R", what = "", x = 5.25, y = 3.4, w = 8.0, h = 1.0, z = 0.45, colour = "#202020" },
+  { ref = "C", what = "", x = 2.0, y = 9.0, w = 2.0, h = 2.0, z = 0.8, colour = "#c8a878" },
+]
+
 [board]
 size = [10.5, 13.0]             # seller's outline; which edge holds the header is est
 thickness = 1.6
@@ -34,14 +43,9 @@ pins = [
   { n = 4, name = "SDA", kind = "data" },
 ]
 
-part3d = [                       # all est
-  { ref = "U1", what = "BME280", x = 5.25, y = 9.0, w = 2.5, h = 2.5, z = 0.93, colour = "#c0c0c0" },
-  { ref = "U2", what = "", x = 2.5, y = 5.5, w = 1.6, h = 2.9, z = 1.1, colour = "#1a1a1a" },
-  { ref = "Q1", what = "", x = 5.5, y = 5.0, w = 2.9, h = 1.6, z = 1.1, colour = "#1a1a1a" },
-  { ref = "Q2", what = "", x = 8.3, y = 5.5, w = 1.6, h = 2.9, z = 1.1, colour = "#1a1a1a" },
-  { ref = "R", what = "", x = 5.25, y = 3.4, w = 8.0, h = 1.0, z = 0.45, colour = "#202020" },
-  { ref = "C", what = "", x = 2.0, y = 9.0, w = 2.0, h = 2.0, z = 0.8, colour = "#c8a878" },
-]
+[driver]                        # bme280.c, for craftcore
+name = "bme280"
+pins = { sda = "SDA", scl = "SCL", pwr = "VIN" }      # its argument = the module's pin
 
 # The usual circuit of these boards. Values are estimates: no maker publishes one. Read yours before copying it.
 [circuit]

@@ -42,6 +42,10 @@ pins = [
 ]
 
 
+[driver]                        # irrx.c, for craftcore
+name = "irrx"
+pins = { pin = "OUT", pwr = "VS" }      # its argument = the module's pin
+
 [circuit]
 sheet = { ports = ["VS_IN", "OUT"], place = [
   "U1.3@120.65,93.98", "R1.2@127,88.9", "C1.1@137.16,96.52",

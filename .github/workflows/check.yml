@@ -38,6 +38,9 @@ jobs:
       - name: every module passes the check
         working-directory: modulecraft
         run: python3 tools/modulecraft.py check
+      - name: the drivers, against simulated parts
+        working-directory: modulecraft
+        run: tests/run.sh
       - name: the site builds
         working-directory: modulecraft
         run: |

@@ -68,6 +68,10 @@ faces = "-x"
 pins = ["GND", "V+", "SDA", "SCL"]
 
 
+[driver]                        # bh1750.c, for craftcore
+name = "bh1750"
+pins = { sda = "SDA", scl = "SCL", pwr = "V+" }      # its argument = the module's pin
+
 # From the maker's published schematic, in our own drawing.
 [circuit]
 sheet = { style = "labels", headings = ["Supply, 3.3 V for the sensor@40.64,50.8", "I2C level shifter, host side left@40.64,86.36", "Light sensor, 0x23 (SJ1 bridged: 0x5C)@124.46,68.58"], omit = ["J1", "J2", "JP1", "R1", "D1"], rename = { VCC = "VIN" }, internal = ["3V3", "ADDR"], mirror = ["IC1"], noconnect = ["U2.4"], note = "No power LED: our boards light nothing they need not.", place = [

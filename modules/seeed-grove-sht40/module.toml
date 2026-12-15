@@ -43,6 +43,10 @@ pins = [
 ]
 
 
+[driver]                        # sht40.c, for craftcore
+name = "sht40"
+pins = { sda = "SDA", scl = "SCL", pwr = "VCC" }      # its argument = the module's pin
+
 [circuit]                       # est: the usual Grove regulator and shifter; only U1's pins are from its datasheet
 sheet = { style = "labels", edges = false, headings = ["Supply, 3.3 V for the sensor@40.64,50.8", "I2C level shifter, host side left@40.64,86.36", "Humidity and temperature, 0x44@124.46,71.12"], omit = ["J1"], rename = { VCC = "VIN" }, place = [
   "U2.3@60.96,60.96", "C2.1@45.72,63.5", "C3.1@83.82,63.5",

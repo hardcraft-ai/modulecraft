@@ -6,7 +6,8 @@ description: Find, use and make small electronic modules (sensor breakouts, radi
 # ModuleCraft
 
 A module is a folder `modules/<id>/`: `module.toml` (pins in the order printed on the board, supply, logic level,
-I²C addresses, size, the circuit as parts and nets, sources), and when drawn, `<id>.kicad_sch` with `sheet.toml`.
+I²C addresses, size, the circuit as parts and nets, sources), and when drawn, `<id>.kicad_sch` with `sheet.toml`;
+`NOTES.md` for you, and for many a driver `NAME.c` that loads into a running craftcore device on any of its chips.
 The public registry is https://github.com/hardcraft-ai/modulecraft, browsable at https://modulecraft.hardcraft.ai;
 `/modules.json` there summarises every module, `/md/<id>.md` is one module as text.
 
@@ -25,6 +26,10 @@ STEMMA QT/Qwiic). Say how far each candidate is trusted (`verified`, and `# est`
 make one.
 
 ## Using one
+
+Read the module's `NOTES.md` first, and the controller chip's in craftcore (`fw-*/NOTES.md`): how to use it, what goes
+wrong and how that looks. When you learn something new with a module in hand, add it there, and say under **Tested**
+what ran.
 
 - **Jumper wires**: `modulecraft wire ID CONTROLLER` (`--connector NAME` for a board with two ways in, a header
   and a Qwiic socket) proposes which controller pin each module pin goes to (supply at

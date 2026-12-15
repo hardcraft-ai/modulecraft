@@ -90,6 +90,28 @@ Pin kinds: `supply`, `supply-out` (a module that gives power, like the controlle
 
 A controller module adds, per pin, what the processor can do there (`fn = ["i2c1.sda", "uart0.tx", "pwm1.a", ...]`).
 
+## The driver and the notes
+
+A module's folder may hold its driver beside its hardware: one `NAME.c`, a module for
+[craftcore](https://github.com/hardcraft-ai/craftcore)'s loader, written to `common/hal.h` only, so that it runs on every
+chip craftcore runs on. `module.toml` says which argument is which pin:
+
+```toml
+[driver]
+name = "sht40"                                          # sht40.c, loaded as sht40.cmod
+pins = { sda = "SDA", scl = "SCL", pwr = "VCC" }        # argument = the module's pin; pwr: fed by a controller's pin
+```
+
+`wiring.py` then writes the command that loads it with a build's own pins. The drivers are tried against simulated
+parts by `tests/run.sh`.
+
+`NOTES.md` is for the AI (and the person) who uses the module: what it is good for, the wiring, what goes wrong and how
+it looks when it does, the driver's commands, and what has been tested on a real one. Short, in our own words, the
+costly mistakes first. The pins and numbers stay in `module.toml`.
+
+A photograph of the module, `photo-top.jpg`, square to the board with the component side up and cut at its edges, takes
+the place of the drawn picture in a wiring map.
+
 ## The circuit as a KiCad sheet
 
 A module's `[circuit]` is the circuit on the little board; with a KiCad symbol for each part, and its `sheet` key
