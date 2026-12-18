@@ -7,7 +7,7 @@
 #include "mod.h"
 
 extern const craft_module_t craft_module_sht40, craft_module_bme280, craft_module_bh1750, craft_module_ld2410, craft_module_irrx,
-    craft_module_irtx, craft_module_ssd1306;
+    craft_module_irtx, craft_module_ssd1306, craft_module_si1151;
 
 static int failures;
 static char said[4096];
@@ -46,6 +46,8 @@ void craft_pin_mode(int pin, int mode) { (void)pin; (void)mode; }
 static const char *part;                                // which one is there
 static uint8_t reg, memory[256], lit[8][128];
 static int x, row, commands;
+static uint8_t si_param[64];
+static double si_white, si_ir;      // counts at HW_GAIN 0, HSIG 0
 
 static uint8_t crc(uint8_t a, uint8_t b) {
     uint8_t c = 0xff, d[] = { a, b };
@@ -72,6 +74,37 @@ bool craft_i2c(int bus, uint8_t addr, const void *w, size_t nw, void *r, size_t 
     if (!strcmp(part, "bh1750")) {
         if (addr != 0x5c) return false;
         if (nr == 2) { in[0] = 0x83; in[1] = 0x90; }    // the datasheet's example: 28067 lux
+        return true;
+    }
+    if (!strcmp(part, "si1151")) {                       // registers, its parameter table and a light of its own
+        if (addr != 0x53) return false;
+        if (nw == 1) reg = out[0];
+        if (nw == 2) {
+            uint8_t r = out[0], v = out[1];
+            memory[r] = v;
+            if (r == 0x0b) {                                // COMMAND
+                uint8_t ctr = memory[0x11] & 0x0f;
+                if (v == 0x00) memory[0x11] = 0;
+                else if (v == 0x01) { memset(si_param, 0, sizeof si_param); memory[0x11] = 0x0f; }
+                else if ((v & 0xc0) == 0x80) { si_param[v & 0x3f] = memory[0x0a]; memory[0x10] = memory[0x0a]; memory[0x11] = (uint8_t)((ctr + 1) & 0x0f); }
+                else if (v == 0x11) {                       // FORCE: channel 0 white, 1 small IR, 24 bits
+                    double k = (double)(1u << (si_param[0x03] & 15)) / (si_param[0x03] & 0x80 ? 14.5 : 1.0);
+                    double w = si_white * k, i = si_ir * k;
+                    if (w > 8000000) { memory[0x11] = 0x12 | 0x10; }       // CMD_ERR, the ADC ran over
+                    else {
+                        int32_t a = (int32_t)(w + 0.5), b = (int32_t)(i + 0.5);
+                        uint8_t o[6] = { (uint8_t)(a >> 16), (uint8_t)(a >> 8), (uint8_t)a, (uint8_t)(b >> 16), (uint8_t)(b >> 8), (uint8_t)b };
+                        memcpy(memory + 0x13, o, 6);
+                        memory[0x12] = 0x03;
+                        memory[0x11] = (uint8_t)((ctr + 1) & 0x0f);
+                    }
+                }
+            }
+        }
+        for (size_t i = 0; i < nr; i++) {
+            in[i] = memory[(uint8_t)(reg + i)];
+            if ((uint8_t)(reg + i) == 0x12) memory[0x12] = 0;     // IRQ_STATUS clears when read
+        }
         return true;
     }
     if (!strcmp(part, "ssd1306")) {
@@ -177,6 +210,28 @@ int main(void) {
     bool close = sscanf(said, "%d %d %d %d %d", v, v + 1, v + 2, v + 3, v + 4) == 5;
     for (int i = 0; i < 5; i++) close &= abs(v[i] - want[i]) < 20;
     check("raw there and back", close);
+
+    part = "si1151";
+    memset(memory, 0, sizeof memory);
+    memory[0x00] = 0x51;
+    si_white = 100; si_ir = 50;                         // indoors: (100 - 0.087 * 50) * 540 / 297.4 = 173.7 lx
+    check("si1151 starts", craft_module_si1151.init("sda=1 scl=2") == 0);
+    check("si1151 reads", run(&craft_module_si1151, "++si1151", "173.7 lx (white 51200, ir 25600, range 0)\n"));
+    si_white = 50000; si_ir = 20000;                    // sunlight: steps down until it fits
+    said[0] = 0;
+    craft_module_si1151.command("++si1151");
+    float lx = 0;
+    sscanf(said, "%f lx", &lx);
+    check("si1151 in sunlight", lx > 87000 && lx < 88200 && strstr(said, "range 2"));        // 1.6 M counts at HW_GAIN 5: under its limit
+    si_white = 0; si_ir = 0;
+    check("si1151 in the dark", run(&craft_module_si1151, "++si1151", "0.0 lx (white 0, ir 0, range 0)\n"));
+    si_white = 100; si_ir = 50;
+    check("si1151 cal", run(&craft_module_si1151, "++si1151 cal 2", "cal 2.000\n")
+                        && run(&craft_module_si1151, "++si1151", "347.4 lx (white 51200, ir 25600, range 0)\n"));
+    memory[0x00] = 0x60;                                // something else at its address
+    check("si1151 not taken for another part", craft_module_si1151.init("sda=1 scl=2") < 0);
+    part = "none";
+    check("si1151 gone", run(&craft_module_si1151, "++si1151", "error: the sensor does not answer\n"));
 
     part = "ssd1306";
     memset(lit, 0xff, sizeof lit);

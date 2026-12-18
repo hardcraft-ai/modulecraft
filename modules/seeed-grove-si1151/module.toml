@@ -1,0 +1,76 @@
+# Seeed Grove Sunlight Sensor v2.0: an Si1151 (visible and infrared light) on a Grove board, 3.0 to 5.5 V, Grove's own
+# cable and colours. Version 1.0 of the board had an Si1145 (with UV, at 0x60); from 2021 it is the Si1151 at 0x53.
+# The Si1151 takes at most 3.6 V, so the board has a regulator and level shifting: the circuit below is from the
+# maker's schematic of version 1.0, not yet read from a v2.0 board.
+id = "seeed-grove-si1151"
+name = "Grove Sunlight Sensor"
+what = "light: illuminance, visible, infrared"
+category = "sensor"
+maker = "Seeed Studio"
+part = "101020089"
+version = "0.1.0"              # of this description, raised at every publish
+size = [20, 20]                 # est: Grove's 20 x 20 mm template
+colour = "#1f5fa8"              # est
+supply = [3.0, 5.5]
+supply_ma = 3.5
+io = "supply"
+i2c = ["0x53"]
+verified = "no"
+verified_note = "Grove's standard order; not yet checked on the module in hand (18 Dec 2026)"
+
+part3d = [
+  { ref = "U1", what = "SI1151", x = 10.0, y = 13.0, w = 2.0, h = 2.0, z = 0.6, colour = "#2a2a2a" },  # est position
+  { ref = "U2", what = "", x = 5.0, y = 7.0, w = 2.9, h = 1.6, z = 1.1, colour = "#1a1a1a" },          # est
+]
+
+[board]
+size = [20.0, 20.0]             # est
+thickness = 1.6
+colour = "#1f5fa8"              # est
+holes = [ { x = 0.0, y = 10.0, d = 2.2 }, { x = 20.0, y = 10.0, d = 2.2 } ]   # est: Grove 20x20 template, half holes on the edges
+
+[[connector]]
+name = "J1"
+type = "grove"
+cable = true
+pos = [7.0, 1.5]                # est: pin 1 pad
+dir = "x"                       # est
+pitch = 2.0
+faces = "-y"                    # est
+pins = [
+  { n = 1, name = "SCL", kind = "clock", wire = "yellow" },
+  { n = 2, name = "SDA", kind = "data", wire = "white" },
+  { n = 3, name = "VCC", kind = "supply", wire = "red" },
+  { n = 4, name = "GND", kind = "ground", wire = "black" },
+]
+
+[driver]                        # si1151.c, for craftcore
+name = "si1151"
+pins = { sda = "SDA", scl = "SCL", pwr = "VCC" }
+
+[circuit]                       # from the maker's v1.0 schematic (Si1145 in place of the Si1151; same pins for this use)
+parts = [
+  { ref = "U1", part = "SI1151-AB00-GMR", what = "light sensor: SDA, SCL, VDD, GND, INT, LED pins; address 0x53, 0x52 with LED pulled low", lcsc = "C2687227" },
+  { ref = "U2", part = "XC6206P332MR", what = "3.3 V regulator", lcsc = "C5446" },
+  { ref = "Q1", part = "2N7002", what = "SCL level shifter" },
+  { ref = "Q2", part = "2N7002", what = "SDA level shifter" },
+  { ref = "R1", value = "4.7k", what = "pull-up, sensor side" },
+  { ref = "R2", value = "4.7k", what = "pull-up, Grove side" },
+  { ref = "R3", value = "4.7k", what = "pull-up, sensor side" },
+  { ref = "R4", value = "4.7k", what = "pull-up, Grove side" },
+  { ref = "C1", value = "100nF" }, { ref = "C2", value = "100nF" }, { ref = "C3", value = "10uF" }, { ref = "C4", value = "10uF" },
+]
+notes = [
+  "The sensor runs on 3.3 V from U2; SDA and SCL are shifted to the Grove side's VCC by Q1 and Q2 with 4.7k on both sides.",
+  "INT and LED are brought out to pads, not to the Grove plug.",
+  "The circuit is version 1.0's (Si1145); version 2.0 is said to be the same with the Si1151, not yet checked.",
+]
+
+[sources]
+urls = [
+  "https://wiki.seeedstudio.com/Grove-Sunlight_Sensor/",
+  "https://www.seeedstudio.com/Grove-Sunlight-Sensor.html",
+  "https://files.seeedstudio.com/wiki/Grove-Sunlight_Sensor/res/Grove_-_Sunlight_Sensor_v1.0.pdf",
+  "https://www.silabs.com/documents/public/data-sheets/si115x-datasheet.pdf",
+]
+confidence = { pins = "Grove's standard order, not checked in hand", dimensions = "estimate (Grove 20 x 20 template)", circuit = "maker's v1.0 schematic", registers = "Si115x datasheet rev 1.3", lux = "estimate from the datasheet's typical responses" }
