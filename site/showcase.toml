@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# The showcase page: our projects that use modules, newest first. modules = the ids each one is built from;
+# a project's page and repository must be public.
+
+[[project]]
+name = "Room multitool"
+url = "https://swiss.hardcraft.ai"
+repo = "https://github.com/hardcraft-ai/iotcraft"
+what = "One small box per room: climate, light, sound level, presence and an IR remote for the air heat pump, on a Pico W with plug-in modules. Built on jumper wires first, then on a board of its own."
+modules = ["raspberrypi-pico-w", "seeed-grove-sht40", "gy-bme280", "adafruit-bh1750", "adafruit-ics43434", "hilink-ld2410c", "vishay-tsop38238", "hardcraft-ir-tx"]
+
+[[project]]
+name = "Browser IDE"
+url = "https://ide.hardcraft.ai"
+repo = "https://github.com/hardcraft-ai/craftcore"
+what = "Write firmware in the browser, compile it there and write it to the board over USB: no toolchain to install. The boards it knows are modules here."
+modules = ["raspberrypi-pico", "raspberrypi-pico-w", "nordic-nrf52-dk"]
+
+[[project]]
+name = "PCBCraft"
+url = "https://pcbcraft.hardcraft.ai"
+repo = "https://github.com/hardcraft-ai/pcbcraft"
+what = "Places and routes circuit boards, KiCad in and out. A module's KiCad sheet goes into a board with one command, and the board is laid out around it."
+modules = []
+sheets = true
+
+[[project]]
+name = "ObdCraft"
+repo = "https://github.com/hardcraft-ai/obdcraft"
+what = "An open reader for a car's diagnostic connector, read only: a Raspberry Pi Pico, its firmware and an AI skill."
+modules = ["raspberrypi-pico"]
+
+[[project]]
+name = "SourceCraft"
+url = "https://sourcecraft.hardcraft.ai"
+repo = "https://github.com/hardcraft-ai/sourcecraft"
+what = "Your parts catalogue with sellers' offers, stock on the shelf and end-of-life warnings. The LCSC numbers in the modules' circuits come from it."
+modules = []
