@@ -107,6 +107,30 @@ pins = { sda = "SDA", scl = "SCL", pwr = "VCC" }        # argument = the module'
 `wiring.py` then writes the command that loads it with a build's own pins. The drivers are tried against simulated
 parts by `tests/run.sh`.
 
+### A widget and an enricher, for a host
+
+A host that keeps a device's readings (a home server, a cloud service, a browser page) can show a module with its own
+widget and work its readings with its own enricher. Both are in the module's folder, so they go wherever it goes:
+
+```toml
+[host]
+command = "++si1151 json"       # what the host asks the driver for each reading: one line of JSON
+enrich = "enrich.js"            # readings in, results out
+widget = "widget.js"            # what a person sees of it, and the settings they change
+```
+
+- **`enrich.js`** is an ES module whose default export has `enrich(reading, settings)`: the reading is the driver's
+  JSON, the settings this device's own (kept by the host), and the result an object to show and keep, or `null`.
+  Plain functions: no I/O, no clock, no state of its own, so a host may run it in a sandbox, again on old readings,
+  or in the browser. It may export more, such as the functions that change its settings (`calibrate`).
+- **`widget.js`** is an ES module whose default export is `widget(el, host)`, returning a function that takes it away.
+  `host` has `subscribe(cb)` (`cb({ reading, enriched })` on every reading; returns the unsubscribe), `settings`,
+  `save(settings)` (a promise), `enrich` (the enricher's export) and `lang`. Plain DOM, no framework, no requests of
+  its own: everything goes through `host`.
+- The settings are data the host keeps for each device (calibration points, names, limits), the same for the widget
+  and the enricher. Changing them changes the results from the next reading on; the readings themselves stay as they
+  came.
+
 `NOTES.md` is for the AI (and the person) who uses the module: what it is good for, the wiring, what goes wrong and how
 it looks when it does, the driver's commands, and what has been tested on a real one. Short, in our own words, the
 costly mistakes first. The pins and numbers stay in `module.toml`.

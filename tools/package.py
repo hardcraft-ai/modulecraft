@@ -100,6 +100,7 @@ def manifest(m, summary, owner):
         "keywords": ["modulecraft", s["category"], *[b.lower() for b in s["buses"]], *s["plugs"]],
         "homepage": f"https://modulecraft.hardcraft.ai/modules/{m['id']}/" if m.get("_public") else None,
         "modulecraft": {"format": FORMAT, **s},
+        "type": "module" if m.get("host") else None,     # widget.js and enrich.js are ES modules
     }
     src = provenance(m["_dir"])
     if src:

@@ -48,6 +48,11 @@ pins = [
 name = "si1151"
 pins = { sda = "SDA", scl = "SCL", pwr = "VCC" }
 
+[host]                          # for a host that keeps readings (a home server, a cloud): see FORMAT.md
+command = "++si1151 json"       # what it asks the driver, every reading
+enrich = "enrich.js"            # the calibrated lux, from the counts and the calibration points
+widget = "widget.js"            # the lux, and calibration against a light meter
+
 [circuit]                       # from the maker's v1.0 schematic (Si1145 in place of the Si1151; same pins for this use)
 parts = [
   { ref = "U1", part = "SI1151-AB00-GMR", what = "light sensor: SDA, SCL, VDD, GND, INT, LED pins; address 0x53, 0x52 with LED pulled low", lcsc = "C2687227" },

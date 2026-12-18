@@ -5,6 +5,7 @@
 // supply, cal=1.0 (a factor for the lux, from a comparison with a light meter).
 //
 //   ++si1151            312.4 lx (white 4711, ir 1234, range 2)
+//   ++si1151 json       {"si1151":{"lux":312.4,"white":4711,"ir":1234,"gain":5,"hsig":0,"over":false}}, for a host
 //   ++si1151 cal 1.07   the lux from now on times 1.07
 //
 // The part gives counts of two photodiodes, not lux: the lux here is an estimate from the typical responses in its
@@ -145,7 +146,7 @@ static int init(const char *args) {
 
 static bool command(const char *line) {
     const char *a;
-    char b[80];
+    char b[120];
     uint32_t lux;
     int32_t w, ir;
     if (!craft_is_cmd(line, "si1151", &a)) return false;
@@ -154,7 +155,11 @@ static bool command(const char *line) {
         if (c > 0.05f && c < 20.0f) cal = c;
         snprintf(b, sizeof b, "cal %d.%03d\n", (int)cal, (int)(cal * 1000) % 1000);
     } else if (!si1151_read(&lux, &w, &ir))
-        snprintf(b, sizeof b, "error: the sensor does not answer\n");
+        snprintf(b, sizeof b, a && !strcmp(a, "json") ? "{\"si1151\":null}\n" : "error: the sensor does not answer\n");
+    else if (a && !strcmp(a, "json"))                   // for a host: the counts, and the range that scales them
+        snprintf(b, sizeof b, "{\"si1151\":{\"lux\":%lu.%lu,\"white\":%ld,\"ir\":%ld,\"gain\":%d,\"hsig\":%d,\"over\":%s}}\n",
+                 lux == UINT32_MAX ? 0ul : (unsigned long)(lux / 10), lux == UINT32_MAX ? 0ul : (unsigned long)(lux % 10),
+                 (long)w, (long)ir, ranges[range].gain, ranges[range].hsig, lux == UINT32_MAX ? "true" : "false");
     else if (lux == UINT32_MAX)
         snprintf(b, sizeof b, "over: brighter than it measures\n");
     else
@@ -166,4 +171,4 @@ static bool command(const char *line) {
 
 static const craft_sym_t exports[] = { CRAFT_SYM(si1151_read), {0} };
 CRAFT_MODULE(si1151, "0.1.0", .init = init, .command = command, .exports = exports,
-             .help = "++si1151 (illuminance, an estimate), ++si1151 cal F\n")
+             .help = "++si1151 (illuminance, an estimate), ++si1151 json, ++si1151 cal F\n")
