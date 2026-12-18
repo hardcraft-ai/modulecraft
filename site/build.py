@@ -4,10 +4,12 @@
 everything needed to use it, and a page for making one's own with an AI. Plain static files; every module is also
 Markdown and JSON for the reader's own AI.
 
-    python3 site/build.py OUT [--ref BRANCH] [--head FILE] [--host HOST]
+    python3 site/build.py OUT [--ref BRANCH] [--head FILE] [--host HOST] [--registry URL | --no-registry]
 
 --ref   the git ref links to the repository point at (default: the current branch)
 --head  a file whose text goes into every page's <head> (a site's own statistics script)
+--registry  the package registry the modules are published to (default https://git.hardcraft.ai): each module page
+        says its package and version, and the showcase lists the modules others have published there
 
 The 3D views come from craftcore (CRAFTCORE_PATH, default ../craftcore): its viewer, wiring3d.py and three.js
 fetched by its viewer/vendor.sh.
@@ -20,6 +22,7 @@ sys.path.insert(0, str(REPO / "tools"))
 import modulecraft as mc  # noqa: E402
 
 GITHUB = "https://github.com/hardcraft-ai/modulecraft"
+OWNER = "hardcraft"                     # the registry's owner of the modules of this repository
 RIBBON = ["#d33a2c", "#ef8a17", "#22262b", "#e8c21a", "#2f6fd0", "#2f9e57", "#f4f1ea", "#8a4fc0", "#8e9196", "#8a5a33"]
 WIRE = {"red": 0, "orange": 1, "black": 2, "yellow": 3, "blue": 4, "green": 5, "white": 6, "purple": 7, "grey": 8, "brown": 9}
 KIND_WIRE = {"supply": "red", "supply-out": "orange", "ground": "black", "clock": "yellow", "data": "blue", "out": "green",
@@ -33,6 +36,10 @@ CHECKED = {"maker": "from the maker's documentation", "module": "checked on a mo
 STATUS = {"drawn": "drawn from the module's circuit, not yet built on a board of ours",
           "built": "built on a board of ours", "tested": "on a board of ours that passed its tests"}
 e = html.escape
+
+
+def slug(x):
+    return re.sub(r"[^a-z0-9]+", "-", x.lower()).strip("-")
 
 
 def volts(s):
@@ -69,7 +76,7 @@ def prose(md):
 
 
 class Site:
-    def __init__(self, out, ref, head, host):
+    def __init__(self, out, ref, head, host, registry=None):
         self.out, self.ref, self.head, self.host = out.resolve(), ref, head, host
         self.today = datetime.date.today().isoformat()
         self.cc = Path(os.environ.get("CRAFTCORE_PATH", REPO.parent / "craftcore"))
@@ -81,10 +88,26 @@ class Site:
         self.mods = [mc.load(i) for i in mc.all_ids()]
         self.sums = {m["id"]: mc.summary(m) for m in self.mods}
         self.pages, self.mdfiles = [], []
+        with open(Path(__file__).parent / "showcase.toml", "rb") as f:
+            self.projects = tomllib.load(f).get("project", [])
+        # The package registry: our modules' published versions, and the modules others publish there.
+        self.registry, self.reg = registry, []
+        if registry:
+            try:
+                import registry as rg
+                self.reg = rg.modules(registry)
+            except Exception as x:          # the site is still made from the repository; the registry parts wait
+                print(f"registry {registry}: {x}; built without it", file=sys.stderr)
+        self.pkg = {r["id"]: r for r in self.reg if r["owner"] == OWNER}
+        self.community = sorted((r for r in self.reg if r["owner"] != OWNER), key=lambda r: r["published"], reverse=True)
+        self.used = {}
+        for p in self.projects:
+            for i in p.get("modules", []):
+                self.used.setdefault(i, []).append(p["name"])
 
     # ----- the frame of every page -----
     def frame(self, url, title, body, desc=None):
-        nav = [("/", "Modules"), ("/use/", "Use one"), ("/make/", "Make one"), ("/ai/", "For your AI")]
+        nav = [("/", "Modules"), ("/showcase/", "Showcase"), ("/use/", "Use one"), ("/make/", "Make one"), ("/ai/", "For your AI")]
         navh = "".join(f'<a href="{u}"{" aria-current=page" if u == url else ""}>{t}</a>' for u, t in nav)
         navh += f'<a href="{GITHUB}">GitHub</a>'
         ribbon = "".join(f'<i style="background:{x}"></i>' for x in RIBBON)
@@ -288,17 +311,32 @@ belong to their makers. Made from the repository on {self.today}.</p>
                       f'# wiring.toml\n[part.{mid.split("-", 1)[-1].replace("-", "_")}]\nmodule = "{mid}"</code></pre>'
                       f'<p class="pienet"><a href="/get/{mid}.zip" download data-umami-event="zip-download">{mid}.zip</a> · '
                       f'<a href="/modules/{mid}/module.toml">module.toml</a></p></div>')
+        pk = self.pkg.get(mid)
+        if pk:
+            npmrc = f"@{OWNER}:registry={self.registry.rstrip('/')}/api/packages/{OWNER}/npm/"
+            wiring_use = wiring_use.replace(f"modulecraft get {mid}\n", f"modulecraft get @{OWNER}/{mid}\n", 1)
+            wiring_use += (f'<div class="tapa"><h3>As a package</h3><p>Version <b>{e(pk["version"])}</b>, published '
+                           f'{e(pk["published"])} to the <a href="{e(pk["url"])}">package registry</a>. With npm, or any tool that '
+                           f'speaks it:</p><pre class="koodi"><button class="kopioi" type="button">Copy</button><code>'
+                           f'echo "{e(npmrc)}" &gt;&gt; .npmrc\nnpm install @{OWNER}/{mid}</code></pre>'
+                           f'<p class="pienet">{e(pk["license"])} · versions {e(", ".join(pk["versions"]))}</p></div>')
+            md[4:4] = [f"Package: `@{OWNER}/{mid}` {pk['version']} ({pk['published']}), {pk['url']}. "
+                       f"`modulecraft get @{OWNER}/{mid}`, or npm with `{npmrc}` in .npmrc.", ""]
+        if mid in self.used:
+            md += ["Used in: " + ", ".join(self.used[mid]), ""]
+        used = (f'<p class="lahde">Used in {", ".join(f"<a href=/showcase/#{slug(n)}>{e(n)}</a>" for n in self.used[mid])}</p>'
+                if mid in self.used else "")
         mark = '<span class="merkinta varo">pin order not checked yet</span>' if m.get("verified") == "no" else ""
         body = f"""<div class="dokotsikko"><div class="nro">MODULE · {e(mc.CATEGORIES.get(s['category'], '').upper())}</div><h1>{e(m['name'])}</h1>
 <p class="lahde">{e(m.get('what', ''))} · <span class="mono">{mid}</span> · <a href="{GITHUB}/tree/{self.ref}/modules/{mid}">its folder</a> ·
-<a href="/md/{mid}.md">Markdown, for your AI</a></p>{mark}</div>
+<a href="/md/{mid}.md">Markdown, for your AI</a></p>{used}{mark}</div>
 <div class="moduuli">
 {self.view3d(f"/modules/{mid}/module.scene.json", f'<img class="ylakuva" src="/modules/{mid}/top.svg" alt="">')}
 <div><div class="taulu"><table><tbody>{facts}</tbody></table></div>
 <p class="huom">The 3D shape is drawn from the module's numbers ({e(srcs.get("confidence", {}).get("dimensions", "an outline and a header row"))}).
 Photos here are our own, taken when the module is on the bench.</p></div>
 </div>
-<section id="use"><div class="nro">USE IT</div><h2>Three ways in.</h2>
+<section id="use"><div class="nro">USE IT</div><h2>{"Four" if pk else "Three"} ways in.</h2>
 <div class="tavat">
 <div class="tapa"><h3>With your AI</h3><p>Paste this to your assistant. It reads this module, wires it with you and writes the code.</p>
 <pre class="koodi kehote"><button class="kopioi" type="button" data-umami-event="use-prompt-copy">Copy</button><code>{e(prompt)}</code></pre></div>
@@ -384,7 +422,10 @@ into your project in a minute, or have your AI make the one that is missing.</p>
 <p class="ingressi">Give your assistant the maker's page. It reads the documents, writes the module in our format in its
 own words with every source named, checks it, draws the sheet and the 3D shape, and asks you to compare the pin order
 with the board in your hand. Keep it for yourself, or send it here for everyone.</p>
-<p class="linkit"><a class="nappi" href="/make/" data-umami-event="home-make">Make a module</a></p></section>"""
+<p class="linkit"><a class="nappi" href="/make/" data-umami-event="home-make">Make a module</a></p></section>
+<section><div class="nro">03 / SHOWCASE</div><h2>What we build with them.</h2>
+<ol class="polku">{"".join(f'<li><h3><a href="/showcase/#{slug(p["name"])}">{e(p["name"])}</a></h3><p>{e(p["what"].split(". ")[0].rstrip("."))}.</p></li>' for p in self.projects[:4])}</ol>
+<p class="huom"><a href="/showcase/" data-umami-event="home-showcase">The projects, the boards we support and the modules others share →</a></p></section>"""
         self.frame("/", "Modules", body)
 
     # ----- how to use -----
@@ -473,6 +514,71 @@ can load for this work: <a href="{GITHUB}/blob/{self.ref}/skill/modulecraft/SKIL
 </section>"""
         self.frame("/make/", "Make one", body)
 
+    # ----- what we build with them, what we support, what others publish -----
+    def showcase_page(self):
+        byid = {m["id"]: m for m in self.mods}
+        projs = ""
+        for p in self.projects:
+            chips = "".join(f'<a class="siru" href="/modules/{i}/">{e(byid[i]["name"])}</a>' for i in p.get("modules", []) if i in byid)
+            if p.get("sheets"):
+                n = sum(1 for x in self.sums.values() if x["sheet"])
+                chips += f'<span class="pienet">every module with a KiCad sheet ({n})</span>'
+            links = "".join(f'<a href="{e(u)}" data-umami-event="showcase-{slug(p["name"])}-{k}">{t}</a> '
+                            for k, u, t in (("open", p.get("url"), "Open it →"), ("source", p.get("repo"), "Source →")) if u)
+            projs += (f'<div class="tapa" id="{slug(p["name"])}"><h3>{e(p["name"])}</h3><p>{e(p["what"])}</p>'
+                      f'<div class="sirut">{chips}</div><p class="linkit">{links}</p></div>')
+        def row(m):
+            s, mid = self.sums[m["id"]], m["id"]
+            pk = self.pkg.get(mid)
+            badge = [f"@{OWNER}/{mid} {pk['version']}" if pk else "not published yet",
+                     "pins checked on one in hand" if m.get("verified") == "module" else
+                     "pins from the maker" if m.get("verified") == "maker" else "pins not checked"]
+            if m.get("driver"):
+                badge.append("driver")
+            if s["sheet"]:
+                badge.append(f"KiCad sheet, {s['sheet']['status']}")
+            if mid in self.used:
+                badge.append("in " + ", ".join(self.used[mid]))
+            return (f'<tr><td><a href="/modules/{mid}/"><b>{e(m["name"])}</b></a><br><span class="pieni">{e(m.get("maker", ""))} '
+                    f'{e(m.get("part", ""))}</span></td><td>{e(m.get("what", ""))}</td>'
+                    f'<td><span class="tagit">{"".join(f"<i>{e(b)}</i>" for b in badge)}</span></td></tr>')
+        kits = [m for m in self.mods if m.get("category") == "controller"]
+        others = [m for m in self.mods if m.get("category") != "controller"]
+        table = lambda ms: ('<div class="taulu"><table><thead><tr><th>Board</th><th>What</th><th>How far</th></tr></thead><tbody>'
+                            + "".join(row(m) for m in sorted(ms, key=lambda m: m["name"].lower())) + "</tbody></table></div>")
+        base = (self.registry or "").rstrip("/")
+        comm = ""
+        for r in self.community:
+            mc_ = r["package"].get("modulecraft", {})
+            url = r["url"] if base and r["url"].startswith(base + "/") else base
+            tags = [*mc_.get("buses", []), r["license"]]
+            comm += (f'<a class="mkortti" href="{e(url)}" rel="nofollow"><span class="teksti">'
+                     f'<span class="kentta">@{e(r["owner"])} · {e(r["version"])} · {e(r["published"])}</span>'
+                     f'<b>{e(str(mc_.get("name", r["id"])))}</b><span class="mita">{e(str(mc_.get("what", "")))}</span>'
+                     f'<span class="tagit">{"".join(f"<i>{e(str(t))}</i>" for t in tags if t)}</span>'
+                     f'<span class="pienet mono">modulecraft get @{e(r["owner"])}/{e(r["id"])}</span></span></a>')
+        if comm:
+            community = (f'<p class="ingressi">Published by their owners to the package registry, as they wrote them: not checked by us. '
+                         f'Read a module\'s sources before you trust its pin order.</p><div class="mkortit">{comm}</div>')
+        else:
+            community = '<p class="ingressi">Nobody else has published a module yet. Be the first.</p>'
+        reg = base or "https://git.hardcraft.ai"
+        body = f"""<div class="dokotsikko"><div class="nro">SHOWCASE</div><h1>What we build with them.</h1>
+<p class="ingressi">Our projects, the boards we support and the modules others share. Every project here is open:
+take the parts it is made of from this registry.</p></div>
+<section id="projects"><div class="nro">01 / PROJECTS</div><h2>Built from modules.</h2><div class="tavat">{projs}</div></section>
+<section id="supported"><div class="nro">02 / SUPPORTED</div><h2>Boards we support.</h2>
+<p class="ingressi">These are kept in this repository and published under <b>@{OWNER}</b>: each passes the format's check
+and names where every number came from. What it says beside each one is how far it goes: whether the pin order was
+checked on a board in hand, whether there is a driver and a KiCad sheet, and which of our projects use it.</p>
+<h3>Development kits and controllers</h3>{table(kits)}
+<h3>Modules</h3>{table(others)}</section>
+<section id="community"><div class="nro">03 / COMMUNITY</div><h2>Shared by others.</h2>{community}
+<p>Publish yours: make an account on <a href="{e(reg)}">{e(reg.split("://", 1)[-1])}</a> and run</p>
+<pre class="koodi"><button class="kopioi" type="button">Copy</button><code>modulecraft publish YOUR-MODULE --owner YOU</code></pre>
+<p class="huom">Public or for your organisation only: that is your setting on the registry. <a href="{GITHUB}/blob/{self.ref}/FORMAT.md#publishing-a-module-as-a-package">How publishing works →</a></p></section>"""
+        self.frame("/showcase/", "Showcase", body, desc="Projects built from ModuleCraft modules, the boards Hardcraft supports, and modules others share.")
+
     def ai_page(self):
         ex = f"Read https://{self.host}/llms.txt. Find me a module that measures <what> and runs on <3.3 V / 5 V>, and tell me how to wire it to <my controller>."
         body = f"""<div class="dokotsikko"><div class="nro">FOR YOUR AI</div><h1>Every module, readable by your assistant.</h1>
@@ -502,12 +608,23 @@ can load for this work: <a href="{GITHUB}/blob/{self.ref}/skill/modulecraft/SKIL
                      zip=f"https://{self.host}/get/{i}.zip") for i, s in self.sums.items()]
         for r in rows:
             r.pop("public", None)
+            pk = self.pkg.get(r["id"])
+            if pk:
+                r["package"] = {"name": f"@{OWNER}/{r['id']}", "version": pk["version"], "published": pk["published"], "url": pk["url"]}
         (self.out / "modules.json").write_text(json.dumps({"format": "modulecraft-index 1", "made": self.today,
-                                                           "ref": self.ref, "modules": rows}, indent=1))
+                                                           "ref": self.ref, "modules": rows,
+                                                           "registry": self.registry,
+                                                           "community": [{"package": r["name"], "version": r["version"],
+                                                                          "published": r["published"], "url": r["url"],
+                                                                          "license": r["license"],
+                                                                          "summary": r["package"].get("modulecraft", {})}
+                                                                         for r in self.community]}, indent=1))
         lines = ["# ModuleCraft", "", "> Small boards described once for every project: pins in order, circuit as facts, "
                  "a KiCad sheet and a 3D shape, each number with its source.", "",
                  f"Made from {GITHUB} (ref {self.ref}). /modules.json summarises every module; /get/ID.zip is a module's "
-                 "folder; /modules/ID/module.toml its data. How to use one: "
+                 "folder; /modules/ID/module.toml its data. Each module is also the npm package @hardcraft/ID on "
+                 f"{self.registry or 'https://git.hardcraft.ai'} (modulecraft get @hardcraft/ID). Projects built from them, the boards "
+                 f"supported and modules others publish: https://{self.host}/showcase/ . How to use one: "
                  f"https://{self.host}/use/ . How to make one: https://{self.host}/make/ and {GITHUB}/blob/{self.ref}/FORMAT.md", "",
                  "## Modules", ""]
         lines += [f"- [{t}](https://{self.host}{u})" for u, t in self.mdfiles]
@@ -541,6 +658,7 @@ can load for this work: <a href="{GITHUB}/blob/{self.ref}/skill/modulecraft/SKIL
         self.home()
         self.use_page()
         self.make_page()
+        self.showcase_page()
         self.ai_page()
         self.machine()
         self.statics()
@@ -551,11 +669,12 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("out")
     a.add_argument("--ref"); a.add_argument("--head"); a.add_argument("--host", default="modulecraft.hardcraft.ai")
+    a.add_argument("--registry", default="https://git.hardcraft.ai"); a.add_argument("--no-registry", action="store_true")
     o = a.parse_args()
     ref = o.ref or subprocess.run(["git", "-C", str(REPO), "rev-parse", "--abbrev-ref", "HEAD"],
                                   capture_output=True, text=True).stdout.strip() or "main"
     head = Path(o.head).read_text() if o.head else ""
-    Site(Path(o.out), ref, head, o.host).make()
+    Site(Path(o.out), ref, head, o.host, None if o.no_registry else o.registry).make()
 
 
 if __name__ == "__main__":
