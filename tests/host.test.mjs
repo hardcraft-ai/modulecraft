@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The modules' enrichers (module.toml [host]): node --test tests/
+// The modules' enrichers (module.toml [host]): node --test tests/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 

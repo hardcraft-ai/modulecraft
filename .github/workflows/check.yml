@@ -43,7 +43,7 @@ jobs:
         run: tests/run.sh
       - name: the enrichers of modules with a [host]
         working-directory: modulecraft
-        run: node --test tests/
+        run: node --test tests/*.test.mjs
       - name: packages, against a registry served by the test
         working-directory: modulecraft
         run: python3 tests/test_package.py
