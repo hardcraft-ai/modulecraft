@@ -13,6 +13,8 @@ python3 tools/modulecraft.py show seeed-grove-sht40      # one module
 python3 tools/modulecraft.py get seeed-grove-sht40 my-build/   # a copy into a project: my-build/modules/<id>/
 python3 tools/modulecraft.py wire seeed-grove-sht40 raspberrypi-pico-w   # which controller pin each pin goes to
 python3 tools/modulecraft.py new acme-thermo-probe       # a module.toml to fill in
+python3 tools/modulecraft.py get @hardcraft/adafruit-bh1750 my-build/   # the same from the package registry
+python3 tools/modulecraft.py publish acme-thermo-probe --owner acme      # a module as the npm package @acme/acme-thermo-probe
 python3 tools/modulecraft.py check                       # every module against the format
 python3 tools/modulecraft.py sheet adafruit-bh1750       # its circuit as a KiCad sheet (needs pcbcraft)
 python3 tools/modulecraft.py site OUT                    # the web site
@@ -39,6 +41,10 @@ Modules of your own or your company's stay out of this registry: keep them in a 
 `modules/` is (`REGISTRY/<id>/module.toml`), and name it in `MODULECRAFT_PATH` (colon separated). Every command reads
 those registries first, then this one; `new` writes into the first, and `sheet` draws a module's sheet into its own
 folder, wherever that is. A module there with a public id wins.
+
+Modules are also published as packages to [git.hardcraft.ai](https://git.hardcraft.ai), an open Forgejo whose
+package registry speaks npm: an account there lets you publish your own, public or for your organisation only. See
+[Publishing](FORMAT.md#publishing-a-module-as-a-package).
 
 ## Making a module
 

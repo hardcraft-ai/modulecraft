@@ -7,6 +7,9 @@
     modulecraft check [ID ...]                check modules against the format (all when none named)
     modulecraft new ID                        a module.toml to fill in: in the first MODULECRAFT_PATH folder, else modules/
     modulecraft get ID [DIR]                  copy a module into a project: DIR/modules/ID (DIR: .)
+    modulecraft get @OWNER/ID[@VER] [DIR]     the same from the package registry, checked against its checksum
+    modulecraft publish ID [--owner O] [--pack DIR] [--dry-run]
+                                              publish a module to the package registry as @O/ID (O: hardcraft)
     modulecraft wire ID CONTROLLER [--connector NAME]   which controller pin each module pin goes to (a first proposal)
     modulecraft sheet ID|FOLDER ... [--force] draw a module's circuit as its KiCad sheet (pcbcraft), beside its module.toml
     modulecraft site OUT [--head FILE]        the web site, into the folder OUT
@@ -14,6 +17,10 @@
 Modules are read from each folder named in MODULECRAFT_PATH (colon separated), then from modules/ beside this tool.
 A registry is laid out as modules/ is: one folder per module, REGISTRY/<id>/module.toml. An organisation keeps its own
 modules in a registry of its own, apart from the public ones; a module there with a public id wins.
+
+The package registry: MODULECRAFT_REGISTRY (default https://git.hardcraft.ai, a Forgejo; or any npm registry's
+address ending in /npm/), token from MODULECRAFT_TOKEN or ~/.npmrc. A module is the npm package @OWNER/ID, so
+`npm install` fetches it too, and node_modules/@OWNER is a registry folder for MODULECRAFT_PATH.
 """
 import json
 import os
@@ -22,6 +29,9 @@ import shutil
 import subprocess
 import sys
 import tomllib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import package  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC = os.path.join(ROOT, "modules")
@@ -140,6 +150,10 @@ def check(m, folder_id):
         err.append(f"id {m.get('id')!r} is not its folder's name {folder_id!r}")
     if not ID_RE.match(folder_id):
         err.append("id: maker-part in lower case, words joined by '-' (adafruit-bh1750)")
+    if "version" in m and not package.SEMVER.match(str(m["version"])):
+        err.append(f"version {m['version']!r}: major.minor.patch, raised at every publish")
+    if "license" in m and not (isinstance(m["license"], str) and m["license"].strip()):
+        err.append('license: an SPDX expression ("CC-BY-4.0") or "UNLICENSED"')
     if m.get("category") and m["category"] not in CATEGORIES:
         err.append(f"category {m['category']!r}: one of " + ", ".join(CATEGORIES))
     if m.get("verified") and m["verified"] not in VERIFIED:
@@ -276,6 +290,8 @@ name = "{name}"
 what = ""                       # what it senses or does, in a few words: "temperature, humidity"
 category = "sensor"             # {cats}
 maker = ""                      # "own" for a board of ours
+version = "0.1.0"               # of this description: raised at every publish
+# license = "UNLICENSED"        # needed to publish a module of your own registry: an SPDX expression
 part = ""                       # the maker's product number
 size = [0.0, 0.0]               # width x height, mm, the connector edge at the bottom
 supply = [3.3, 5.0]             # lowest and highest supply, V
@@ -333,20 +349,39 @@ def cmd_new(mid):
     return 0
 
 
+def registry():
+    return os.environ.get("MODULECRAFT_REGISTRY", package.REGISTRY)
+
+
 def cmd_get(mid, dest):
-    m = load(mid)
-    out = os.path.join(dest, "modules", mid)
-    if os.path.exists(out):
-        raise SystemExit(f"{out} is there already: the project's copy is its own, change it there")
-    shutil.copytree(m["_dir"], out)
+    if mid.startswith("@"):
+        mid = package.fetch(mid, dest, registry())
+        out = os.path.join(dest, "modules", mid)
+        with open(os.path.join(out, "module.toml"), "rb") as f:
+            m = tomllib.load(f)
+        m["_dir"], m["_public"] = out, False
+    else:
+        m = load(mid)
+        out = os.path.join(dest, "modules", mid)
+        if os.path.exists(out):
+            raise SystemExit(f"{out} is there already: the project's copy is its own, change it there")
+        shutil.copytree(m["_dir"], out)
+        print(f"copied     {mid} into {out}")
     s = summary(m)
-    print(f"copied     {mid} into {out}")
     print(f"wiring     [part.x] module = \"{mid}\" in a wiring.toml beside {os.path.join(dest, 'modules')}")
     if s["sheet"]:
         nets = ",".join(f"{p}=NET" for p in s["sheet"]["ports"])
         print(f"board      pcbcraft schematic sheet BOARD.kicad_sch --add {out}/{mid}.kicad_sch --nets {nets}")
         print("           NET: the board's net for each port; which rail a supply port takes is the user's choice")
     return 0
+
+
+def cmd_publish(mid, owner, out, dry):
+    m = load(mid)
+    err, _ = check(m, os.path.basename(m["_dir"]))
+    if err:
+        raise SystemExit(f"{mid} does not pass its check, nothing published:\n" + "\n".join(f"    error  {e}" for e in err))
+    return package.publish(m, summary(m), registry(), owner, out, dry)
 
 
 def cmd_wire(mid, cid, conn=None):
@@ -438,6 +473,10 @@ def main(a):
         return cmd_new(rest[0])
     if c == "get" and rest:
         return cmd_get(rest[0], rest[1] if len(rest) > 1 else ".")
+    if c == "publish" and rest:
+        opt = lambda k, d=None: rest[rest.index(k) + 1] if k in rest[:-1] else d  # noqa: E731
+        return cmd_publish(rest[0], opt("--owner", os.environ.get("MODULECRAFT_OWNER", package.OWNER)),
+                           opt("--pack"), "--dry-run" in rest)
     if c == "wire" and len(rest) >= 2:
         conn = rest[rest.index("--connector") + 1] if "--connector" in rest[:-1] else None
         return cmd_wire(rest[0], rest[1], conn)

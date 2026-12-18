@@ -7,6 +7,7 @@ what = "RP2040, Wi-Fi, Bluetooth LE"
 category = "controller"
 maker = "Raspberry Pi"
 part = "SC0918"
+version = "0.1.0"              # of this description, raised at every publish
 size = [51, 21]
 colour = "#1d6b45"
 controller = true

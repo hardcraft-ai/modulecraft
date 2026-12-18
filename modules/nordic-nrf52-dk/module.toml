@@ -12,6 +12,7 @@ chip = "nRF52832"
 category = "controller"
 maker = "Nordic Semiconductor"
 part = "PCA10040"
+version = "0.1.0"              # of this description, raised at every publish
 size = [136, 63.5]              # est
 colour = "#1f4f7a"
 controller = true

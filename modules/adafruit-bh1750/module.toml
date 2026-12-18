@@ -6,6 +6,7 @@ what = "light"
 category = "sensor"
 maker = "Adafruit"
 part = "4681"
+version = "0.1.0"              # of this description, raised at every publish
 size = [25.4, 17.78]
 colour = "#1a1a1a"
 supply = [3.0, 5.0]

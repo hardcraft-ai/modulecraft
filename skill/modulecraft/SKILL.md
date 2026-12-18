@@ -34,7 +34,8 @@ what ran.
 - **Jumper wires**: `modulecraft wire ID CONTROLLER` (`--connector NAME` for a board with two ways in, a header
   and a Qwiic socket) proposes which controller pin each module pin goes to (supply at
   a level both take, ground, a free I²C or UART unit, free GPIOs); give the user that table, moved where their build
-  needs. `modulecraft get ID PROJECT/` puts the folder in `PROJECT/modules/ID/`. With a Hardcraft wiring file
+  needs. `modulecraft get ID PROJECT/` puts the folder in `PROJECT/modules/ID/`; `get @OWNER/ID[@VERSION]` takes it
+  from the package registry (git.hardcraft.ai) instead. With a Hardcraft wiring file
   (`wiring.toml`, craftcore/wiring), name it as a part (`[part.x] module = "ID"`) and run `wiring.py`: drawing, checks,
   pin header; the controller is a module too (`raspberrypi-pico-w`), found in the registry without a copy.
 - **A board**: `pcbcraft schematic sheet BOARD.kicad_sch --add PROJECT/modules/ID/ID.kicad_sch --nets PORT=NET,…`.
@@ -89,3 +90,11 @@ what ran.
    only: a module of the user's own shows there once it is in the public one.
 7. Keep it in their registry, or, when they want it public, open a pull request to hardcraft-ai/modulecraft with the
    folder alone (CONTRIBUTING.md); say which assistant did the work.
+
+## Publishing one
+
+A module the user wants to share or keep for their organisation goes to the package registry as `@OWNER/ID`:
+`modulecraft publish ID --owner OWNER` (their user or organisation on git.hardcraft.ai; `--dry-run --pack DIR` shows
+the package without sending it). It needs `version` in module.toml, raised every time, and for a module of their own
+registry a `license` the user chooses: ask, never pick one. The token is the user's: `MODULECRAFT_TOKEN` or npm's
+login to that registry; never ask them to paste it into the chat. Whether a package is public is their setting there.

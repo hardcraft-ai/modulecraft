@@ -29,6 +29,8 @@ what = "temperature, humidity"
 category = "sensor"             # sensor, controller, output, radio, power, display, input, other
 maker = "Seeed Studio"
 part = "101021032"
+version = "0.1.0"               # of this description; raised at every publish
+license = "CC-BY-4.0"           # optional for the public modules (see Publishing), needed for one's own
 size = [20, 20]                 # mm
 colour = "#2b5fae"              # the board's colour, for the card
 supply = [3.3, 5.0]             # V, the range the module accepts on its supply pin
@@ -161,3 +163,36 @@ behind its back.
 | drawn | drawn from a module's circuit, not yet built on a board of ours |
 | built | on a board of ours that was made and powered |
 | tested | on a board that passed its tests, with the test named in `sheet.toml` |
+
+## Publishing: a module as a package
+
+A module is published to a package registry as an npm package, `@OWNER/ID`: the folder as it is, every file but
+hidden ones, with a `package.json` made from `module.toml`. The default registry is
+[git.hardcraft.ai](https://git.hardcraft.ai), a Forgejo whose package registry speaks npm; the public modules are
+under the owner `hardcraft`, and anyone with an account there publishes under their own name or their organisation's.
+
+```sh
+python3 tools/modulecraft.py publish acme-thermo-probe --owner acme            # @acme/acme-thermo-probe
+python3 tools/modulecraft.py publish acme-thermo-probe --pack out/ --dry-run   # the tarball and package.json only
+python3 tools/modulecraft.py get @acme/acme-thermo-probe my-build/             # back, into my-build/modules/
+```
+
+- `version` (major.minor.patch) is required to publish, and a version is published once: raise it with every change.
+- `license`: the public modules default to CC-BY-4.0, with CERN-OHL-S-2.0 for a circuit of our own and Apache-2.0
+  for a driver. A module of one's own registry must say its licence: an SPDX expression, or `UNLICENSED` for one only
+  its organisation may use. Whether a package is public or private is the owner's setting on the registry.
+- The module must pass `check` first.
+- `package.json` carries the module's summary under `modulecraft` (format, category, buses, supply, sheet, parts) and,
+  when the folder is in git, the commit it was published from and whether it had changes then.
+- The tarball is the same bytes for the same folder: npm's fixed file date, sorted names, no owners.
+- `get @OWNER/ID[@VERSION]` checks the tarball against the registry's sha512 and takes only plain files inside it.
+- The registry and token: `MODULECRAFT_REGISTRY` (a Forgejo's address, or any npm registry's ending in `/npm/`),
+  `MODULECRAFT_TOKEN`, else the `_authToken` of that registry in `~/.npmrc`.
+
+Plain npm works as well, and its folder is a registry for every command:
+
+```sh
+echo "@hardcraft:registry=https://git.hardcraft.ai/api/packages/hardcraft/npm/" >> .npmrc
+npm install @hardcraft/adafruit-bh1750
+MODULECRAFT_PATH=node_modules/@hardcraft python3 tools/modulecraft.py show adafruit-bh1750
+```

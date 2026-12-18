@@ -7,6 +7,7 @@ what = "RP2040"
 category = "controller"
 maker = "Raspberry Pi"
 part = "SC0915"
+version = "0.1.0"              # of this description, raised at every publish
 size = [51, 21]
 colour = "#1d6b45"
 controller = true
