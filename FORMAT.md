@@ -125,7 +125,7 @@ widget = "widget.js"            # what a person sees of it, and the settings the
   or in the browser. It may export more, such as the functions that change its settings (`calibrate`).
 - **`widget.js`** is an ES module whose default export is `widget(el, host)`, returning a function that takes it away.
   `host` has `subscribe(cb)` (`cb({ reading, enriched })` on every reading; returns the unsubscribe), `settings`,
-  `save(settings)` (a promise), `enrich` (the enricher's export) and `lang`. Plain DOM, no framework, no requests of
+  `save(settings)` (a promise), `enrich` (the enricher's export), `lang` and `readonly` (a page for visitors: show, do not offer changes). Plain DOM, no framework, no requests of
   its own: everything goes through `host`.
 - The settings are data the host keeps for each device (calibration points, names, limits), the same for the widget
   and the enricher. Changing them changes the results from the next reading on; the readings themselves stay as they

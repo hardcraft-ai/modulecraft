@@ -9,6 +9,7 @@
 //     save(settings) -> Promise      keep them; the host's enricher uses them from the next reading on
 //     enrich                         enrich.js's default export (optional: to show a result before the host sends one)
 //     lang                           "en" (default) or "fi"; decimal: "," or "." (default by lang)
+//     readonly                       true: no calibration (a public page shows the owner's)
 //   }
 
 const TEXT = {
@@ -34,7 +35,7 @@ export default function widget(el, host) {
 <div style="font: 14px/1.4 system-ui, sans-serif">
   <div><span data-k="lux" style="font-size: 2.4em; font-weight: 600">–</span> <span>${t.lux}</span></div>
   <div data-k="sub" style="opacity: .7"></div>
-  <details style="margin-top: .6em">
+  <details style="margin-top: .6em"${host.readonly ? " hidden" : ""}>
     <summary>${t.cal}</summary>
     <p style="opacity: .7; margin: .4em 0">${t.hint}</p>
     <label>${t.ref} <input data-k="ref" type="text" inputmode="decimal" size="7"> ${t.lux}</label>
