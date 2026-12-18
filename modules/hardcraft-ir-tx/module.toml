@@ -5,6 +5,7 @@ name = "IR transmitter"
 what = "two 940 nm LEDs, MOSFET driver"
 category = "output"
 maker = "own"
+version = "0.1.0"              # of this description, raised at every publish
 size = [20, 12]
 colour = "#7a5a2e"
 supply = [4.5, 5.5]

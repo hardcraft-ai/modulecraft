@@ -6,6 +6,7 @@ what = "sound level"
 category = "sensor"
 maker = "Adafruit"
 part = "6049"
+version = "0.1.0"              # of this description, raised at every publish
 size = [16.51, 12.7]
 colour = "#1a1a1a"
 supply = [1.62, 3.6]

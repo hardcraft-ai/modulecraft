@@ -7,6 +7,7 @@ what = "temperature, humidity"
 category = "sensor"
 maker = "Seeed Studio"
 part = "101021032"
+version = "0.1.0"              # of this description, raised at every publish
 size = [20, 40]
 colour = "#1f5fa8"
 supply = [3.3, 5.0]

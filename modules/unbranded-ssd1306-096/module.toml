@@ -8,6 +8,7 @@ what = "display 128 x 64, SSD1306"
 category = "display"
 maker = "unbranded"
 part = "SSD1306 0.96 inch I2C"
+version = "0.1.0"              # of this description, raised at every publish
 size = [27.3, 27.8]
 colour = "#1f4d8f"
 supply = [3.3, 5.0]

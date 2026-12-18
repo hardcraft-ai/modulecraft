@@ -7,6 +7,7 @@ what = "infrared receiver 38 kHz"
 category = "sensor"
 maker = "Vishay"
 part = "TSOP38238"
+version = "0.1.0"              # of this description, raised at every publish
 size = [5.0, 6.95]
 colour = "#1a1a1a"
 supply = [2.0, 5.5]

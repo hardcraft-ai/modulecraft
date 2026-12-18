@@ -41,6 +41,9 @@ jobs:
       - name: the drivers, against simulated parts
         working-directory: modulecraft
         run: tests/run.sh
+      - name: packages, against a registry served by the test
+        working-directory: modulecraft
+        run: python3 tests/test_package.py
       - name: the site builds
         working-directory: modulecraft
         run: |
