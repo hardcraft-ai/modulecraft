@@ -206,6 +206,16 @@ def check(m, folder_id):
             err.append(f"driver: no {d.get('name')}.c in the module's folder")
         names = {q.get("name") for c in m.get("connector", []) for q in c.get("pins", []) if isinstance(q, dict)}
         err += [f"driver: {k} = {v!r} is no pin of the module" for k, v in d.get("pins", {}).items() if v not in names]
+    h = m.get("host")
+    if h:
+        for k in ("widget", "enrich"):
+            f = h.get(k)
+            if f and not (str(f).endswith(".js") and os.path.exists(os.path.join(m["_dir"], str(f)))):
+                err.append(f"host: {k} = {f!r} is no .js file in the module's folder")
+        if h.get("enrich") and not h.get("command"):
+            err.append("host: an enricher needs the command whose reply it reads (command = \"++name json\")")
+        if not d:
+            err.append("host: a widget or an enricher reads a driver's replies, and the module has no [driver]")
     if not os.path.exists(os.path.join(m["_dir"], "NOTES.md")):
         note.append("no NOTES.md: how to use it and what goes wrong, for an AI and a person")
     src = m.get("sources", {})
