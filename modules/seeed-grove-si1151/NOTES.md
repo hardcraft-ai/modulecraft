@@ -21,4 +21,9 @@ visible against infrared. It does **not** measure UV, whatever older pages say (
 `++si1151`: `312.4 lx (white 4711, ir 1234, range 2)`. For other modules: `si1151_read(&lux10, &white, &ir)`, lux in
 tenths.
 **Tested**: on a computer against a simulated part (tests/): ranges, saturation, calibration, a wrong part at its
-address. Not yet on a module.
+address. On a module (v2.0) on a Raspberry Pi Pico W, SDA GP4, SCL GP5, 3V3: found at 0x53, part id 0x51, six readings
+in a row at a desk within 0.5 % (364 lx, range 1), 18 Dec 2026.
+- **A forced measurement counts only when it is done**: at the most sensitive range two channels take about 50 ms, so
+  wait for the command counter up to 100 ms. An overrun error stays set until RESET_CMD_CTR, and until then every
+  command looks failed: clear it before the next command.
+- A screen or a flickering light near it makes the readings jump: the part integrates for milliseconds, not a mains cycle.

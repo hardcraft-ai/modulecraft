@@ -48,6 +48,9 @@ static uint8_t reg, memory[256], lit[8][128];
 static int x, row, commands;
 static uint8_t si_param[64];
 static double si_white, si_ir;      // counts at HW_GAIN 0, HSIG 0
+static int si_busy;                 // reads of RESPONSE0 before a FORCE is done
+static uint8_t si_done;             // RESPONSE0 when it is
+static int si_late;                 // an overrun shows in RESPONSE0 only after the results were read, as on the part
 
 static uint8_t crc(uint8_t a, uint8_t b) {
     uint8_t c = 0xff, d[] = { a, b };
@@ -83,14 +86,20 @@ bool craft_i2c(int bus, uint8_t addr, const void *w, size_t nw, void *r, size_t 
             uint8_t r = out[0], v = out[1];
             memory[r] = v;
             if (r == 0x0b) {                                // COMMAND
-                uint8_t ctr = memory[0x11] & 0x0f;
-                if (v == 0x00) memory[0x11] = 0;
+                uint8_t ctr = memory[0x11] & 0x0f, stuck = memory[0x11] & 0x10;   // as the part does: an error stays,
+                if (v == 0x00) memory[0x11] = 0;                                    // and the counter with it
                 else if (v == 0x01) { memset(si_param, 0, sizeof si_param); memory[0x11] = 0x0f; }
                 else if ((v & 0xc0) == 0x80) { si_param[v & 0x3f] = memory[0x0a]; memory[0x10] = memory[0x0a]; memory[0x11] = (uint8_t)((ctr + 1) & 0x0f); }
                 else if (v == 0x11) {                       // FORCE: channel 0 white, 1 small IR, 24 bits
                     double k = (double)(1u << (si_param[0x03] & 15)) / (si_param[0x03] & 0x80 ? 14.5 : 1.0);
                     double w = si_white * k, i = si_ir * k;
-                    if (w > 8000000) { memory[0x11] = 0x12 | 0x10; }       // CMD_ERR, the ADC ran over
+                    if (w > 8000000) {                      // the ADC ran over: full scale out, then CMD_ERR
+                        static const uint8_t full[6] = { 0x7f, 0xff, 0xff, 0x7f, 0xff, 0xff };
+                        memcpy(memory + 0x13, full, 6);
+                        memory[0x12] = 0x03;
+                        memory[0x11] = (uint8_t)((ctr + 1) & 0x0f);
+                        si_late = 1;
+                    }
                     else {
                         int32_t a = (int32_t)(w + 0.5), b = (int32_t)(i + 0.5);
                         uint8_t o[6] = { (uint8_t)(a >> 16), (uint8_t)(a >> 8), (uint8_t)a, (uint8_t)(b >> 16), (uint8_t)(b >> 8), (uint8_t)b };
@@ -99,12 +108,20 @@ bool craft_i2c(int bus, uint8_t addr, const void *w, size_t nw, void *r, size_t 
                         memory[0x11] = (uint8_t)((ctr + 1) & 0x0f);
                     }
                 }
+                if (stuck && v != 0x00 && v != 0x01) memory[0x11] = (uint8_t)(stuck | (ctr & 0x0f)) | 0x02;
+                if (v == 0x11 && !stuck) {                  // the counter moves when it has measured, as on the part:
+                    si_done = memory[0x11];                 // 48.8 us * 2^HW_GAIN a channel, polled every 200 us
+                    memory[0x11] = ctr;
+                    si_busy = 1 + (int)(2 * 48.8 * (1u << (si_param[0x03] & 15)) / 200);
+                }
             }
         }
+        if (si_busy && reg == 0x11 && --si_busy == 0) memory[0x11] = si_done;
         for (size_t i = 0; i < nr; i++) {
             in[i] = memory[(uint8_t)(reg + i)];
             if ((uint8_t)(reg + i) == 0x12) memory[0x12] = 0;     // IRQ_STATUS clears when read
         }
+        if (addr == 0x53 && si_late && reg == 0x13) { si_late = 0; memory[0x11] = 0x12 | 0x10; }
         return true;
     }
     if (!strcmp(part, "ssd1306")) {

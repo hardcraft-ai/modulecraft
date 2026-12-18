@@ -41,8 +41,12 @@ static bool get(uint8_t r, uint8_t *v, size_t n) { return craft_i2c(bus, addr, &
 #define ERR 0x100
 static int command_(uint8_t c) {
     uint8_t before, now;
-    if (!get(RESPONSE0, &before, 1) || !put(COMMAND, c)) return -1;
-    for (int i = 0; i < 50; i++) {
+    if (!get(RESPONSE0, &before, 1)) return -1;
+    if (before & CMD_ERR) {                             // an error stays until cleared, the last FORCE's included
+        if (!put(COMMAND, RESET_CMD_CTR) || !get(RESPONSE0, &before, 1)) return -1;
+    }
+    if (!put(COMMAND, c)) return -1;
+    for (int i = 0; i < 500; i++) {                     // FORCE counts only when it has measured: up to 100 ms
         if (!get(RESPONSE0, &now, 1)) return -1;
         if (now & CMD_ERR) { put(COMMAND, RESET_CMD_CTR); return ERR | (now & 0x1f); }
         if ((now & 0x0f) != (before & 0x0f)) return now & 0x0f;
