@@ -116,12 +116,22 @@ bool si1151_read(uint32_t *lux10, int32_t *white, int32_t *ir) {
     return true;
 }
 
+// "1.07" to 1.07: the C library's strtof is not among the calls a module can make everywhere.
+static float decimal(const char *s) {
+    float v = 0, f = 0;
+    for (; *s == ' '; s++) {}
+    for (; *s >= '0' && *s <= '9'; s++) v = v * 10 + (float)(*s - '0');
+    if (*s == '.' || *s == ',')
+        for (f = 0.1f, s++; *s >= '0' && *s <= '9'; s++, f /= 10) v += f * (float)(*s - '0');
+    return v;
+}
+
 static int init(const char *args) {
     char a[12];
     uint8_t id;
     if ((bus = craft_arg_i2c(args, 100000)) < 0) return -4;
     if (craft_arg(args, "addr", a, sizeof a)) addr = (uint8_t)strtoul(a, NULL, 16);
-    if (craft_arg(args, "cal", a, sizeof a)) cal = strtof(a, NULL);
+    if (craft_arg(args, "cal", a, sizeof a)) cal = decimal(a);
     craft_wait_us(25000);                               // its start-up time
     if (!get(PART_ID, &id, 1) || id < 0x51 || id > 0x53) return -1;
     put(COMMAND, RESET_SW);
@@ -136,7 +146,7 @@ static bool command(const char *line) {
     int32_t w, ir;
     if (!craft_is_cmd(line, "si1151", &a)) return false;
     if (a && !strncmp(a, "cal ", 4)) {
-        float c = strtof(a + 4, NULL);
+        float c = decimal(a + 4);
         if (c > 0.05f && c < 20.0f) cal = c;
         snprintf(b, sizeof b, "cal %d.%03d\n", (int)cal, (int)(cal * 1000) % 1000);
     } else if (!si1151_read(&lux, &w, &ir))
