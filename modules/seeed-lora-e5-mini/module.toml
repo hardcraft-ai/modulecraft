@@ -1,0 +1,81 @@
+# Seeed Studio LoRa-E5 mini (later sold as Wio-E5 mini): the LoRa-E5 module (STM32WLE5JC, a Cortex-M4 with a sub-GHz
+# LoRa/(G)FSK radio inside) on a small board with a USB-C port through a CP2102N serial bridge to the module's
+# USART1 (PB6 TX, PB7 RX), a 3.3 V regulator, RESET and BOOT buttons, a LED and an SMA antenna socket. Two rows of
+# 12 pins, 23 mm apart; the header's pin numbers, names and the chip's pins are from the maker's schematic (v1.0).
+# SWD is pins 2 to 6 side by side: 3V3, SWDIO (PA13), SWCLK (PA14), RST, GND. The factory AT firmware is read
+# protected (RDP level 1): taking the protection off erases the whole flash, and the AT firmware cannot be put back.
+# The radio's antenna switch is driven from PA4 and PA5 on the module, so they are not on the header.
+id = "seeed-lora-e5-mini"
+name = "LoRa-E5 mini"
+what = "STM32WLE5JC, LoRa / FSK 868/915 MHz"
+chip = "STM32WLE5JC"
+category = "controller"
+maker = "Seeed Studio"
+part = "113990939"
+version = "0.1.0"              # of this description, raised at every publish
+size = [50, 26]                 # est
+colour = "#1f5f3a"
+controller = true
+usb = "left"                    # est: the USB-C end
+supply = [3.0, 5.5]             # est: USB 5 V, or 3.3 V straight on the 3V3 pin
+io = 3.3
+verified = "maker"
+verified_note = "pin numbers and names from the maker's schematic v1.0; which end each row starts at is an estimate: read the labels on the board"
+
+[board]
+size = [50, 26]                 # est
+thickness = 1.6
+colour = "#1f5f3a"
+
+# Seen from the top with the USB-C end to the left (est): pins 1 to 12 along the lower edge, 13 to 24 along the
+# upper one, pin 1 across from pin 24
+[[connector]]
+name = "lower"
+type = "header"
+edge = "bottom"
+pos = [10, 1.5]                    # est: pin 1
+dir = "x"
+pitch = 2.54
+pins = [
+  { n = 1, name = "5V", kind = "supply", volts = 5.0, note = "USB 5 V" },
+  { n = 2, name = "3V3", kind = "supply-out", volts = 3.3 },
+  { n = 3, name = "PA13", label = "SWDIO", kind = "special", note = "SWD data" },
+  { n = 4, name = "PA14", label = "SWCLK", kind = "special", note = "SWD clock" },
+  { n = 5, name = "RST", kind = "special", note = "NRST" },
+  { n = 6, name = "GND", kind = "ground" },
+  { n = 7, name = "PA10", label = "MOSI", kind = "io", fn = ["spi2.tx", "i2c1.sda", "gpio"] },
+  { n = 8, name = "PB14", label = "MISO", kind = "io", fn = ["spi2.rx", "gpio"] },
+  { n = 9, name = "PB9", label = "NSS", kind = "io", fn = ["spi2.cs", "gpio"] },
+  { n = 10, name = "PB13", label = "SCK", kind = "io", fn = ["spi2.sck", "gpio"], note = "the BOOT button; low at reset starts the factory firmware's bootloader" },
+  { n = 11, name = "PB10", label = "D10", kind = "io", fn = ["gpio"] },
+  { n = 12, name = "PA9", label = "D9", kind = "io", fn = ["gpio"] },
+]
+
+[[connector]]
+name = "upper"
+type = "header"
+edge = "top"
+pos = [10, 24.5]                   # est: pin 24
+dir = "x"
+pitch = 2.54
+pins = [
+  { n = 24, name = "GND", kind = "ground" },
+  { n = 23, name = "PB15", label = "SCL", kind = "io", fn = ["i2c2.scl", "gpio"], note = "4.7 kΩ pull-up to 3V3 on the board" },
+  { n = 22, name = "PA15", label = "SDA", kind = "io", fn = ["i2c2.sda", "gpio"], note = "4.7 kΩ pull-up to 3V3 on the board" },
+  { n = 21, name = "PB4", label = "A4", kind = "io", fn = ["adc", "gpio"] },
+  { n = 20, name = "PB3", label = "A3", kind = "io", fn = ["adc", "gpio"] },
+  { n = 19, name = "PB7", label = "RX", kind = "special", note = "USART1 RX, also the USB serial bridge" },
+  { n = 18, name = "PB6", label = "TX", kind = "special", note = "USART1 TX, also the USB serial bridge" },
+  { n = 17, name = "PA0", label = "D0", kind = "io", fn = ["gpio"], note = "a button on the board" },
+  { n = 16, name = "PC0", label = "RX1", kind = "io", fn = ["lpuart1.rx", "gpio"] },
+  { n = 15, name = "PC1", label = "TX1", kind = "io", fn = ["lpuart1.tx", "gpio"] },
+  { n = 14, name = "PA3", label = "RX2", kind = "io", fn = ["usart2.rx", "gpio"] },
+  { n = 13, name = "PA2", label = "TX2", kind = "io", fn = ["usart2.tx", "gpio"] },
+]
+
+[sources]
+urls = [
+  "https://wiki.seeedstudio.com/LoRa_E5_mini/",
+  "https://files.seeedstudio.com/products/113990939/LoRa-E5%20mini%20v1.0.pdf",
+]
+confidence = { pinout = "maker's schematic v1.0 (header J1 pin numbers and net names)", functions = "net names on the schematic; the STM32WLE5 alternate functions not checked pin by pin", dimensions = "estimate: rows 23 mm apart from the footprint's name, the outline not published" }
