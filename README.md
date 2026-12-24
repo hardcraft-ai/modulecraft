@@ -4,6 +4,8 @@ Small boards (sensor breakouts, radios, drivers, controllers) described once, fo
 printed on the board, supply and logic level, addresses, the circuit as facts, a KiCad sheet to drop into a board of
 your own, and a 3D shape. Every number names where it came from and how sure it is.
 
+[ModuleCraft](https://hardcraft.ai/modulecraft/) is part of [Hardcraft](https://hardcraft.ai): open bench tools for embedded developers, designed with AI.
+
 **Browse:** [modulecraft.hardcraft.ai](https://modulecraft.hardcraft.ai): search, filter, and each module with the
 ways to use it.
 
