@@ -211,6 +211,20 @@ belong to their makers. Made from the repository on {self.today}.</p>
                 f"to read the pin names printed on the module in my hand and compare them with the page.")
 
     # ----- one module -----
+    def search_texts(self, m, sheet):
+        """(title, description) of a module's page for search engines: the maker, the name and what it is."""
+        maker, name, what = m.get("maker", ""), m["name"], m.get("what", "")
+        full = name if maker in ("", "own", "unbranded") or maker.lower() in name.lower() else f"{maker} {name}"
+        title = name
+        if full != name:
+            title = next((t for t in ([f"{full} pinout and KiCad sheet"] if sheet else []) + [f"{full} pinout"]
+                          if len(t) <= 51), full)      # " · ModuleCraft" follows: 65 in all
+        kind = m.get("category", "")
+        if kind not in ("sensor", "controller") or kind in f"{name} {what}".lower():
+            kind = ""
+        has = "Pins, circuit, KiCad sheet and 3D shape." if sheet else "Pins in order, supply, size and 3D shape."
+        return title, f"{full} {kind}".rstrip() + f": {what}. {has}"
+
     def module_page(self, m):
         import wiring3d
         mid, s = m["id"], self.sums[m["id"]]
@@ -363,7 +377,8 @@ Photos here are our own, taken when the module is on the bench.</p></div>
 {sheet}
 <h2 id="sources">Sources</h2><ul>{links}</ul>{f"<p class='huom'>How sure:</p><ul>{conf}</ul>" if conf else ""}
 </article>"""
-        self.frame(f"/modules/{mid}/", m["name"], body, desc=f"{m['name']}: {m.get('what', '')}. Pins, circuit, KiCad sheet and 3D shape.")
+        title, desc = self.search_texts(m, s["sheet"])
+        self.frame(f"/modules/{mid}/", title, body, desc=desc)
         (self.out / "md").mkdir(exist_ok=True)
         (self.out / "md" / f"{mid}.md").write_text("\n".join(md) + "\n")
         self.mdfiles.append((f"/md/{mid}.md", f"{m['name']} ({mid})"))
@@ -484,7 +499,8 @@ modulecraft new acme-thermo-probe</code></pre>
 <li><b>Sheets</b>: <i>drawn</i> from the circuit, <i>built</i> on a board of ours, <i>tested</i> on a board that passed its tests.</li>
 </ul>
 </article>"""
-        self.frame("/use/", "Use one", body)
+        self.frame("/use/", "Use one", body, desc="Take a module into your project: find it, wire it to your "
+                   "controller on jumper wires, or put its KiCad sheet on your own board.")
 
     # ----- make one with an AI -----
     def make_page(self):
@@ -526,7 +542,8 @@ an editor or a browser) and it does the rest with you.</p></div>
 <p class="huom">The format, field by field: <a href="{GITHUB}/blob/{self.ref}/FORMAT.md">FORMAT.md</a>. The skill your AI
 can load for this work: <a href="{GITHUB}/blob/{self.ref}/skill/modulecraft/SKILL.md">skill/modulecraft</a>.</p>
 </section>"""
-        self.frame("/make/", "Make one", body)
+        self.frame("/make/", "Make one", body, desc="Describe a module that is missing: fill in what you know "
+                   "and give the prompt to your AI, which writes its pins, circuit and KiCad sheet with you.")
 
     # ----- what we build with them, what we support, what others publish -----
     def showcase_page(self):
@@ -614,7 +631,8 @@ checked on a board in hand, whether there is a driver and a KiCad sheet, and whi
 <li>Join a sheet's supply port to a rail without asking: supplies are ports so that the person chooses.</li>
 </ul>
 </article>"""
-        self.frame("/ai/", "For your AI", body)
+        self.frame("/ai/", "For your AI", body, desc="Every ModuleCraft module in forms an AI assistant can read: "
+                   "llms.txt, JSON, Markdown and a skill, with a prompt to start from.")
 
     def machine(self):
         rows = [dict(s, url=f"https://{self.host}/modules/{i}/", md=f"https://{self.host}/md/{i}.md",
