@@ -122,4 +122,4 @@ The ID ports put on GND say that this card is a step attenuator. Then the two SM
 - **The choke's footprint** is in this folder (`hardcraft-can-node.pretty`), drawn from the lands TDK recommends for the ACT1210; name the folder in the
   project's `fp-lib-table` as `hardcraft-can-node`. KiCad's nearest one has its rows wider apart than the part's feet.
 
-**Tested**: nothing yet. The circuit is calculated; no board has been made or measured. No program has been written for it either.
+**Tested**: nothing yet. The circuit is calculated; no board has been made or measured. A first program is written; it has run on a simulated chain only.
