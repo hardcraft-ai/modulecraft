@@ -1,0 +1,43 @@
+# Magnetic near-field probe as copper on a board: a shielded loop at one end, an SMA at the other. No parts but the
+# connector. Four layers: the loop on an inner layer between two shields that are open at the tip.
+id = "hardcraft-rf-h-probe"
+name = "Near-field probe"
+what = "finds where on a board a signal leaks: a small shielded loop"
+category = "rf"
+maker = "own"
+version = "0.1.0"
+size = [12, 60]
+colour = "#1d5a46"
+supply = [0, 0]
+verified = "maker"
+verified_note = "our own design"
+built = false                  # no board of it has been made yet
+
+part3d = [
+  { ref = "J1", what = "SMA", x = 6.0, y = -4.7, w = 6.4, h = 9.5, z = 6.4, colour = "#c9a44a" },  # est
+  { ref = "LOOP", what = "loop", x = 6.0, y = 54.0, w = 10.0, h = 10.0, z = 0.05, colour = "#d7a33a" },  # est
+]
+
+[board]
+size = [12.0, 60.0]           # est: planned, not laid out yet
+thickness = 1.6
+colour = "#1d5a46"
+holes = []
+
+[[connector]]
+name = "J1"
+type = "sma"
+pos = [6.0, 2.0]     # est
+dir = "x"
+pitch = 4.25
+faces = "-y"
+pins = [
+  { n = 1, name = "RF", kind = "out" },
+  { n = 2, name = "GND", kind = "ground" },
+]
+
+[sources]
+urls = [
+  "https://hardcraft.ai/#rfcraft",
+]
+confidence = { circuit = "our own design: copper only, so no sheet", dimensions = "a plan: the board is not laid out" }

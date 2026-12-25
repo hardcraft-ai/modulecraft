@@ -26,21 +26,22 @@ for a chip.
 id = "seeed-grove-sht40"
 name = "Grove SHT40"
 what = "temperature, humidity"
-category = "sensor"             # sensor, controller, output, radio, power, display, input, other
+category = "sensor"             # sensor, controller, output, radio, power, display, input, rf (RF bench), other
 maker = "Seeed Studio"
 part = "101021032"
 version = "0.1.0"               # of this description; raised at every publish
 license = "CC-BY-4.0"           # optional for the public modules (see Publishing), needed for one's own
 size = [20, 20]                 # mm
 colour = "#2b5fae"              # the board's colour, for the card
-supply = [3.3, 5.0]             # V, the range the module accepts on its supply pin
+supply = [3.3, 5.0]             # V, the range the module accepts on its supply pin; [0, 0]: passive, takes none
 io = "supply"                   # logic level: "supply" (follows the supply) or volts
 i2c = ["0x44"]
 verified = "maker"              # pin order from: "maker" (documentation), "module" (checked on one in hand),
                                 # or "no"; a dated note in verified_note
+# built = false                 # a design of our own of which no board has been made yet: shown as such
 [[connector]]
 name = "J1"
-type = "grove"                  # header, grove, qwiic (also STEMMA QT), jst-ph, ...
+type = "grove"                  # header, grove, qwiic (also STEMMA QT), jst-ph, sma, ...
 cable = true                    # the module's own cable: its colours count
 # viewed from the component side with the connector at the bottom, left to right
 pins = [

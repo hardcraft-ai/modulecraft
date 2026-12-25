@@ -1,0 +1,99 @@
+# Preamplifier between two SMA connectors on a GALI-S66+ (DC to 3 GHz, 50 ohm, 3.5 V at 16 mA), fed from 5 V through
+# 91 ohm, a ferrite bead and a coil. For near-field probes and signals a receiver barely hears.
+id = "hardcraft-rf-preamp"
+name = "RF preamplifier"
+what = "about 18 dB with a low noise figure, for a probe or a quiet signal"
+category = "rf"
+maker = "own"
+version = "0.1.0"
+size = [26, 18]
+colour = "#1d5a46"
+supply = [4.75, 5.25]
+supply_ma = 16
+verified = "maker"
+verified_note = "our own design"
+built = false                  # no board of it has been made yet
+
+part3d = [
+  { ref = "J1", what = "SMA", x = -4.7, y = 9.0, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
+  { ref = "J2", what = "SMA", x = 30.7, y = 9.0, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
+  { ref = "U1", what = "GALI-S66", x = 11.0, y = 9.0, w = 4.5, h = 2.5, z = 1.5, colour = "#1a1a1a" },  # est
+]
+
+[board]
+size = [26.0, 18.0]           # est: planned, not laid out yet
+thickness = 1.6
+colour = "#1d5a46"
+holes = []
+
+[[connector]]
+name = "J1"
+type = "sma"
+pos = [2.0, 9.0]     # est
+dir = "y"
+pitch = 4.25
+faces = "-x"
+pins = [
+  { n = 1, name = "RF_IN", kind = "in" },
+  { n = 2, name = "GND", kind = "ground" },
+]
+
+[[connector]]
+name = "J2"
+type = "sma"
+pos = [24.0, 9.0]     # est
+dir = "y"
+pitch = 4.25
+faces = "x"
+pins = [
+  { n = 1, name = "RF_OUT", kind = "out" },
+  { n = 2, name = "GND", kind = "ground" },
+]
+
+[[connector]]
+name = "J3"
+type = "header"
+pos = [11.73, 1.5]     # est
+dir = "x"
+pitch = 2.54
+pins = [
+  { n = 1, name = "5V", kind = "supply" },
+  { n = 2, name = "GND", kind = "ground" },
+]
+
+[circuit]
+sheet = { omit = ["J1", "J2", "J3"], internal = ["AMP_IN", "AMP_OUT", "CHOKE", "FEED"], place = [
+  "C1.1@60.96,101.6/90", "U1.1@81.28,101.6", "C2.1@116.84,101.6/90", "L1.1@106.68,88.9",
+  "FB1.1@106.68,73.66", "R1.1@106.68,55.88", "C3.1@121.92,68.58", "C4.1@121.92,50.8",
+] }
+parts = [
+  { ref = "U1", part = "GALI-S66+", what = "amplifier", symbol = "RF_Amplifier:GALI-S66", footprint = "Package_TO_SOT_SMD:SOT-89-3" },
+  { ref = "C1", value = "10nF", what = "DC block", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C2", value = "10nF", what = "DC block", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "R1", value = "91", what = "sets 16 mA from 5 V", symbol = "Device:R", footprint = "Resistor_SMD:R_0805_2012Metric" },
+  { ref = "L1", value = "100nH", what = "choke for 400 to 2500 MHz, wirewound", symbol = "Device:L", footprint = "Inductor_SMD:L_0603_1608Metric" },
+  { ref = "FB1", value = "600R@100MHz", what = "choke below that, 500 mA or more", symbol = "Device:FerriteBead", footprint = "Inductor_SMD:L_0603_1608Metric" },
+  { ref = "C3", value = "100pF", what = "RF to ground at the supply", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C4", value = "1uF", what = "supply", symbol = "Device:C", footprint = "Capacitor_SMD:C_0603_1608Metric" },
+  { ref = "J1", part = "Amphenol RF 132289", what = "SMA, board edge" },
+  { ref = "J2", part = "Amphenol RF 132289", what = "SMA, board edge" },
+  { ref = "J3", part = "1x2 2.54 mm header" },
+]
+nets = [
+  { net = "RF_IN", pins = ["J1.1", "C1.1"] },
+  { net = "AMP_IN", pins = ["C1.2", "U1.1"] },
+  { net = "AMP_OUT", pins = ["U1.3", "L1.2", "C2.1"] },
+  { net = "RF_OUT", pins = ["C2.2", "J2.1"] },
+  { net = "CHOKE", pins = ["L1.1", "FB1.2"] },
+  { net = "FEED", pins = ["FB1.1", "R1.2", "C3.1"] },
+  { net = "5V", pins = ["R1.1", "C4.1", "J3.1"] },
+  { net = "GND", pins = ["U1.2", "C3.2", "C4.2", "J3.2", "J1.2", "J2.2"] },
+]
+
+[sources]
+urls = [
+  "https://www.minicircuits.com/pdfs/GALI-S66+.pdf",
+  "https://www.digikey.com/en/products/detail/mini-circuits/GALI-S66/13928412",
+  "https://hardcraft.ai/#rfcraft",
+]
+confidence = { circuit = "our own design: the usual feed of such an amplifier, resistor calculated from 3.5 V and 16 mA", amplifier = "pins, supply point and noise figure as the maker's datasheet is quoted by a search engine and sellers; read it before a board is made", dimensions = "a plan: the board is not laid out" }

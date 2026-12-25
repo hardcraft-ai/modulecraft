@@ -1,0 +1,72 @@
+# Low-pass filter for 868/915 MHz between two SMA connectors: a LFCN-1000+, a ceramic filter in a 1206 case.
+# Passes to 1000 MHz, 3 dB down at 1300 MHz.
+id = "hardcraft-rf-lpf-868"
+name = "RF low-pass 868/915 MHz"
+what = "takes the harmonics off a 868/915 MHz signal"
+category = "rf"
+maker = "own"
+version = "0.1.0"
+size = [20, 14]
+colour = "#1d5a46"
+supply = [0, 0]
+verified = "maker"
+verified_note = "our own design"
+built = false                  # no board of it has been made yet
+
+part3d = [
+  { ref = "J1", what = "SMA", x = -4.7, y = 7.0, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
+  { ref = "J2", what = "SMA", x = 24.7, y = 7.0, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
+  { ref = "FL1", what = "LFCN", x = 10.0, y = 7.0, w = 3.2, h = 1.6, z = 0.94, colour = "#e8e2d6" },  # est
+]
+
+[board]
+size = [20.0, 14.0]           # est: planned, not laid out yet
+thickness = 1.6
+colour = "#1d5a46"
+holes = []
+
+[[connector]]
+name = "J1"
+type = "sma"
+pos = [2.0, 7.0]     # est
+dir = "y"
+pitch = 4.25
+faces = "-x"
+pins = [
+  { n = 1, name = "RF1", kind = "in" },
+  { n = 2, name = "GND", kind = "ground" },
+]
+
+[[connector]]
+name = "J2"
+type = "sma"
+pos = [18.0, 7.0]     # est
+dir = "y"
+pitch = 4.25
+faces = "x"
+pins = [
+  { n = 1, name = "RF2", kind = "out" },
+  { n = 2, name = "GND", kind = "ground" },
+]
+
+[circuit]
+sheet = { omit = ["J1", "J2"], place = [
+  "FL1.1@76.2,76.2",
+] }
+parts = [
+  { ref = "FL1", part = "LFCN-1000+", what = "low-pass filter", symbol = "RF_Filter:LFCN-1000", footprint = "Filter:Filter_Mini-Circuits_FV1206", lcsc = "C879868" },
+  { ref = "J1", part = "Amphenol RF 132289", what = "SMA, board edge" },
+  { ref = "J2", part = "Amphenol RF 132289", what = "SMA, board edge" },
+]
+nets = [
+  { net = "RF1", pins = ["J1.1", "FL1.1"] },
+  { net = "RF2", pins = ["FL1.3", "J2.1"] },
+  { net = "GND", pins = ["FL1.2", "FL1.4", "J1.2", "J2.2"] },
+]
+
+[sources]
+urls = [
+  "https://www.minicircuits.com/pdfs/LFCN-1000+.pdf",
+  "https://hardcraft.ai/#rfcraft",
+]
+confidence = { circuit = "our own design around the maker's part", filter = "from a search engine's reading of the maker's datasheet; read the datasheet before relying on them", dimensions = "a plan: the board is not laid out" }

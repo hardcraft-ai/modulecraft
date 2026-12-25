@@ -37,7 +37,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC = os.path.join(ROOT, "modules")
 
 CATEGORIES = {"sensor": "Sensors", "controller": "Controllers", "output": "Outputs and drivers",
-              "radio": "Radios", "power": "Power", "display": "Displays", "input": "Inputs", "other": "Other"}
+              "radio": "Radios", "power": "Power", "display": "Displays", "input": "Inputs", "rf": "RF bench", "other": "Other"}
 KINDS = {"supply", "supply-out", "ground", "clock", "data", "tx", "rx", "in", "out", "io", "select", "special", "nc"}
 WIRES = {"red", "orange", "black", "yellow", "blue", "green", "white", "purple", "grey", "brown"}
 VERIFIED = {"maker", "module", "no"}
@@ -101,6 +101,8 @@ def buses(m):
         b.append("UART")
     if names & {"MOSI", "MISO", "SCK", "SDI", "SDO"} and "I2C" not in b:
         b.append("SPI")
+    if coaxial(m):
+        b.append("RF")
     if not b and not m.get("controller"):
         b.append("GPIO")
     return b
@@ -110,6 +112,17 @@ def plugs(m):
     """The cable systems a module plugs into without soldering: Grove, STEMMA QT / Qwiic."""
     t = {c.get("type", "header") for c in m.get("connector", []) + m.get("other_connector", [])}
     return sorted(x for x in t if x in ("grove", "stemma-qt", "qwiic", "jst-sh"))
+
+
+def coaxial(m):
+    """A module whose signals come by coaxial connectors (SMA): cables, not jumper wires."""
+    return (m.get("connector") or [{}])[0].get("type") == "sma"
+
+
+def passive(m):
+    """A module that takes no supply (an attenuator, a filter): supply = [0, 0]."""
+    s = m.get("supply")
+    return bool(s) and not any(s)
 
 
 def sheet(m):
@@ -127,6 +140,7 @@ def summary(m):
             "io": m.get("io"), "i2c": m.get("i2c", []), "buses": buses(m), "plugs": plugs(m),
             "size": (m.get("board") or {}).get("size") or m.get("size"), "verified": m.get("verified", "no"),
             "controller": bool(m.get("controller")), "own": m.get("maker") == "own",
+            "built": m.get("built", True),
             "sheet": {"version": st.get("version"), "status": st.get("status"),
                       "ports": [x["name"] for x in st.get("ports", [])]} if st else None,
             "parts": [{"ref": x.get("ref"), "part": x.get("part") or x.get("value"), "lcsc": x.get("lcsc")}
@@ -156,6 +170,8 @@ def check(m, folder_id):
         err.append('license: an SPDX expression ("CC-BY-4.0") or "UNLICENSED"')
     if m.get("category") and m["category"] not in CATEGORIES:
         err.append(f"category {m['category']!r}: one of " + ", ".join(CATEGORIES))
+    if "built" in m and not isinstance(m["built"], bool):
+        err.append("built: false for a design of which no board has been made, else true or left out")
     if m.get("verified") and m["verified"] not in VERIFIED:
         err.append(f"verified {m['verified']!r}: maker, module or no")
     if m.get("verified") == "no":
@@ -270,7 +286,11 @@ def cmd_show(mid):
     s = summary(m)
     print(f"{m['name']}  ({mid}{'' if s['public'] else ', your own registry'})")
     print(f"  {m.get('what', '')}; {m.get('maker', '')} {m.get('part', '')}".rstrip())
-    if s["supply"]:
+    if not s["built"]:
+        print("  a design: no board of it has been made yet")
+    if passive(m):
+        print("  passive, no supply")
+    elif s["supply"]:
         print(f"  supply {s['supply'][0]}-{s['supply'][1]} V, logic {s['io'] if s['io'] != 'supply' else 'at the supply'}")
     print(f"  speaks {', '.join(s['buses']) or '-'}" + (f", I2C at {', '.join(s['i2c'])}" if s["i2c"] else ""))
     print("  connector pin  name       kind        can be")
@@ -423,6 +443,9 @@ def cmd_wire(mid, cid, conn=None):
     use = next((x for x in conns if x.get("name") == conn), None) if conn else (conns[0] if conns else None)
     if conn and not use:
         raise SystemExit(f"{mid} has no connector {conn}: " + ", ".join(x.get("name", "") for x in conns))
+    if (use or {}).get("type") == "sma":
+        raise SystemExit(f"{mid}: {use.get('name')} is coaxial (SMA), for a cable and not for jumper wires" +
+                         "".join(f"; try --connector {x['name']}" for x in conns if x.get("type") != "sma"))
     for q in (use or {}).get("pins", []):
         k, n = q.get("kind", ""), q["name"].upper()
         to, fn, note = None, "", ""
