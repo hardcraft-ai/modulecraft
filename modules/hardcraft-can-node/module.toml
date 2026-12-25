@@ -30,7 +30,7 @@ part3d = [
 ]
 
 [board]
-size = [60.0, 50.0]           # est: planned, not laid out yet
+size = [60.0, 50.0]           # est: laid out, not made yet
 thickness = 1.6
 colour = "#1d5a46"
 holes = [{ x = 4.0, y = 4.0, d = 3.2 }, { x = 56.0, y = 4.0, d = 3.2 }, { x = 4.0, y = 46.0, d = 3.2 }, { x = 56.0, y = 46.0, d = 3.2 }]
@@ -160,4 +160,4 @@ urls = [
   "https://docs.embassy.dev/stm32-metapac/git/stm32c092kb/can/regs/struct.Tscc.html",
   "https://hardcraft.ai/#rfcraft",
 ]
-confidence = { circuit = "our own design from the makers' datasheets", cable = "rows, wire gauge and current from the cable maker's datasheet; the order of the wires in it not found", choke = "the choke's own drawing was not read: compare its lands with the footprint before a board is ordered", timing = "the frame stamps from ST's own driver source; the stamp's timer not confirmed; nothing measured", dimensions = "the card's standard size and places; the board is not laid out" }
+confidence = { circuit = "our own design from the makers' datasheets", cable = "rows, wire gauge and current from the cable maker's datasheet; the order of the wires in it not found", choke = "the choke's own drawing was not read: compare its lands with the footprint before a board is ordered", timing = "the frame stamps from ST's own driver source; the stamp's timer not confirmed; nothing measured", dimensions = "the card's standard size and places; laid out, no board made yet" }

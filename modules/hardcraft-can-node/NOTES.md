@@ -41,7 +41,8 @@ one 4-wire cable from each to the next. Nothing else is needed: power, commands 
   that a chain is found and drawn without anyone setting an address.
 - **40 MHz, not 24**: the crystal's harmonics keep out of 863 to 870 MHz (24 MHz has one at 864) and of 433 MHz, and 40 MHz
   divides into 1, 2, 4 and 5 Mbit/s without a remainder. In the 2.4 GHz band they fall on 2400, 2440 and 2480 MHz: keep a wanted carrier off those.
-  The chip has no PLL, so everything runs at 40 MHz. Its own oscillator (1 %) is too coarse for CAN FD.
+  The chip has no PLL, so everything runs at 40 MHz. Switch its own 48 MHz oscillator off once the crystal runs: its 18th harmonic is 864 MHz.
+  Its own oscillator (1 %) is too coarse for CAN FD.
 
 ## Time in step
 
@@ -66,7 +67,7 @@ dimmed by pulses: pulses would be seen beside a carrier.
 
 | | |
 | --- | --- |
-| Board | 60 × 50 mm, 1.6 mm, four layers |
+| Board | 60 × 50 mm, 1.6 mm, six layers |
 | Screws | M3 at 4 mm from both edges in every corner |
 | Chain connectors | lower edge, middles at 14.5 and 45.5 mm from the left |
 | END switch, SWD | between them, at 30 mm: the switch 4 mm up, the SWD header 12 mm up |
@@ -76,11 +77,17 @@ dimmed by pulses: pulses would be seen beside a carrier.
 
 Measures are to the lower left corner, connectors down. They hold for every card, so one box, one rack and one cable length fit all.
 
-- **Layers**: RF and parts on top; under it an unbroken ground, cut by nothing; then supplies and slow lines; ground at the bottom.
-- **RF line** 50 Ω over the ground, straight from SMA to SMA, vias to ground close along it, nothing digital crossing
-  it, room for a shield frame round the RF parts.
+- **Layers**: RF and parts on top, ground, ground, supplies and slow lines, ground, the rest at the bottom. Three whole grounds, cut by
+  nothing: the slow lines run between two of them, under the shield and not through it. With 0.21 mm to the first ground a 50 Ω line is
+  0.37 mm wide, close to the width of the small parts' lands.
+- **RF line** 50 Ω over the ground, straight from SMA to SMA, vias to ground close along it, nothing digital crossing it.
+- **A place for a shield on every card**: the frame Laird BMI-S-209-F (29.4 × 18.5 mm), its middle at 30, 37 mm, and the lid BMI-S-209-C that
+  snaps on. The frame's lands are left open 3 mm from its middle, which is where the RF line goes in and out. The RF sheet's parts stand
+  inside it, the controller's outside. It is not fitted until a measurement asks for it.
 - **The crystal** on the controller's far side from the RF line; the choke, FB1 and D1 right at the connectors.
 - **5 V and GND between the two connectors** as wide copper: the whole chain's current passes through every card.
+- **The mounting holes are not joined to ground**, and no copper lies under the screw heads: a metal box would otherwise earth a floating set.
+- **CAN− and CAN+ side by side** from connector to connector, between two grounds, with short branches up to the choke and the END switch.
 - **No switching regulator on a card.** That is why the cable carries 5 V.
 
 ## A card from two sheets

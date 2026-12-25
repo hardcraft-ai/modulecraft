@@ -34,7 +34,7 @@ part3d = [
 ]
 
 [board]
-size = [60.0, 50.0]           # est: planned, not laid out yet
+size = [60.0, 50.0]           # est: laid out, not made yet
 thickness = 1.6
 colour = "#1d5a46"
 holes = [{ x = 4.0, y = 4.0, d = 3.2 }, { x = 56.0, y = 4.0, d = 3.2 }, { x = 4.0, y = 46.0, d = 3.2 }, { x = 56.0, y = 46.0, d = 3.2 }]
@@ -148,4 +148,4 @@ urls = [
   "https://www.ti.com/lit/ds/symlink/lp5907.pdf",
   "https://hardcraft.ai/#rfcraft",
 ]
-confidence = { circuit = "our own design from the makers' datasheets", figures = "the makers' datasheets; nothing measured on this board", dimensions = "the card's standard size and places; the board is not laid out" }
+confidence = { circuit = "our own design from the makers' datasheets", figures = "the makers' datasheets; nothing measured on this board", dimensions = "the card's standard size and places; laid out, no board made yet" }
