@@ -5,15 +5,16 @@ one 4-wire cable from each to the next. Nothing else is needed: power, commands 
 
 ## Wiring a chain
 
-- **Two connectors, the same on every card** (J3 and J4, Molex Micro-Fit 3.0 43045-0400, two rows of two, joined pin to pin): 1 GND, 2 5V, 3 CAN−, 4 CAN+.
-  Any card, any order, either connector. It is keyed and locks.
+- **Two connectors, IN (J3, left) and OUT (J4, right)**, Molex Micro-Fit 3.0 43045-0400, two rows of two. IN: 1 GND, 2 5V, 3 CAN−, 4 CAN+.
+  OUT: 1 5V, 2 GND, 3 CAN+, 4 CAN−. Any card, any order, but **a cable always goes from an OUT to an IN**. Both are keyed and lock.
 - **The cable is bought ready**: Molex 214755-1041 (150 mm), 214755-1042 (300 mm), 214755-1043 (600 mm), socket to socket, 18 AWG.
   It is the **dual-row** kind; single-row cables of the same family are sold beside it and do not fit.
 - **The connector is tested for 30 matings by its maker**: enough to build sets, not for daily plugging. Leave the chain joined where you can.
-- **Read the first cable with a meter before power**: whether its pin 1 goes to pin 1 was not found in any document. Crossed, it would
-  put the supply on the wrong pins.
+- **The cable crosses its wires**: its maker's drawing (2147551040, revision A) joins 1 to 2, 2 to 1, 3 to 4 and 4 to 3. That is why OUT is
+  numbered the other way round. IN to IN or OUT to OUT puts 5 V on ground: nothing but the printed names keeps you from it.
+- **A cable made by hand** follows the names too, not the numbers: GND to GND, 5V to 5V. What feeds the chain (a CAN adapter, a supply) is wired as an OUT.
 - **END** is switched on at the two cards at the ends of the chain, off at all between. Every card has the termination; the
-  switch takes both halves of it off the lines, so a card between the ends loads them with nothing.
+  switch takes both halves of it off the lines (on: the lever towards IN), so a card between the ends loads them with nothing.
 - **Nothing on a card decides how the set is powered: the cable does.** Three ways, no jumper to set:
   - *The computer's CAN adapter gives the 5 V*: all four wires to it. Simplest; the set shares the computer's ground.
   - *The set has a supply of its own and shares the ground*: 5 V from the supply into the chain; GND, CAN− and CAN+ to the adapter.
@@ -50,8 +51,7 @@ one 4-wire cable from each to the next. Nothing else is needed: power, commands 
   each notes its own stamp of that same frame, so all know the difference of their clocks. A second frame says "step at time
   T", and each card's timer gives the STEP edge at T by hardware, whatever its program is doing.
 - **Use an outside timer as the stamp's source** (TSCC.TSS = 2): with a switched bit rate the CAN peripheral's own counter does
-  not run evenly. That the timer is TIM3 on this chip, as on its relatives, is to be read from the reference manual
-  (RM0490) before the program is written. If it is, STEP leaves from the very timer that stamps.
+  not run evenly. On this chip the timer is TIM3 (RM0490, FDCAN_TSCC), so STEP leaves from the very timer that stamps.
 - **How well**: the aim is a few microseconds between cards; calculated, not measured. The transceiver adds about the same
   delay on every card (110 ns round trip, typical). The power meter's settling sets the pace of a sweep, not the bus.
 - **A sweep**: load the next values, STEP at T, sample AIN at T + settling with the bus silent, then send the readings.
@@ -59,7 +59,7 @@ one 4-wire cable from each to the next. Nothing else is needed: power, commands 
 
 ## The lights
 
-Same places and colours on every card: **PWR** green, 3.3 V is there; **BUS** blue, the chain is heard; **RF** yellow, the card acts on the
+Same places and colours on every card, the name printed under each: **PWR** green, 3.3 V is there; **BUS** blue, the chain is heard; **RF** yellow, the card acts on the
 signal (amplifier on or in the path, attenuation changing); **ERR** red, something is wrong. They are on or off, never
 dimmed by pulses: pulses would be seen beside a carrier.
 
@@ -82,9 +82,13 @@ Measures are to the lower left corner, connectors down. They hold for every card
   0.37 mm wide, close to the width of the small parts' lands.
 - **RF line** 50 Ω over the ground, straight from SMA to SMA, vias to ground close along it, nothing digital crossing it.
 - **A place for a shield on every card**: the frame Laird BMI-S-209-F (29.4 × 18.5 mm), its middle at 30, 37 mm, and the lid BMI-S-209-C that
-  snaps on. The frame's lands are left open 3 mm from its middle, which is where the RF line goes in and out. The RF sheet's parts stand
+  snaps on. The frame's walls have openings 3 mm wide and 0.5 mm high, 3 mm from the middle; the RF line goes in and out through the middle of one. The RF sheet's parts stand
   inside it, the controller's outside. It is not fitted until a measurement asks for it.
 - **The crystal** on the controller's far side from the RF line; the choke, FB1 and D1 right at the connectors.
+- **C12 (100 µF, electrolytic) stands after FB1, on the card's own 5 V.** A cable plugged in live makes the ceramic capacitors ring: calculated, up to 9 V
+  without C12, where the regulator stands 6 V; with it 5.5 V at most, its resistance being 0.36 Ω. Before FB1, on the chain, it would not do: FB1 and C4 ring by themselves.
+  Do not replace it with a ceramic one: its own resistance is what damps.
+- **D6 is a place for a guard diode on CAN− and CAN+** (ESD2CANFD24, 24 V, 2.5 pF), not fitted. Fit it when cables leave the bench.
 - **5 V and GND between the two connectors** as wide copper: the whole chain's current passes through every card.
 - **The mounting holes are not joined to ground**, and no copper lies under the screw heads: a metal box would otherwise earth a floating set.
 - **CAN− and CAN+ side by side** from connector to connector, between two grounds, with short branches up to the choke and the END switch.
@@ -100,7 +104,7 @@ $A hardcraft-rf-step-atten.kicad_sch --name rf   --at 140,40 --nets 3V3=+3V3,D0=
 
 Then the two SMA connectors, and the card is whole: chain connectors, SWD and lights are on the node's sheet.
 
-- **Of the bill**: the choke's own drawing could not be read; compare its lands with the footprint before a board is ordered. Any 51 or
-  100 µH CAN choke of that size does.
+- **The choke's footprint** is in this folder (`hardcraft-can-node.pretty`), drawn from the lands TDK recommends for the ACT1210; name the folder in the
+  project's `fp-lib-table` as `hardcraft-can-node`. KiCad's nearest one has its rows wider apart than the part's feet.
 
 **Tested**: nothing yet. The circuit is calculated; no board has been made or measured. No program has been written for it either.

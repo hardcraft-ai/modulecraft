@@ -4,7 +4,7 @@ sheets = [
   { id = "adafruit-bh1750", name = "BH1750 STEMMA QT", version = "0.1.0", status = "drawn", ports = ["VIN", "SCL_HOST", "SDA_HOST"], sha256 = "f468640c4903f2af" },
   { id = "adafruit-ics43434", name = "ICS-43434 I2S mic", version = "0.1.0", status = "drawn", ports = ["3V3", "BCLK", "DATA", "WS", "SELECT"], sha256 = "00c502713160d832" },
   { id = "gy-bme280", name = "GY-BME280", version = "0.1.0", status = "drawn", ports = ["VIN", "SCL_HOST", "SDA_HOST"], sha256 = "a7c50fce58de3773" },
-  { id = "hardcraft-can-node", name = "CAN FD card node", version = "0.1.0", status = "drawn", ports = ["5V", "3V3", "STEP", "AIN", "KIND", "IO0", "IO1", "IO2", "IO3", "IO4", "IO5", "IO6", "IO7"], sha256 = "9c95790842e665f9" },
+  { id = "hardcraft-can-node", name = "CAN FD card node", version = "0.1.0", status = "drawn", ports = ["5V", "3V3", "STEP", "AIN", "KIND", "IO0", "IO1", "IO2", "IO3", "IO4", "IO5", "IO6", "IO7"], sha256 = "7cfa8e3cdf62160b" },
   { id = "hardcraft-ir-tx", name = "IR transmitter", version = "0.1.0", status = "drawn", ports = ["5V", "SIG"], sha256 = "6dbc9cefd04df043" },
   { id = "hardcraft-rf-bias-tee", name = "RF bias tee", version = "0.1.0", status = "drawn", ports = ["RF", "RF_DC", "VBIAS"], sha256 = "2b33dc5ca2eb48ab" },
   { id = "hardcraft-rf-guard", name = "RF input guard", version = "0.1.0", status = "drawn", ports = ["RF_IN", "RF_OUT"], sha256 = "707855600d78ca36" },
