@@ -1,0 +1,80 @@
+# 20 dB attenuator between two SMA connectors: 2 pi cells of 10 dB, 6 thin film resistors of 0.1 %.
+# Calculated 19.92 dB at DC, return loss over 40 dB at DC.
+id = "hardcraft-rf-pad-20"
+name = "RF attenuator 20 dB"
+what = "20 dB attenuator, 50 ohm, its value checked at DC"
+category = "rf"
+maker = "own"
+version = "0.1.0"
+size = [26, 14]
+colour = "#1d5a46"
+supply = [0, 0]
+verified = "maker"
+verified_note = "our own design"
+built = false                  # no board of it has been made yet
+
+part3d = [
+  { ref = "J1", what = "SMA", x = -4.7, y = 7.0, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
+  { ref = "J2", what = "SMA", x = 30.7, y = 7.0, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
+]
+
+[board]
+size = [26.0, 14.0]           # est: planned, not laid out yet
+thickness = 1.6
+colour = "#1d5a46"
+holes = []
+
+[[connector]]
+name = "J1"
+type = "sma"
+pos = [2.0, 7.0]     # est
+dir = "y"
+pitch = 4.25
+faces = "-x"
+pins = [
+  { n = 1, name = "RF1", kind = "io" },
+  { n = 2, name = "GND", kind = "ground" },
+]
+
+[[connector]]
+name = "J2"
+type = "sma"
+pos = [24.0, 7.0]     # est
+dir = "y"
+pitch = 4.25
+faces = "x"
+pins = [
+  { n = 1, name = "RF2", kind = "io" },
+  { n = 2, name = "GND", kind = "ground" },
+]
+
+[circuit]
+sheet = { omit = ["J1", "J2"], place = [
+  "R1.1@60.96,83.82", "R2.1@68.58,76.2/90", "R3.1@83.82,83.82", "R4.1@93.98,83.82",
+  "R5.1@101.60,76.2/90", "R6.1@116.84,83.82",
+] }
+notes = [
+  "Calculated: 19.92 dB, return loss 45 dB, both at DC.",
+]
+parts = [
+  { ref = "R1", value = "97.6", what = "shunt, 0.1 % thin film", symbol = "Device:R", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R2", value = "71.5", what = "series, 0.1 % thin film", symbol = "Device:R", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R3", value = "97.6", what = "shunt, 0.1 % thin film", symbol = "Device:R", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R4", value = "97.6", what = "shunt, 0.1 % thin film", symbol = "Device:R", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R5", value = "71.5", what = "series, 0.1 % thin film", symbol = "Device:R", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R6", value = "97.6", what = "shunt, 0.1 % thin film", symbol = "Device:R", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "J1", part = "Amphenol RF 132289", what = "SMA, board edge" },
+  { ref = "J2", part = "Amphenol RF 132289", what = "SMA, board edge" },
+]
+nets = [
+  { net = "RF1", pins = ["J1.1", "R1.1", "R2.1"] },
+  { net = "MID1", pins = ["R2.2", "R3.1", "R4.1", "R5.1"] },
+  { net = "GND", pins = ["R1.2", "R3.2", "R4.2", "R6.2", "J1.2", "J2.2"] },
+  { net = "RF2", pins = ["R5.2", "R6.1", "J2.1"] },
+]
+
+[sources]
+urls = [
+  "https://hardcraft.ai/#rfcraft",
+]
+confidence = { circuit = "our own design, values calculated", dimensions = "a plan: the board is not laid out", loss = "calculated at DC; not measured at RF" }

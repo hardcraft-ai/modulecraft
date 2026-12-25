@@ -1,0 +1,34 @@
+# A sheet of Hardcraft ModuleCraft, drawn by tools/sheets.py from the module named below.
+id = "hardcraft-rf-splitter"
+name = "RF splitter 6 dB"
+what = "one signal to two, or two into one, resistive"
+version = "0.1.0"
+module = "hardcraft-rf-splitter"
+status = "drawn"           # drawn: not yet built on a board of ours; built; tested
+supply = [0, 0]
+missing = []
+ports = [
+  { name = "RF1", shape = "passive", kind = "io" },
+  { name = "RF2", shape = "passive", kind = "io" },
+  { name = "RF3", shape = "passive", kind = "io" },
+]
+parts = [
+  { ref = "R1", symbol = "Device:R", value = "33.2", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R2", symbol = "Device:R", value = "33.2", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R3", symbol = "Device:R", value = "33.2", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R4", symbol = "Device:R", value = "33.2", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R5", symbol = "Device:R", value = "33.2", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R6", symbol = "Device:R", value = "33.2", footprint = "Resistor_SMD:R_0603_1608Metric" },
+]
+# pcbcraft schematic check, when drawn:
+#   erc        0 error(s), 0 warning(s)
+#   same       no board named: pcbcraft schematic check FILE BOARD compares the circuit with the board's
+#   grid       everything that joins stands on the 1.27 mm grid
+#   crossings  no wires across each other
+#   through    no wire through a part or over a label, no part on another
+#   texts      every text and label clear of the others, the parts and the wires
+#   dots       a dot at every join of three or more lines
+#   moved off  no pin stands loose beside the free end of a wire
+#   bends      every wire runs straight or with one corner from one thing to the next
+#   branches   every part leaves a line by a short wire from a dot
+#   check      nothing found on the 2 sheets

@@ -1,0 +1,29 @@
+# A sheet of Hardcraft ModuleCraft, drawn by tools/sheets.py from the module named below.
+id = "hardcraft-rf-sol"
+name = "RF short, open, load"
+what = "the three standards for a match measurement"
+version = "0.1.0"
+module = "hardcraft-rf-sol"
+status = "drawn"           # drawn: not yet built on a board of ours; built; tested
+supply = [0, 0]
+missing = []
+ports = [
+  { name = "LOAD", shape = "passive", kind = "io" },
+]
+parts = [
+  { ref = "R1", symbol = "Device:R", value = "100", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R2", symbol = "Device:R", value = "100", footprint = "Resistor_SMD:R_0603_1608Metric" },
+]
+# pcbcraft schematic check, when drawn:
+#   erc        1 error(s), 0 warning(s)
+#     error    Input Power pin not driven by any Output Power pins: Symbol #PWR01 Pin 1 [Power input, Line] at (132.08, 91.44) (sheet /hardcraft-rf-sol/)
+#   same       no board named: pcbcraft schematic check FILE BOARD compares the circuit with the board's
+#   grid       everything that joins stands on the 1.27 mm grid
+#   crossings  no wires across each other
+#   through    no wire through a part or over a label, no part on another
+#   texts      every text and label clear of the others, the parts and the wires
+#   dots       a dot at every join of three or more lines
+#   moved off  no pin stands loose beside the free end of a wire
+#   bends      every wire runs straight or with one corner from one thing to the next
+#   branches   every part leaves a line by a short wire from a dot
+#   check      1 thing(s) found on the 2 sheets

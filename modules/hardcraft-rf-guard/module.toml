@@ -1,0 +1,81 @@
+# Input protection for a receiver between two SMA connectors: a DC block, a limiter (RLM-33+, 30 to 3000 MHz) and a
+# 10 dB pi of 0.1 % resistors. The limiter holds its output to about +11.5 dBm, so about +2 dBm reaches the receiver.
+id = "hardcraft-rf-guard"
+name = "RF input guard"
+what = "limiter and 10 dB: keeps a transmitter from burning a receiver"
+category = "rf"
+maker = "own"
+version = "0.1.0"
+size = [32, 16]
+colour = "#1d5a46"
+supply = [0, 0]
+verified = "maker"
+verified_note = "our own design"
+built = false                  # no board of it has been made yet
+
+part3d = [
+  { ref = "J1", what = "SMA", x = -4.7, y = 8.0, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
+  { ref = "J2", what = "SMA", x = 36.7, y = 8.0, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
+  { ref = "U1", what = "RLM-33", x = 13.0, y = 8.0, w = 7.9, h = 6.4, z = 4.1, colour = "#d9d4c8" },  # est
+]
+
+[board]
+size = [32.0, 16.0]           # est: planned, not laid out yet
+thickness = 1.6
+colour = "#1d5a46"
+holes = []
+
+[[connector]]
+name = "J1"
+type = "sma"
+pos = [2.0, 8.0]     # est
+dir = "y"
+pitch = 4.25
+faces = "-x"
+pins = [
+  { n = 1, name = "RF_IN", kind = "in" },
+  { n = 2, name = "GND", kind = "ground" },
+]
+
+[[connector]]
+name = "J2"
+type = "sma"
+pos = [30.0, 8.0]     # est
+dir = "y"
+pitch = 4.25
+faces = "x"
+pins = [
+  { n = 1, name = "RF_OUT", kind = "out" },
+  { n = 2, name = "GND", kind = "ground" },
+]
+
+[circuit]
+sheet = { omit = ["J1", "J2"], internal = ["LIM_IN", "LIM"], place = [
+  "C1.1@60.96,76.2/90", "U1.1@78.74,76.2", "R1.1@111.76,83.82", "R2.1@119.38,76.2/90",
+  "R3.1@134.62,83.82",
+] }
+parts = [
+  { ref = "C1", value = "10nF", what = "DC block, 50 V", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "U1", part = "RLM-33+", what = "limiter", symbol = "rlm33:RLM-33", footprint = "RF_Mini-Circuits:Mini-Circuits_TT1224_LandPatternPL-258_ClockwisePinNumbering", lcsc = "C6649950" },
+  { ref = "R1", value = "97.6", what = "shunt, 0.1 % thin film", symbol = "Device:R", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R2", value = "71.5", what = "series, 0.1 % thin film", symbol = "Device:R", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R3", value = "97.6", what = "shunt, 0.1 % thin film", symbol = "Device:R", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "J1", part = "Amphenol RF 132289", what = "SMA, board edge" },
+  { ref = "J2", part = "Amphenol RF 132289", what = "SMA, board edge" },
+]
+nets = [
+  { net = "RF_IN", pins = ["J1.1", "C1.1"] },
+  { net = "LIM_IN", pins = ["C1.2", "U1.1"] },
+  { net = "LIM", pins = ["U1.4", "R1.1", "R2.1"] },
+  { net = "RF_OUT", pins = ["R2.2", "R3.1", "J2.1"] },
+  { net = "GND", pins = ["R1.2", "R3.2", "U1.2", "U1.3", "U1.5", "U1.6", "J1.2", "J2.2"] },
+]
+
+[sources]
+urls = [
+  "https://www.minicircuits.com/pdfs/RLM-33+.pdf",
+  "https://www.lcsc.com/product-detail/C6649950.html",
+  "https://www.xonelec.com/mpn/mini-circuits/rlm33",
+  "https://hardcraft.ai/#rfcraft",
+]
+confidence = { circuit = "our own design around the maker's part", limiter = "pins, 11.5 dBm and 1 W from sellers' listings, not checked in the maker's datasheet", dimensions = "a plan: the board is not laid out" }
