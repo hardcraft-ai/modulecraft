@@ -1,38 +1,48 @@
-# Low-noise amplifier between two SMA connectors: a PGA-103+ with a BGS12WN6 switch on either side. Over I2C the signal goes
-# through the amplifier or straight past it, and the amplifier's supply is turned off when it is passed by.
+# Low-noise amplifier card between two SMA connectors: a PGA-103+ with a BGS12WN6 switch on either side. The signal goes
+# through the amplifier or straight past it; the amplifier has a quiet 3.3 V regulator of its own, off when it is passed by.
 id = "hardcraft-rf-lna"
-name = "RF low-noise amplifier, switched"
-what = "a quiet amplifier that is switched in or passed by over I2C"
+name = "RF low-noise amplifier card"
+what = "a quiet amplifier that is switched in or passed by over CAN FD"
 category = "rf"
 maker = "own"
-version = "0.1.0"
-size = [40, 26]
+version = "0.2.0"
+size = [60, 40]
 colour = "#1d5a46"
-supply = [4.8, 5.2]
-supply_ma = 100                # est: the amplifier 97 mA by its maker
+supply = [4.5, 5.5]
+supply_ma = 140                # est: the amplifier 60 mA by its maker at 3 V, and the node while it sends
 io = 3.3
-i2c = ["0x20", "0x21", "0x22", "0x23", "0x24", "0x25", "0x26", "0x27"]
 verified = "maker"
 verified_note = "our own design"
 built = false                  # no board of it has been made yet
 
 part3d = [
-  { ref = "J1", what = "SMA", x = -4.7, y = 13.0, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
-  { ref = "J2", what = "SMA", x = 44.7, y = 13.0, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
-  { ref = "U3", what = "PGA-103+", x = 20, y = 13, w = 4.5, h = 2.5, z = 0.9, colour = "#1a1a1a" },  # est
-  { ref = "U5", what = "TCA9534", x = 28, y = 19.5, w = 5.0, h = 4.4, z = 0.9, colour = "#1a1a1a" },  # est
+  { ref = "J1", what = "SMA", x = -4.7, y = 26, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
+  { ref = "J2", what = "SMA", x = 64.7, y = 26, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
+  { ref = "J3", what = "chain", x = 14.5, y = 5.0, w = 6.6, h = 4.6, z = 1.6, colour = "#2a2a2a" },  # est
+  { ref = "J4", what = "chain", x = 45.5, y = 5.0, w = 6.6, h = 4.6, z = 1.6, colour = "#2a2a2a" },  # est
+  { ref = "N1", what = "STM32C092", x = 16, y = 13, w = 9.0, h = 9.0, z = 0.9, colour = "#1a1a1a" },  # est
+  { ref = "N2", what = "TCAN1042", x = 30, y = 12, w = 6.0, h = 4.9, z = 0.9, colour = "#1a1a1a" },  # est
+  { ref = "J5", what = "SWD", x = 36.5, y = 4, w = 6.4, h = 5.0, z = 5.7, colour = "#1a1a1a" },  # est
+  { ref = "SW", what = "END", x = 25.5, y = 4, w = 9.0, h = 3.6, z = 3.5, colour = "#c0c0c0" },  # est
+  { ref = "D0", what = "PWR", x = 40, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#3ad15a" },  # est
+  { ref = "D1", what = "BUS", x = 44, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#4a8cff" },  # est
+  { ref = "D2", what = "RF", x = 48, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#ffd23a" },  # est
+  { ref = "D3", what = "ERR", x = 52, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#ff3a3a" },  # est
+  { ref = "U1", what = "BGS12", x = 18, y = 26, w = 0.7, h = 1.1, z = 0.9, colour = "#1a1a1a" },  # est
+  { ref = "U3", what = "PGA-103+", x = 30, y = 29, w = 4.5, h = 2.5, z = 0.9, colour = "#1a1a1a" },  # est
+  { ref = "U2", what = "BGS12", x = 42, y = 26, w = 0.7, h = 1.1, z = 0.9, colour = "#1a1a1a" },  # est
 ]
 
 [board]
-size = [40.0, 26.0]           # est: planned, not laid out yet
+size = [60.0, 40.0]           # est: planned, not laid out yet
 thickness = 1.6
 colour = "#1d5a46"
-holes = []
+holes = [{ x = 4.0, y = 4.0, d = 3.2 }, { x = 56.0, y = 4.0, d = 3.2 }, { x = 4.0, y = 36.0, d = 3.2 }, { x = 56.0, y = 36.0, d = 3.2 }]
 
 [[connector]]
 name = "J1"
 type = "sma"
-pos = [2.0, 13.0]     # est
+pos = [2.0, 26.0]     # est
 dir = "y"
 pitch = 4.25
 faces = "-x"
@@ -44,7 +54,7 @@ pins = [
 [[connector]]
 name = "J2"
 type = "sma"
-pos = [38.0, 13.0]     # est
+pos = [58.0, 26.0]     # est
 dir = "y"
 pitch = 4.25
 faces = "x"
@@ -55,35 +65,45 @@ pins = [
 
 [[connector]]
 name = "J3"
-type = "header"
-pos = [11.11, 1.5]     # est
+type = "pico-ezmate"
+pos = [12.70, 6.9]     # est
 dir = "x"
-pitch = 2.54
+pitch = 1.2
+faces = "-y"
 pins = [
   { n = 1, name = "GND", kind = "ground" },
   { n = 2, name = "5V", kind = "supply" },
-  { n = 3, name = "3V3", kind = "supply" },
-  { n = 4, name = "SDA", kind = "data" },
-  { n = 5, name = "SCL", kind = "clock" },
-  { n = 6, name = "STEP", kind = "in" },
-  { n = 7, name = "AIN", kind = "out" },
-  { n = 8, name = "GND", kind = "ground" },
+  { n = 3, name = "CAN-", kind = "io" },
+  { n = 4, name = "CAN+", kind = "io" },
+]
+
+[[connector]]
+name = "J4"
+type = "pico-ezmate"
+pos = [43.70, 6.9]     # est
+dir = "x"
+pitch = 1.2
+faces = "-y"
+pins = [
+  { n = 1, name = "GND", kind = "ground" },
+  { n = 2, name = "5V", kind = "supply" },
+  { n = 3, name = "CAN-", kind = "io" },
+  { n = 4, name = "CAN+", kind = "io" },
 ]
 
 [circuit]
-sheet = { omit = ["J1", "J2", "J3", "JP1", "JP2", "JP3"], internal = ["SW_IN", "PICK_IN", "AMP_IN", "AMP_OUT", "PICK_OUT", "PAST", "SW_OUT", "CHOKE", "AMP_5V", "RISE", "LNA_IN", "LNA_ON"], mirror = ["U2"], noconnect = ["U5.6", "U5.7", "U5.9", "U5.10", "U5.11", "U5.12", "U5.13"], place = [
+sheet = { omit = ["J1", "J2"], internal = ["SW_IN", "PICK_IN", "AMP_IN", "AMP_OUT", "PICK_OUT", "PAST", "SW_OUT", "CHOKE", "AMP_3V3"], mirror = ["U2"], ports = ["ON", "PATH", "KIND", "5V", "3V3"], place = [
   "U1.5@86.36,119.38", "C1.1@68.58,119.38/90", "C2.1@121.92,116.84/90", "U3.1@139.7,116.84",
   "C3.1@167.64,116.84/90", "U2.1@190.5,116.84", "C4.1@223.52,119.38/90", "L1.1@160.02,99.06",
-  "FB1.1@160.02,83.82", "U4.1@111.76,71.12", "C8.1@93.98,78.74", "C7.1@134.62,83.82",
-  "C5.1@175.26,78.74", "C6.1@187.96,78.74", "C9.1@86.36,93.98", "C10.1@218.44,93.98",
-  "U5.14@86.36,154.94", "R1.1@124.46,165.1", "R2.1@137.16,165.1", "C11.1@152.4,149.86",
+  "FB1.1@160.02,83.82", "U4.1@111.76,71.12", "C7.1@93.98,78.74", "C5.1@175.26,78.74",
+  "C6.1@187.96,78.74", "C8.1@86.36,93.98", "C9.1@218.44,93.98", "R1.1@111.76,149.86",
+  "R2.1@124.46,149.86", "R3.1@137.16,149.86",
 ] }
 parts = [
   { ref = "U1", part = "BGS12WN6E6327XTSA1", what = "input switch", symbol = "RF_Switch:BGS12WN6E6327", footprint = "Package_LGA:Infineon_PG-TSNP-6-10_0.7x1.1mm_0.7x1.1mm_P0.4mm" },
   { ref = "U2", part = "BGS12WN6E6327XTSA1", what = "output switch", symbol = "RF_Switch:BGS12WN6E6327", footprint = "Package_LGA:Infineon_PG-TSNP-6-10_0.7x1.1mm_0.7x1.1mm_P0.4mm" },
   { ref = "U3", part = "PGA-103+", what = "amplifier", symbol = "RF_Amplifier:PGA-103", footprint = "Package_TO_SOT_SMD:SOT-89-3" },
-  { ref = "U4", part = "TPS22918DBVR", what = "supply switch", symbol = "tps22918:TPS22918", footprint = "Package_TO_SOT_SMD:SOT-23-6" },
-  { ref = "U5", part = "TCA9534PWR", what = "I2C to eight pins", symbol = "Interface_Expansion:TCA9534", footprint = "Package_SO:TSSOP-16_4.4x5mm_P0.65mm" },
+  { ref = "U4", part = "LP5907MFX-3.3/NOPB", what = "the amplifier's own quiet supply, and its switch", symbol = "Regulator_Linear:LP5907MFX-3.3", footprint = "Package_TO_SOT_SMD:SOT-23-5" },
   { ref = "C1", value = "10nF", what = "DC block", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C2", value = "10nF", what = "DC block", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C3", value = "10nF", what = "DC block", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
@@ -92,19 +112,14 @@ parts = [
   { ref = "FB1", value = "600R@100MHz", what = "choke below that, 500 mA or more", symbol = "Device:FerriteBead", footprint = "Inductor_SMD:L_0603_1608Metric" },
   { ref = "C5", value = "100pF", what = "RF to ground at the supply", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C6", value = "1uF", what = "amplifier's supply", symbol = "Device:C", footprint = "Capacitor_SMD:C_0603_1608Metric" },
-  { ref = "C7", value = "1nF", what = "slows the supply's rise", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "C8", value = "1uF", what = "5 V in", symbol = "Device:C", footprint = "Capacitor_SMD:C_0603_1608Metric" },
-  { ref = "C9", value = "100nF", what = "supply of U1", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "C10", value = "100nF", what = "supply of U2", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "C11", value = "100nF", what = "supply of U5", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C7", value = "1uF", what = "5 V in", symbol = "Device:C", footprint = "Capacitor_SMD:C_0603_1608Metric" },
+  { ref = "C8", value = "100nF", what = "supply of U1", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C9", value = "100nF", what = "supply of U2", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "R1", value = "10k", what = "passed by at power-up", symbol = "Device:R", footprint = "Resistor_SMD:R_0402_1005Metric" },
   { ref = "R2", value = "10k", what = "amplifier off at power-up", symbol = "Device:R", footprint = "Resistor_SMD:R_0402_1005Metric" },
-  { ref = "JP1", part = "solder jumper, 3 pads", what = "address bit A0: to GND or 3V3" },
-  { ref = "JP2", part = "solder jumper, 3 pads", what = "address bit A1: to GND or 3V3" },
-  { ref = "JP3", part = "solder jumper, 3 pads", what = "address bit A2: to GND or 3V3" },
+  { ref = "R3", value = "2.2k", what = "tells the controller what card this is, 1 %", symbol = "Device:R", footprint = "Resistor_SMD:R_0402_1005Metric" },
   { ref = "J1", part = "Amphenol RF 132289", what = "SMA, board edge" },
   { ref = "J2", part = "Amphenol RF 132289", what = "SMA, board edge" },
-  { ref = "J3", part = "1x8 2.54 mm header" },
 ]
 nets = [
   { net = "RF_IN", pins = ["J1.1", "C1.1"] },
@@ -117,28 +132,20 @@ nets = [
   { net = "SW_OUT", pins = ["U2.5", "C4.1"] },
   { net = "RF_OUT", pins = ["C4.2", "J2.1"] },
   { net = "CHOKE", pins = ["L1.1", "FB1.2"] },
-  { net = "AMP_5V", pins = ["FB1.1", "C5.1", "C6.1", "U4.6", "U4.5"] },
-  { net = "RISE", pins = ["U4.4", "C7.1"] },
-  { net = "5V", pins = ["U4.1", "C8.1", "J3.2"] },
-  { net = "LNA_IN", pins = ["U5.4", "U1.6", "U2.6", "R1.1"] },
-  { net = "LNA_ON", pins = ["U5.5", "U4.3", "R2.1"] },
-  { net = "SCL", pins = ["U5.14", "J3.5"] },
-  { net = "SDA", pins = ["U5.15", "J3.4"] },
-  { net = "A0", pins = ["U5.1", "JP1.2"] },
-  { net = "A1", pins = ["U5.2", "JP2.2"] },
-  { net = "A2", pins = ["U5.3", "JP3.2"] },
-  { net = "3V3", pins = ["U1.4", "U2.4", "U5.16", "C9.1", "C10.1", "C11.1", "J3.3", "JP1.1", "JP2.1", "JP3.1"] },
-  { net = "GND", pins = ["U1.2", "U2.2", "U3.2", "U4.2", "U5.8", "C5.2", "C6.2", "C7.2", "C8.2", "C9.2", "C10.2", "C11.2", "R1.2", "R2.2", "J3.1", "J3.8", "JP1.3", "JP2.3", "JP3.3", "J1.2", "J2.2"] },
-  { net = "STEP", pins = ["J3.6"] },
-  { net = "AIN", pins = ["J3.7"] },
+  { net = "AMP_3V3", pins = ["FB1.1", "C5.1", "C6.1", "U4.5"] },
+  { net = "5V", pins = ["U4.1", "C7.1"] },
+  { net = "ON", pins = ["U4.3", "R2.1"] },
+  { net = "PATH", pins = ["U1.6", "U2.6", "R1.1"] },
+  { net = "KIND", pins = ["R3.1"] },
+  { net = "3V3", pins = ["U1.4", "U2.4", "C8.1", "C9.1"] },
+  { net = "GND", pins = ["U1.2", "U2.2", "U3.2", "U4.2", "C5.2", "C6.2", "C7.2", "C8.2", "C9.2", "R1.2", "R2.2", "R3.2", "J1.2", "J2.2"] },
 ]
 
 [sources]
 urls = [
   "https://www.minicircuits.com/pdfs/PGA-103+.pdf",
   "https://www.infineon.com/dgdl/Infineon-BGS12WN6-DataSheet-v01_00-EN.pdf",
-  "https://www.ti.com/lit/ds/symlink/tps22918.pdf",
-  "https://www.ti.com/lit/ds/symlink/tca9534.pdf",
+  "https://www.ti.com/lit/ds/symlink/lp5907.pdf",
   "https://hardcraft.ai/#rfcraft",
 ]
-confidence = { circuit = "our own design from the makers' datasheets", figures = "the makers' datasheets; nothing measured on this board", dimensions = "a plan: the board is not laid out" }
+confidence = { circuit = "our own design from the makers' datasheets", figures = "the makers' datasheets; nothing measured on this board", dimensions = "the card's standard size and places; the board is not laid out" }

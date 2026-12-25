@@ -1,60 +1,89 @@
 # A sheet of Hardcraft ModuleCraft, drawn by tools/sheets.py from the module named below.
 id = "hardcraft-can-node"
-name = "CAN FD bench node"
-what = "makes a board with I2C parts one node of a CAN FD chain, stepped in time with the others"
+name = "CAN FD card node"
+what = "the half every card shares: controller, CAN FD, supply, lights and two 4-pin chain connectors"
 version = "0.1.0"
 module = "hardcraft-can-node"
 status = "drawn"           # drawn: not yet built on a board of ours; built; tested
-supply = [3.0, 3.6]
+supply = [4.5, 5.5]
 missing = []
 ports = [
-  { name = "3V3", shape = "passive", kind = "supply" },
-  { name = "NRST", shape = "passive", kind = "" },
-  { name = "CANH", shape = "passive", kind = "" },
-  { name = "CANL", shape = "passive", kind = "" },
-  { name = "SCL", shape = "passive", kind = "clock" },
-  { name = "SDA", shape = "passive", kind = "data" },
-  { name = "STEP", shape = "passive", kind = "in" },
-  { name = "AIN", shape = "bidirectional", kind = "out" },
-  { name = "SWDIO", shape = "bidirectional", kind = "" },
-  { name = "SWCLK", shape = "bidirectional", kind = "" },
+  { name = "5V", shape = "passive", kind = "supply" },
+  { name = "3V3", shape = "passive", kind = "" },
+  { name = "STEP", shape = "passive", kind = "" },
+  { name = "AIN", shape = "bidirectional", kind = "" },
+  { name = "KIND", shape = "passive", kind = "" },
+  { name = "IO0", shape = "bidirectional", kind = "" },
+  { name = "IO1", shape = "bidirectional", kind = "" },
+  { name = "IO2", shape = "bidirectional", kind = "" },
+  { name = "IO3", shape = "bidirectional", kind = "" },
+  { name = "IO4", shape = "bidirectional", kind = "" },
+  { name = "IO5", shape = "bidirectional", kind = "" },
+  { name = "IO6", shape = "bidirectional", kind = "" },
+  { name = "IO7", shape = "bidirectional", kind = "" },
 ]
 parts = [
   { ref = "U1", symbol = "stm32c092kb:STM32C092KBTx", part = "STM32C092KBT6", footprint = "Package_QFP:LQFP-32_7x7mm_P0.8mm" },
-  { ref = "U2", symbol = "Interface_CAN_LIN:TCAN334G", part = "TCAN334GDR", footprint = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" },
-  { ref = "D1", symbol = "Power_Protection:NUP2105L", part = "NUP2105L", footprint = "Package_TO_SOT_SMD:SOT-23" },
-  { ref = "Y1", symbol = "Device:Crystal_GND24", value = "24MHz", part = "CX3225SB24000D0FPLCC", footprint = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm" },
-  { ref = "C1", symbol = "Device:C", value = "10pF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "C2", symbol = "Device:C", value = "10pF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "U2", symbol = "tcan1042hgv:TCAN1042HGV", part = "TCAN1042HGVDR", footprint = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" },
+  { ref = "U3", symbol = "Regulator_Linear:LP5907MFX-3.3", part = "LP5907MFX-3.3/NOPB", footprint = "Package_TO_SOT_SMD:SOT-23-5" },
+  { ref = "J3", symbol = "Connector_Generic_MountingPin:Conn_01x04_MountingPin", value = "GND 5V CAN- CAN+", part = "Molex 78171-0004", footprint = "Connector_Molex:Molex_Pico-EZmate_78171-0004_1x04-1MP_P1.20mm_Vertical" },
+  { ref = "J4", symbol = "Connector_Generic_MountingPin:Conn_01x04_MountingPin", value = "GND 5V CAN- CAN+", part = "Molex 78171-0004", footprint = "Connector_Molex:Molex_Pico-EZmate_78171-0004_1x04-1MP_P1.20mm_Vertical" },
+  { ref = "J5", symbol = "Connector:Conn_ARM_JTAG_SWD_10", value = "SWD", part = "Samtec FTSH-105-01-F-DV-K", footprint = "Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD" },
+  { ref = "D1", symbol = "Device:D_TVS", value = "SMF5.0A", footprint = "Diode_SMD:D_SOD-123F" },
+  { ref = "L1", symbol = "Device:L_Coupled_1423", part = "ACT1210-510-2P-TL00", footprint = "Inductor_SMD:L_CommonModeChoke_Coilank_ACM3225" },
+  { ref = "SW1", symbol = "endswitch:END_SWITCH", part = "JS202011JCQN", footprint = "Button_Switch_SMD:SW_DPDT_CK_JS202011JCQN" },
+  { ref = "R1", symbol = "Device:R", value = "60.4", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R2", symbol = "Device:R", value = "60.4", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "C1", symbol = "Device:C", value = "4.7nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C2", symbol = "Device:C", value = "10uF", footprint = "Capacitor_SMD:C_0805_2012Metric" },
   { ref = "C3", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "C4", symbol = "Device:C", value = "4.7uF", footprint = "Capacitor_SMD:C_0603_1608Metric" },
-  { ref = "C5", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "C6", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "R1", symbol = "Device:R", value = "60.4", footprint = "Resistor_SMD:R_0402_1005Metric" },
-  { ref = "R2", symbol = "Device:R", value = "60.4", footprint = "Resistor_SMD:R_0402_1005Metric" },
-  { ref = "C7", symbol = "Device:C", value = "4.7nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "JP4", symbol = "Jumper:SolderJumper_2_Open", value = "TERM", footprint = "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm" },
-  { ref = "R3", symbol = "Device:R", value = "4.7k", footprint = "Resistor_SMD:R_0402_1005Metric" },
-  { ref = "R4", symbol = "Device:R", value = "4.7k", footprint = "Resistor_SMD:R_0402_1005Metric" },
-  { ref = "R5", symbol = "Device:R", value = "47", footprint = "Resistor_SMD:R_0402_1005Metric" },
-  { ref = "R6", symbol = "Device:R", value = "1k", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "FB1", symbol = "Device:FerriteBead", value = "600R@100MHz", footprint = "Inductor_SMD:L_0805_2012Metric" },
+  { ref = "C4", symbol = "Device:C", value = "10uF", footprint = "Capacitor_SMD:C_0805_2012Metric" },
+  { ref = "C5", symbol = "Device:C", value = "1uF", footprint = "Capacitor_SMD:C_0603_1608Metric" },
+  { ref = "C6", symbol = "Device:C", value = "4.7uF", footprint = "Capacitor_SMD:C_0603_1608Metric" },
+  { ref = "C7", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C8", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C9", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "Y1", symbol = "Device:Crystal_GND24", value = "40MHz", part = "CX3225SB40000D0FLJCC", footprint = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm" },
+  { ref = "C10", symbol = "Device:C", value = "10pF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C11", symbol = "Device:C", value = "10pF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "R3", symbol = "Device:R", value = "47", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "R4", symbol = "Device:R", value = "10k", footprint = "Resistor_SMD:R_0402_1005Metric" },
   { ref = "D2", symbol = "Device:LED", value = "green", footprint = "LED_SMD:LED_0603_1608Metric" },
+  { ref = "D3", symbol = "Device:LED", value = "blue", footprint = "LED_SMD:LED_0603_1608Metric" },
+  { ref = "D4", symbol = "Device:LED", value = "yellow", footprint = "LED_SMD:LED_0603_1608Metric" },
+  { ref = "D5", symbol = "Device:LED", value = "red", footprint = "LED_SMD:LED_0603_1608Metric" },
+  { ref = "R5", symbol = "Device:R", value = "1k", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "R6", symbol = "Device:R", value = "330", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "R7", symbol = "Device:R", value = "1k", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "R8", symbol = "Device:R", value = "1k", footprint = "Resistor_SMD:R_0402_1005Metric" },
 ]
 # pcbcraft schematic check, when drawn:
 #   erc        2 error(s), 0 warning(s)
-#     error    Input Power pin not driven by any Output Power pins: Symbol U1 Pin 4 [VDD/VDDA, Power input, Line] at (96.52, 53.34) (sheet /hardcraft-can-node/)
-#     error    Input Power pin not driven by any Output Power pins: Symbol #PWR01 Pin 1 [Power input, Line] at (96.52, 111.76) (sheet /hardcraft-can-node/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol #PWR01 Pin 1 [Power input, Line] at (101.6, 66.04) (sheet /hardcraft-can-node/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol U2 Pin 3 [VCC, Power input, Line] at (185.42, 78.74) (sheet /hardcraft-can-node/)
 #   same       no board named: pcbcraft schematic check FILE BOARD compares the circuit with the board's
 #   grid       everything that joins stands on the 1.27 mm grid
 #   crossings  no wires across each other
-#   through    no wire through a part or over a label, no part on another
+#   through    2 wire(s) through a part or over a label, or part(s) on each other
+#     through  hardcraft-can-node: a wire goes over the label CAN- at (105.41, 90.33)
+#     through  hardcraft-can-node: a wire goes over the label CAN+ at (105.41, 87.79)
 #   texts      every text and label clear of the others, the parts and the wires
 #   dots       a dot at every join of three or more lines
 #   moved off  no pin stands loose beside the free end of a wire
-#   bends      2 wire(s) that turn more than once on the way (not counted as wrong: a part moved in line makes each straight)
-#     bend     hardcraft-can-node: the wire from the name SCL to R3.2 turns 4 times: with one of them in line with the other it has one corner or none, first at (48.26, 50.8)
-#     bend     hardcraft-can-node: the wire from R4.2 to the name SDA turns 3 times: with one of them in line with the other it has one corner or none, first at (134.62, 45.72)
-#   branches   2 pin(s) on a line where it branches (not counted as wrong: a short wire from the dot to the pin reads better)
-#     branch   hardcraft-can-node: Y1.2 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE Y1+0,-2.54 keeps the line and draws it) at (146.05, 121.92)
-#     branch   hardcraft-can-node: Y1.4 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE Y1+0,-2.54 keeps the line and draws it) at (146.05, 121.92)
-#   check      2 thing(s) found on the 2 sheets
+#   bends      9 wire(s) that turn more than once on the way (not counted as wrong: a part moved in line makes each straight)
+#     bend     hardcraft-can-node: the wire from the name 5V to the join at (165.1, 170.18) turns 2 times: with one of them in line with the other it has one corner or none, first at (78.74, 185.42)
+#     bend     hardcraft-can-node: the wire from SW1.4 to the name TERM_L turns 2 times: with one of them in line with the other it has one corner or none, first at (137.16, 124.46)
+#     bend     hardcraft-can-node: the wire from the name TERM_H to R1.1 steps aside by 2.54 mm: with one of them moved that much it runs straight, first at (144.78, 119.38)
+#     bend     hardcraft-can-node: the wire from R5.1 to the name 3V3 turns 3 times: with one of them in line with the other it has one corner or none, first at (233.68, 198.12)
+#     bend     hardcraft-can-node: the wire from U1.7 to the name AIN turns 3 times: with one of them in line with the other it has one corner or none, first at (251.46, 88.9)
+#     bend     hardcraft-can-node: the wire from U1.28 to the name IO2 turns 2 times: with one of them in line with the other it has one corner or none, first at (316.23, 99.06)
+#     bend     hardcraft-can-node: the wire from U1.29 to the name IO3 turns 2 times: with one of them in line with the other it has one corner or none, first at (313.69, 101.6)
+#     bend     hardcraft-can-node: the wire from U1.30 to the name IO4 turns 2 times: with one of them in line with the other it has one corner or none, first at (311.15, 104.14)
+#     bend     hardcraft-can-node: the wire from U1.32 to the name IO6 turns 2 times: with one of them in line with the other it has one corner or none, first at (308.61, 109.22)
+#   branches   4 pin(s) on a line where it branches (not counted as wrong: a short wire from the dot to the pin reads better)
+#     branch   hardcraft-can-node: J5.3 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE J5+0,-2.54 keeps the line and draws it) at (259.08, 177.8)
+#     branch   hardcraft-can-node: J5.5 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE J5+0,-2.54 keeps the line and draws it) at (259.08, 177.8)
+#     branch   hardcraft-can-node: Y1.2 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE Y1+0,-2.54 keeps the line and draws it) at (316.23, 152.4)
+#     branch   hardcraft-can-node: Y1.4 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE Y1+0,-2.54 keeps the line and draws it) at (316.23, 152.4)
+#   check      4 thing(s) found on the 2 sheets

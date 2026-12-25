@@ -1,22 +1,20 @@
 # A sheet of Hardcraft ModuleCraft, drawn by tools/sheets.py from the module named below.
 id = "hardcraft-rf-power"
-name = "RF power meter"
-what = "-27 to +15 dBm from 10 MHz to 2.6 GHz, read over I2C or in step with a sweep"
+name = "RF power meter card"
+what = "-27 to +15 dBm from 10 MHz to 2.6 GHz, read over CAN FD, in step with a sweep"
 version = "0.1.0"
 module = "hardcraft-rf-power"
 status = "drawn"           # drawn: not yet built on a board of ours; built; tested
-supply = [3.15, 3.45]
+supply = [4.5, 5.5]
 missing = []
 ports = [
+  { name = "AIN", shape = "passive", kind = "" },
+  { name = "KIND", shape = "passive", kind = "" },
+  { name = "3V3", shape = "passive", kind = "" },
   { name = "RF_IN", shape = "passive", kind = "in" },
-  { name = "AIN", shape = "passive", kind = "out" },
-  { name = "SDA", shape = "bidirectional", kind = "data" },
-  { name = "SCL", shape = "input", kind = "clock" },
-  { name = "3V3", shape = "passive", kind = "supply" },
 ]
 parts = [
   { ref = "U1", symbol = "RF:ADL5904", part = "ADL5904ACPZN-R7", footprint = "Package_CSP:LFCSP-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm" },
-  { ref = "U2", symbol = "Analog_ADC:MCP3421A0T-ECH", part = "MCP3421A0T-E/CH", footprint = "Package_TO_SOT_SMD:SOT-23-6" },
   { ref = "R1", symbol = "Device:R", value = "82.5", footprint = "Resistor_SMD:R_0402_1005Metric" },
   { ref = "C1", symbol = "Device:C", value = "470nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "R2", symbol = "Device:R", value = "4.02", footprint = "Resistor_SMD:R_0402_1005Metric" },
@@ -24,31 +22,30 @@ parts = [
   { ref = "C3", symbol = "Device:C", value = "10nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C4", symbol = "Device:C", value = "100pF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C5", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "C6", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "R3", symbol = "Device:R", value = "100", footprint = "Resistor_SMD:R_0402_1005Metric" },
-  { ref = "C7", symbol = "Device:C", value = "1nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C6", symbol = "Device:C", value = "1nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "R4", symbol = "Device:R", value = "10k", footprint = "Resistor_SMD:R_0402_1005Metric" },
 ]
 # pcbcraft schematic check, when drawn:
-#   erc        2 error(s), 1 warning(s)
-#     error    Input Power pin not driven by any Output Power pins: Symbol #PWR01 Pin 1 [Power input, Line] at (96.52, 99.06) (sheet /hardcraft-rf-power/)
-#     error    Input Power pin not driven by any Output Power pins: Symbol U1 Pin 5 [VPOS, Power input, Line] at (137.16, 66.04) (sheet /hardcraft-rf-power/)
-#     warning  Symbol 'MCP3421A0T-ECH' doesn't match copy in library 'Analog_ADC': Symbol U2 [MCP3421A0T-ECH] at (198.12, 83.82)
+#   erc        2 error(s), 0 warning(s)
+#     error    Input Power pin not driven by any Output Power pins: Symbol #PWR01 Pin 1 [Power input, Line] at (104.14, 99.06) (sheet /hardcraft-rf-power/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol U1 Pin 5 [VPOS, Power input, Line] at (144.78, 66.04) (sheet /hardcraft-rf-power/)
 #   same       no board named: pcbcraft schematic check FILE BOARD compares the circuit with the board's
 #   grid       everything that joins stands on the 1.27 mm grid
 #   crossings  no wires across each other
 #   through    no wire through a part or over a label, no part on another
 #   texts      2 text(s) or label(s) over something (pcbcraft schematic tidy FILE moves references and values clear)
-#     text     hardcraft-rf-power: U1 value "ADL5904ACPZN-R7" lies over "5" by 1.27 × 0.73 mm, pin 5 of U1 by 0.15 × 1.33 mm, pin 7 of U1 by 0.15 × 1.33 mm at (142.21, 67.22)
-#     text     hardcraft-rf-power: label 3V3 lies over "GND" by 0.2 × 0.94 mm, the GND symbol #PWR03 by 2.2 × 0.51 mm at (122.58, 75.05)
+#     text     hardcraft-rf-power: U1 value "ADL5904ACPZN-R7" lies over "5" by 1.27 × 0.73 mm, pin 5 of U1 by 0.15 × 1.33 mm, pin 7 of U1 by 0.15 × 1.33 mm at (149.83, 67.22)
+#     text     hardcraft-rf-power: label 3V3 lies over "GND" by 0.2 × 0.94 mm, the GND symbol #PWR03 by 2.2 × 0.51 mm at (130.2, 75.05)
 #   dots       a dot at every join of three or more lines
 #   moved off  no pin stands loose beside the free end of a wire
 #   bends      4 wire(s) that turn more than once on the way (not counted as wrong: a part moved in line makes each straight)
-#     bend     hardcraft-rf-power: the wire from R1.1 to the join at (104.14, 81.28) turns 2 times: with one of them in line with the other it has one corner or none, first at (96.52, 86.36)
-#     bend     hardcraft-rf-power: the wire from C3.2 to U1.4 turns 2 times: with one of them in line with the other it has one corner or none, first at (124.46, 91.44)
-#     bend     hardcraft-rf-power: the wire from R3.2 to the join at (172.72, 78.74) steps aside by 2.54 mm: with one of them moved that much it runs straight, first at (167.64, 81.28)
-#     bend     hardcraft-rf-power: the wire from the join at (182.88, 81.28) to the name AIN turns 5 times: with one of them in line with the other it has one corner or none, first at (180.34, 81.28)
+#     bend     hardcraft-rf-power: the wire from R1.1 to the join at (111.76, 81.28) turns 2 times: with one of them in line with the other it has one corner or none, first at (104.14, 86.36)
+#     bend     hardcraft-rf-power: the wire from C3.2 to U1.4 turns 2 times: with one of them in line with the other it has one corner or none, first at (132.08, 91.44)
+#     bend     hardcraft-rf-power: the wire from the join at (180.34, 86.36) to the name AIN turns 3 times: with one of them in line with the other it has one corner or none, first at (191.77, 86.36)
+#     bend     hardcraft-rf-power: the wire from R4.1 to the name KIND turns 3 times: with one of them in line with the other it has one corner or none, first at (193.04, 86.36)
 #   branches   3 pin(s) on a line where it branches (not counted as wrong: a short wire from the dot to the pin reads better)
-#     branch   hardcraft-rf-power: U1.11 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (137.16, 91.44)
-#     branch   hardcraft-rf-power: U1.17 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (137.16, 91.44)
-#     branch   hardcraft-rf-power: C3.2 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE C3+0,-2.54 keeps the line and draws it) at (116.84, 91.44)
+#     branch   hardcraft-rf-power: U1.11 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (144.78, 91.44)
+#     branch   hardcraft-rf-power: U1.17 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (144.78, 91.44)
+#     branch   hardcraft-rf-power: C3.2 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE C3+0,-2.54 keeps the line and draws it) at (124.46, 91.44)
 #   check      4 thing(s) found on the 2 sheets

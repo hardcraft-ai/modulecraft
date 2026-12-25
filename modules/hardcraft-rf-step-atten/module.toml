@@ -1,38 +1,46 @@
-# Step attenuator between two SMA connectors: a PE43711 (9 kHz to 6 GHz) behind an I2C expander. The next value is loaded
-# over I2C and taken into use by one edge on STEP, so that every block of a bench steps at the same moment.
+# Step attenuator card between two SMA connectors: a PE43711 (9 kHz to 6 GHz) set by the card's own controller. The next value
+# is put on its lines and taken into use by one edge of a timer, so that every card of a chain steps at the same moment.
 id = "hardcraft-rf-step-atten"
-name = "RF step attenuator"
-what = "0 to 31.75 dB in steps of 0.25 dB, set over I2C, stepped in time with the bench"
+name = "RF step attenuator card"
+what = "0 to 31.75 dB in steps of 0.25 dB, set over CAN FD, stepped in time with the other cards"
 category = "rf"
 maker = "own"
-version = "0.1.0"
-size = [34, 24]
+version = "0.2.0"
+size = [60, 40]
 colour = "#1d5a46"
-supply = [3.0, 3.6]
-supply_ma = 1                  # est
+supply = [4.5, 5.5]
+supply_ma = 80                 # est: the node while it sends
 io = 3.3
-i2c = ["0x20", "0x21", "0x22", "0x23", "0x24", "0x25", "0x26", "0x27"]
 verified = "maker"
 verified_note = "our own design"
 built = false                  # no board of it has been made yet
 
 part3d = [
-  { ref = "J1", what = "SMA", x = -4.7, y = 12.0, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
-  { ref = "J2", what = "SMA", x = 38.7, y = 12.0, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
-  { ref = "U1", what = "PE43711", x = 17, y = 12, w = 4.0, h = 4.0, z = 0.9, colour = "#1a1a1a" },  # est
-  { ref = "U2", what = "TCA9534", x = 17, y = 18.5, w = 5.0, h = 4.4, z = 0.9, colour = "#1a1a1a" },  # est
+  { ref = "J1", what = "SMA", x = -4.7, y = 26, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
+  { ref = "J2", what = "SMA", x = 64.7, y = 26, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
+  { ref = "J3", what = "chain", x = 14.5, y = 5.0, w = 6.6, h = 4.6, z = 1.6, colour = "#2a2a2a" },  # est
+  { ref = "J4", what = "chain", x = 45.5, y = 5.0, w = 6.6, h = 4.6, z = 1.6, colour = "#2a2a2a" },  # est
+  { ref = "N1", what = "STM32C092", x = 16, y = 13, w = 9.0, h = 9.0, z = 0.9, colour = "#1a1a1a" },  # est
+  { ref = "N2", what = "TCAN1042", x = 30, y = 12, w = 6.0, h = 4.9, z = 0.9, colour = "#1a1a1a" },  # est
+  { ref = "J5", what = "SWD", x = 36.5, y = 4, w = 6.4, h = 5.0, z = 5.7, colour = "#1a1a1a" },  # est
+  { ref = "SW", what = "END", x = 25.5, y = 4, w = 9.0, h = 3.6, z = 3.5, colour = "#c0c0c0" },  # est
+  { ref = "D0", what = "PWR", x = 40, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#3ad15a" },  # est
+  { ref = "D1", what = "BUS", x = 44, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#4a8cff" },  # est
+  { ref = "D2", what = "RF", x = 48, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#ffd23a" },  # est
+  { ref = "D3", what = "ERR", x = 52, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#ff3a3a" },  # est
+  { ref = "U1", what = "PE43711", x = 30, y = 26, w = 4.0, h = 4.0, z = 0.9, colour = "#1a1a1a" },  # est
 ]
 
 [board]
-size = [34.0, 24.0]           # est: planned, not laid out yet
+size = [60.0, 40.0]           # est: planned, not laid out yet
 thickness = 1.6
 colour = "#1d5a46"
-holes = []
+holes = [{ x = 4.0, y = 4.0, d = 3.2 }, { x = 56.0, y = 4.0, d = 3.2 }, { x = 4.0, y = 36.0, d = 3.2 }, { x = 56.0, y = 36.0, d = 3.2 }]
 
 [[connector]]
 name = "J1"
 type = "sma"
-pos = [2.0, 12.0]     # est
+pos = [2.0, 26.0]     # est
 dir = "y"
 pitch = 4.25
 faces = "-x"
@@ -44,7 +52,7 @@ pins = [
 [[connector]]
 name = "J2"
 type = "sma"
-pos = [32.0, 12.0]     # est
+pos = [58.0, 26.0]     # est
 dir = "y"
 pitch = 4.25
 faces = "x"
@@ -55,71 +63,68 @@ pins = [
 
 [[connector]]
 name = "J3"
-type = "header"
-pos = [8.11, 1.5]     # est
+type = "pico-ezmate"
+pos = [12.70, 6.9]     # est
 dir = "x"
-pitch = 2.54
+pitch = 1.2
+faces = "-y"
 pins = [
   { n = 1, name = "GND", kind = "ground" },
   { n = 2, name = "5V", kind = "supply" },
-  { n = 3, name = "3V3", kind = "supply" },
-  { n = 4, name = "SDA", kind = "data" },
-  { n = 5, name = "SCL", kind = "clock" },
-  { n = 6, name = "STEP", kind = "in" },
-  { n = 7, name = "AIN", kind = "out" },
-  { n = 8, name = "GND", kind = "ground" },
+  { n = 3, name = "CAN-", kind = "io" },
+  { n = 4, name = "CAN+", kind = "io" },
+]
+
+[[connector]]
+name = "J4"
+type = "pico-ezmate"
+pos = [43.70, 6.9]     # est
+dir = "x"
+pitch = 1.2
+faces = "-y"
+pins = [
+  { n = 1, name = "GND", kind = "ground" },
+  { n = 2, name = "5V", kind = "supply" },
+  { n = 3, name = "CAN-", kind = "io" },
+  { n = 4, name = "CAN+", kind = "io" },
 ]
 
 [circuit]
-sheet = { omit = ["J1", "J2", "J3", "JP1", "JP2", "JP3"], internal = ["ATT_IN", "ATT_OUT", "LE", "D0", "D1", "D2", "D3", "D4", "D5", "D6"], noconnect = ["U2.13"], place = [
-  "U1.1@139.7,93.98", "U2.4@119.38,93.98", "C1.1@121.92,83.82/90", "C2.1@170.18,83.82/90",
-  "R1.1@114.3,124.46/90", "R2.1@129.54,129.54", "C3.1@170.18,60.96", "C4.1@182.88,60.96",
+sheet = { omit = ["J1", "J2"], internal = ["ATT_IN", "ATT_OUT"], ports = ["D0", "D1", "D2", "D3", "D4", "D5", "D6", "STEP", "KIND", "3V3"], place = [
+  "U1.1@139.7,93.98", "C1.1@121.92,83.82/90", "C2.1@170.18,83.82/90", "R1.1@119.38,119.38",
+  "R2.1@185.42,109.22", "C3.1@170.18,60.96",
 ] }
 parts = [
   { ref = "U1", part = "PE43711B-Z", what = "step attenuator", symbol = "pe43711:PE43711", footprint = "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm" },
-  { ref = "U2", part = "TCA9534PWR", what = "I2C to eight pins", symbol = "Interface_Expansion:TCA9534", footprint = "Package_SO:TSSOP-16_4.4x5mm_P0.65mm" },
   { ref = "C1", value = "10nF", what = "keeps DC off the attenuator", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C2", value = "10nF", what = "keeps DC off the attenuator", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C3", value = "100nF", what = "supply of U1", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "C4", value = "100nF", what = "supply of U2", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "R1", value = "1k", what = "STEP to the latch: lets U2 pulse it too", symbol = "Device:R", footprint = "Resistor_SMD:R_0402_1005Metric" },
-  { ref = "R2", value = "10k", what = "latch closed at power-up", symbol = "Device:R", footprint = "Resistor_SMD:R_0402_1005Metric" },
-  { ref = "JP1", part = "solder jumper, 3 pads", what = "address bit A0: to GND or 3V3" },
-  { ref = "JP2", part = "solder jumper, 3 pads", what = "address bit A1: to GND or 3V3" },
-  { ref = "JP3", part = "solder jumper, 3 pads", what = "address bit A2: to GND or 3V3" },
+  { ref = "R1", value = "10k", what = "latch closed at power-up", symbol = "Device:R", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "R2", value = "1k", what = "tells the controller what card this is, 1 %", symbol = "Device:R", footprint = "Resistor_SMD:R_0402_1005Metric" },
   { ref = "J1", part = "Amphenol RF 132289", what = "SMA, board edge" },
   { ref = "J2", part = "Amphenol RF 132289", what = "SMA, board edge" },
-  { ref = "J3", part = "1x8 2.54 mm header" },
 ]
 nets = [
   { net = "RF_IN", pins = ["J1.1", "C1.1"] },
   { net = "ATT_IN", pins = ["C1.2", "U1.5"] },
   { net = "ATT_OUT", pins = ["U1.14", "C2.1"] },
   { net = "RF_OUT", pins = ["C2.2", "J2.1"] },
-  { net = "D0", pins = ["U2.4", "U1.1"] },
-  { net = "D1", pins = ["U2.5", "U1.24"] },
-  { net = "D2", pins = ["U2.6", "U1.23"] },
-  { net = "D3", pins = ["U2.7", "U1.22"] },
-  { net = "D4", pins = ["U2.9", "U1.21"] },
-  { net = "D5", pins = ["U2.10", "U1.20"] },
-  { net = "D6", pins = ["U2.11", "U1.19"] },
-  { net = "LE", pins = ["U2.12", "U1.16", "R1.2", "R2.1"] },
-  { net = "STEP", pins = ["R1.1", "J3.6"] },
-  { net = "SCL", pins = ["U2.14", "J3.5"] },
-  { net = "SDA", pins = ["U2.15", "J3.4"] },
-  { net = "A0", pins = ["U2.1", "JP1.2"] },
-  { net = "A1", pins = ["U2.2", "JP2.2"] },
-  { net = "A2", pins = ["U2.3", "JP3.2"] },
-  { net = "3V3", pins = ["U1.2", "U2.16", "C3.1", "C4.1", "J3.3", "JP1.1", "JP2.1", "JP3.1"] },
-  { net = "GND", pins = ["U1.3", "U1.4", "U1.6", "U1.7", "U1.8", "U1.9", "U1.10", "U1.11", "U1.12", "U1.13", "U1.15", "U1.17", "U1.18", "U1.25", "U2.8", "C3.2", "C4.2", "R2.2", "J3.1", "J3.8", "JP1.3", "JP2.3", "JP3.3", "J1.2", "J2.2"] },
-  { net = "5V", pins = ["J3.2"] },
-  { net = "AIN", pins = ["J3.7"] },
+  { net = "D0", pins = ["U1.1"] },
+  { net = "D1", pins = ["U1.24"] },
+  { net = "D2", pins = ["U1.23"] },
+  { net = "D3", pins = ["U1.22"] },
+  { net = "D4", pins = ["U1.21"] },
+  { net = "D5", pins = ["U1.20"] },
+  { net = "D6", pins = ["U1.19"] },
+  { net = "STEP", pins = ["U1.16", "R1.1"] },
+  { net = "KIND", pins = ["R2.1"] },
+  { net = "3V3", pins = ["U1.2", "C3.1"] },
+  { net = "GND", pins = ["U1.3", "U1.4", "U1.6", "U1.7", "U1.8", "U1.9", "U1.10", "U1.11", "U1.12", "U1.13", "U1.15", "U1.17", "U1.18", "U1.25", "C3.2", "R1.2", "R2.2", "J1.2", "J2.2"] },
 ]
 
 [sources]
 urls = [
   "https://www.psemi.com/pdf/datasheets/pe43711ds.pdf",
-  "https://www.ti.com/lit/ds/symlink/tca9534.pdf",
   "https://hardcraft.ai/#rfcraft",
 ]
-confidence = { circuit = "our own design from the makers' datasheets", figures = "the maker's datasheet of the attenuator; nothing measured on this board", dimensions = "a plan: the board is not laid out" }
+confidence = { circuit = "our own design from the maker's datasheet", figures = "the maker's datasheet of the attenuator; nothing measured on this board", dimensions = "the card's standard size and places; the board is not laid out" }
