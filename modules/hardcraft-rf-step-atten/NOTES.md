@@ -13,7 +13,7 @@ of a sweep. Either end may be the input.
 - **Error of a setting** (maker's limit): ±(0.15 dB + 1.5 %) to 2.2 GHz, ±(0.15 dB + 2.5 %) from 2.2 to 3 GHz; at 30 dB and
   2.4 GHz that is ±0.9 dB. A table measured at the frequencies used takes most of it away.
 - **Most power in**: +23 dBm of carrier from 48 MHz up. Settled to 0.05 dB in 1.6 µs.
-- **It is a card of its own**: this sheet and `hardcraft-can-node` make one, on the standard board of 60 × 40 mm (its size,
+- **It is a card of its own**: this sheet and `hardcraft-can-node` make one, on the standard board of 60 × 50 mm (its size,
   connector places and layers are in that module's notes). The parts listed here are the RF half; the controller, the bus,
   the supply and the lights are the node's.
 - **As a sheet**: `pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-rf-step-atten.kicad_sch --name NAME --nets 3V3=+3V3,D0=IO0,D1=IO1,D2=IO2,D3=IO3,D4=IO4,D5=IO5,D6=IO6,STEP=STEP,KIND=KIND,RF_IN=…,RF_OUT=…`,

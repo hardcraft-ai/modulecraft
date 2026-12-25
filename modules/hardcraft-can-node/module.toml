@@ -6,8 +6,8 @@ name = "CAN FD card node"
 what = "the half every card shares: controller, CAN FD, supply, lights and two 4-pin chain connectors"
 category = "other"
 maker = "own"
-version = "0.2.0"
-size = [60, 40]
+version = "0.3.0"
+size = [60, 50]
 colour = "#1d5a46"
 supply = [4.5, 5.5]
 supply_ma = 80                 # est: while it sends
@@ -17,30 +17,30 @@ verified_note = "our own design"
 built = false                  # no board of it has been made yet
 
 part3d = [
-  { ref = "J3", what = "chain", x = 14.5, y = 5.0, w = 6.6, h = 4.6, z = 1.6, colour = "#2a2a2a" },  # est
-  { ref = "J4", what = "chain", x = 45.5, y = 5.0, w = 6.6, h = 4.6, z = 1.6, colour = "#2a2a2a" },  # est
-  { ref = "N1", what = "STM32C092", x = 16, y = 13, w = 9.0, h = 9.0, z = 0.9, colour = "#1a1a1a" },  # est
-  { ref = "N2", what = "TCAN1042", x = 30, y = 12, w = 6.0, h = 4.9, z = 0.9, colour = "#1a1a1a" },  # est
-  { ref = "J5", what = "SWD", x = 36.5, y = 4, w = 6.4, h = 5.0, z = 5.7, colour = "#1a1a1a" },  # est
-  { ref = "SW", what = "END", x = 25.5, y = 4, w = 9.0, h = 3.6, z = 3.5, colour = "#c0c0c0" },  # est
-  { ref = "D0", what = "PWR", x = 40, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#3ad15a" },  # est
-  { ref = "D1", what = "BUS", x = 44, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#4a8cff" },  # est
-  { ref = "D2", what = "RF", x = 48, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#ffd23a" },  # est
-  { ref = "D3", what = "ERR", x = 52, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#ff3a3a" },  # est
+  { ref = "J3", what = "chain", x = 14.5, y = 5.0, w = 9.6, h = 10.0, z = 9.0, colour = "#2a2a2a" },  # est
+  { ref = "J4", what = "chain", x = 45.5, y = 5.0, w = 9.6, h = 10.0, z = 9.0, colour = "#2a2a2a" },  # est
+  { ref = "N1", what = "STM32C092", x = 16, y = 21, w = 9.0, h = 9.0, z = 0.9, colour = "#1a1a1a" },  # est
+  { ref = "N2", what = "TCAN1042", x = 29, y = 20, w = 6.0, h = 4.9, z = 0.9, colour = "#1a1a1a" },  # est
+  { ref = "J5", what = "SWD", x = 30, y = 12, w = 6.4, h = 5.0, z = 5.7, colour = "#1a1a1a" },  # est
+  { ref = "SW", what = "END", x = 30, y = 4, w = 9.0, h = 3.6, z = 3.5, colour = "#c0c0c0" },  # est
+  { ref = "D0", what = "PWR", x = 40, y = 18, w = 1.6, h = 0.8, z = 0.7, colour = "#3ad15a" },  # est
+  { ref = "D1", what = "BUS", x = 44, y = 18, w = 1.6, h = 0.8, z = 0.7, colour = "#4a8cff" },  # est
+  { ref = "D2", what = "RF", x = 48, y = 18, w = 1.6, h = 0.8, z = 0.7, colour = "#ffd23a" },  # est
+  { ref = "D3", what = "ERR", x = 52, y = 18, w = 1.6, h = 0.8, z = 0.7, colour = "#ff3a3a" },  # est
 ]
 
 [board]
-size = [60.0, 40.0]           # est: planned, not laid out yet
+size = [60.0, 50.0]           # est: planned, not laid out yet
 thickness = 1.6
 colour = "#1d5a46"
-holes = [{ x = 4.0, y = 4.0, d = 3.2 }, { x = 56.0, y = 4.0, d = 3.2 }, { x = 4.0, y = 36.0, d = 3.2 }, { x = 56.0, y = 36.0, d = 3.2 }]
+holes = [{ x = 4.0, y = 4.0, d = 3.2 }, { x = 56.0, y = 4.0, d = 3.2 }, { x = 4.0, y = 46.0, d = 3.2 }, { x = 56.0, y = 46.0, d = 3.2 }]
 
 [[connector]]
 name = "J3"
-type = "pico-ezmate"
-pos = [12.70, 6.9]     # est
+type = "micro-fit"
+pos = [13.00, 9.0]     # est
 dir = "x"
-pitch = 1.2
+pitch = 3.0
 faces = "-y"
 pins = [
   { n = 1, name = "GND", kind = "ground" },
@@ -51,10 +51,10 @@ pins = [
 
 [[connector]]
 name = "J4"
-type = "pico-ezmate"
-pos = [43.70, 6.9]     # est
+type = "micro-fit"
+pos = [44.00, 9.0]     # est
 dir = "x"
-pitch = 1.2
+pitch = 3.0
 faces = "-y"
 pins = [
   { n = 1, name = "GND", kind = "ground" },
@@ -65,7 +65,7 @@ pins = [
 
 [circuit]
 sheet = { omit = [], internal = ["5V_CHAIN", "CAN-", "CAN+", "CANH", "CANL", "TERM_H", "TERM_MID", "TERM_L", "CAN_TX", "CAN_RX", "OSC_IN", "OSC_OUT", "NRST", "SWDIO", "SWCLK", "STEP_OUT", "LED_PWR", "LED_BUS", "LED_BUS_A", "LED_RF", "LED_RF_A", "LED_ERR", "LED_ERR_A"], headings = ["Chain@30.48,20.32", "Supply@30.48,132.08", "Controller@177.8,30.48", "Lights@177.8,170.18"], mirror = ["U2"], noconnect = ["U1.12", "U1.14", "U1.18", "U1.19", "U1.20", "U1.21", "U1.22", "U1.23", "U1.26", "SW1.3", "SW1.6", "J5.6", "J5.7", "J5.8"], ports = ["5V", "3V3", "STEP", "AIN", "KIND", "IO0", "IO1", "IO2", "IO3", "IO4", "IO5", "IO6", "IO7"], place = [
-  "J3.1@45.72,48.26/180", "J4.1@45.72,78.74/180", "L1.1@91.44,68.58", "U2.7@124.46,68.58",
+  "J3.1@50.8,48.26", "J4.1@50.8,78.74", "L1.1@91.44,68.58", "U2.7@124.46,68.58",
   "SW1.2@60.96,101.6", "R1.1@93.98,99.06/90", "R2.1@93.98,109.22/90", "C1.1@111.76,111.76",
   "C7.1@157.48,50.8", "C3.1@119.38,50.8", "D1.1@45.72,149.86/270", "C2.1@58.42,152.4",
   "FB1.1@68.58,149.86/90", "C4.1@86.36,152.4", "C5.1@99.06,152.4", "U3.1@114.3,149.86",
@@ -79,8 +79,8 @@ parts = [
   { ref = "U1", part = "STM32C092KBT6", what = "controller", symbol = "stm32c092kb:STM32C092KBTx", footprint = "Package_QFP:LQFP-32_7x7mm_P0.8mm" },
   { ref = "U2", part = "TCAN1042HGVDR", what = "CAN FD transceiver, 5 Mbit/s, its bus lines stand 70 V and 15 kV of static", symbol = "tcan1042hgv:TCAN1042HGV", footprint = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" },
   { ref = "U3", part = "LP5907MFX-3.3/NOPB", what = "3.3 V, 250 mA", symbol = "Regulator_Linear:LP5907MFX-3.3", footprint = "Package_TO_SOT_SMD:SOT-23-5" },
-  { ref = "J3", value = "GND 5V CAN- CAN+", part = "Molex 78171-0004", what = "chain", symbol = "Connector_Generic_MountingPin:Conn_01x04_MountingPin", footprint = "Connector_Molex:Molex_Pico-EZmate_78171-0004_1x04-1MP_P1.20mm_Vertical" },
-  { ref = "J4", value = "GND 5V CAN- CAN+", part = "Molex 78171-0004", what = "chain", symbol = "Connector_Generic_MountingPin:Conn_01x04_MountingPin", footprint = "Connector_Molex:Molex_Pico-EZmate_78171-0004_1x04-1MP_P1.20mm_Vertical" },
+  { ref = "J3", value = "GND 5V CAN- CAN+", part = "Molex 43045-0400", what = "chain", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
+  { ref = "J4", value = "GND 5V CAN- CAN+", part = "Molex 43045-0400", what = "chain", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
   { ref = "J5", value = "SWD", part = "Samtec FTSH-105-01-F-DV-K", what = "programming and debug, the usual 10 pins of 1.27 mm", symbol = "Connector:Conn_ARM_JTAG_SWD_10", footprint = "Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD" },
   { ref = "D1", value = "SMF5.0A", what = "clamps spikes on the cable's 5 V", symbol = "Device:D_TVS", footprint = "Diode_SMD:D_SOD-123F" },
   { ref = "L1", part = "ACT1210-510-2P-TL00", what = "common-mode choke, 51 uH", symbol = "Device:L_Coupled_1423", footprint = "Inductor_SMD:L_CommonModeChoke_Coilank_ACM3225" },
@@ -122,7 +122,7 @@ nets = [
   { net = "TERM_L", pins = ["R2.2", "SW1.4"] },
   { net = "5V", pins = ["FB1.2", "C4.1", "C3.1", "U2.3", "C5.1", "U3.1", "U3.3"] },
   { net = "3V3", pins = ["U3.5", "C6.1", "C7.1", "C8.1", "U2.5", "U1.4", "J5.1", "R4.1", "R5.1"] },
-  { net = "GND", pins = ["J3.1", "J3.MP", "J4.1", "J4.MP", "D1.2", "C1.2", "C2.2", "C3.2", "U2.2", "U2.8", "C4.2", "C5.2", "U3.2", "C6.2", "C7.2", "C8.2", "C9.2", "U1.5", "Y1.2", "Y1.4", "C10.2", "C11.2", "J5.3", "J5.5", "J5.9", "D2.1", "D3.1", "D4.1", "D5.1"] },
+  { net = "GND", pins = ["J3.1", "J4.1", "D1.2", "C1.2", "C2.2", "C3.2", "U2.2", "U2.8", "C4.2", "C5.2", "U3.2", "C6.2", "C7.2", "C8.2", "C9.2", "U1.5", "Y1.2", "Y1.4", "C10.2", "C11.2", "J5.3", "J5.5", "J5.9", "D2.1", "D3.1", "D4.1", "D5.1"] },
   { net = "CAN_TX", pins = ["U1.16", "U2.1"] },
   { net = "CAN_RX", pins = ["U1.15", "U2.4"] },
   { net = "OSC_IN", pins = ["U1.2", "Y1.1", "C10.1"] },
@@ -160,4 +160,4 @@ urls = [
   "https://docs.embassy.dev/stm32-metapac/git/stm32c092kb/can/regs/struct.Tscc.html",
   "https://hardcraft.ai/#rfcraft",
 ]
-confidence = { circuit = "our own design from the makers' datasheets", cable = "wire gauge, 1.5 A and 10 matings as sellers list them; the order of the wires in the ready-made cable not found", choke = "the choke's own drawing was not read: compare its lands with the footprint before a board is ordered", timing = "the frame stamps from ST's own driver source; the stamp's timer not confirmed; nothing measured", dimensions = "the card's standard size and places; the board is not laid out" }
+confidence = { circuit = "our own design from the makers' datasheets", cable = "rows, wire gauge and current from the cable maker's datasheet; the order of the wires in it not found", choke = "the choke's own drawing was not read: compare its lands with the footprint before a board is ordered", timing = "the frame stamps from ST's own driver source; the stamp's timer not confirmed; nothing measured", dimensions = "the card's standard size and places; the board is not laid out" }

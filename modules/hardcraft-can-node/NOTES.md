@@ -5,12 +5,13 @@ one 4-wire cable from each to the next. Nothing else is needed: power, commands 
 
 ## Wiring a chain
 
-- **Two connectors, the same on every card** (J3 and J4, Molex Pico-EZmate 78171-0004, joined pin to pin): 1 GND, 2 5V, 3 CAN−, 4 CAN+.
-  Any card, any order, either connector.
-- **The cable is bought ready**: Molex 36920-0400 (50 mm), -0401 (100 mm), -0402 (150 mm), -0403 (300 mm), -0405 (450 mm), -0406 (600 mm).
-  28 AWG and 1.5 A a wire as sellers list them. **Read the first one with a meter before power**: whether its pin 1 goes to pin 1 was not
-  found in any document. Crossed, it would put the supply on the wrong pins.
-- **The connector is listed for 10 matings.** Wire a set and leave it; change the RF cables, not these.
+- **Two connectors, the same on every card** (J3 and J4, Molex Micro-Fit 3.0 43045-0400, two rows of two, joined pin to pin): 1 GND, 2 5V, 3 CAN−, 4 CAN+.
+  Any card, any order, either connector. It is keyed and locks.
+- **The cable is bought ready**: Molex 214755-1041 (150 mm), 214755-1042 (300 mm), 214755-1043 (600 mm), socket to socket, 18 AWG.
+  It is the **dual-row** kind; single-row cables of the same family are sold beside it and do not fit.
+- **The connector is tested for 30 matings by its maker**: enough to build sets, not for daily plugging. Leave the chain joined where you can.
+- **Read the first cable with a meter before power**: whether its pin 1 goes to pin 1 was not found in any document. Crossed, it would
+  put the supply on the wrong pins.
 - **END** is switched on at the two cards at the ends of the chain, off at all between. Every card has the termination; the
   switch takes both halves of it off the lines, so a card between the ends loads them with nothing.
 - **Nothing on a card decides how the set is powered: the cable does.** Three ways, no jumper to set:
@@ -20,9 +21,10 @@ one 4-wire cable from each to the next. Nothing else is needed: power, commands 
     the measurement. An instrument on the RF line that is earthed ties the set to earth again by its coaxial cable.
   - CAN− and CAN+ alone to an adapter that is not isolated is not a floating set but a gamble: the grounds may stand further
     apart than the ±30 V the receivers work with.
-- **One 5 V supply for the whole chain**, set to 5.1 to 5.2 V, 1.5 A at most through the first cable. Every card needs 4.5 V
+- **One 5 V supply for the whole chain**, set to 5.1 to 5.2 V. Every card needs 4.5 V
   or more; a power amplifier card needs 4.8 V, so it goes near the supply. Never above 5.5 V: the chips are destroyed above
-  6 V, and D1 clamps spikes, not a wrong supply. In 28 AWG 1 A loses about 65 mV over 150 mm there and back.
+  6 V, and D1 clamps spikes, not a wrong supply. In 18 AWG 1 A loses about 6 mV over 150 mm there and back,
+  the contacts not counted.
 - **The transceiver is chosen for wiring nobody foresaw** (maker's figures): the bus lines stand ±70 V, work with ±30 V between
   the grounds, take 15 kV of static by contact without power and 8 kV with it, and a card without power leaves the bus alone.
 
@@ -64,13 +66,13 @@ dimmed by pulses: pulses would be seen beside a carrier.
 
 | | |
 | --- | --- |
-| Board | 60 × 40 mm, 1.6 mm, four layers |
+| Board | 60 × 50 mm, 1.6 mm, four layers |
 | Screws | M3 at 4 mm from both edges in every corner |
 | Chain connectors | lower edge, middles at 14.5 and 45.5 mm from the left |
-| END switch, SWD | lower edge between them, at 25.5 and 36.5 mm |
-| SMA | left (RF_IN) and right (RF_OUT) edge, 26 mm up: cards in a row join with a plain SMA male-to-male adapter |
-| Lights | a row 13 mm up, at 40, 44, 48 and 52 mm |
-| RF half | from 18 mm up |
+| END switch, SWD | between them, at 30 mm: the switch 4 mm up, the SWD header 12 mm up |
+| SMA | left (RF_IN) and right (RF_OUT) edge, 34 mm up: cards in a row join with a plain SMA male-to-male adapter |
+| Lights | a row 18 mm up, at 40, 44, 48 and 52 mm |
+| RF half | from 26 mm up |
 
 Measures are to the lower left corner, connectors down. They hold for every card, so one box, one rack and one cable length fit all.
 

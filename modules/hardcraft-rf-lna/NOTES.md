@@ -14,7 +14,7 @@ wide range of levels without anyone turning a cable.
 - **Compression at the output** (maker's typical at 3 V, 1 dB): +18 to +19 dBm from 400 MHz to 2 GHz. Stay 10 dB or more under it for
   a true reading.
 - **Most power in**: +21 dBm below 2 GHz is the amplifier's limit for damage. Past the amplifier, the switches take +26 dBm.
-- **It is a card of its own**: this sheet and `hardcraft-can-node` make one, on the standard board of 60 × 40 mm (its size,
+- **It is a card of its own**: this sheet and `hardcraft-can-node` make one, on the standard board of 60 × 50 mm (its size,
   connector places and layers are in that module's notes). The parts listed here are the RF half; the controller, the bus,
   the supply and the lights are the node's.
 - **As a sheet**: `pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-rf-lna.kicad_sch --name NAME --nets 5V=+5V,3V3=+3V3,ON=IO0,PATH=IO1,KIND=KIND,RF_IN=…,RF_OUT=…`,

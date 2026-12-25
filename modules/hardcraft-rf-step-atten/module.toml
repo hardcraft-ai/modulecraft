@@ -5,8 +5,8 @@ name = "RF step attenuator card"
 what = "0 to 31.75 dB in steps of 0.25 dB, set over CAN FD, stepped in time with the other cards"
 category = "rf"
 maker = "own"
-version = "0.2.0"
-size = [60, 40]
+version = "0.3.0"
+size = [60, 50]
 colour = "#1d5a46"
 supply = [4.5, 5.5]
 supply_ma = 80                 # est: the node while it sends
@@ -16,31 +16,31 @@ verified_note = "our own design"
 built = false                  # no board of it has been made yet
 
 part3d = [
-  { ref = "J1", what = "SMA", x = -4.7, y = 26, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
-  { ref = "J2", what = "SMA", x = 64.7, y = 26, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
-  { ref = "J3", what = "chain", x = 14.5, y = 5.0, w = 6.6, h = 4.6, z = 1.6, colour = "#2a2a2a" },  # est
-  { ref = "J4", what = "chain", x = 45.5, y = 5.0, w = 6.6, h = 4.6, z = 1.6, colour = "#2a2a2a" },  # est
-  { ref = "N1", what = "STM32C092", x = 16, y = 13, w = 9.0, h = 9.0, z = 0.9, colour = "#1a1a1a" },  # est
-  { ref = "N2", what = "TCAN1042", x = 30, y = 12, w = 6.0, h = 4.9, z = 0.9, colour = "#1a1a1a" },  # est
-  { ref = "J5", what = "SWD", x = 36.5, y = 4, w = 6.4, h = 5.0, z = 5.7, colour = "#1a1a1a" },  # est
-  { ref = "SW", what = "END", x = 25.5, y = 4, w = 9.0, h = 3.6, z = 3.5, colour = "#c0c0c0" },  # est
-  { ref = "D0", what = "PWR", x = 40, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#3ad15a" },  # est
-  { ref = "D1", what = "BUS", x = 44, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#4a8cff" },  # est
-  { ref = "D2", what = "RF", x = 48, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#ffd23a" },  # est
-  { ref = "D3", what = "ERR", x = 52, y = 13, w = 1.6, h = 0.8, z = 0.7, colour = "#ff3a3a" },  # est
-  { ref = "U1", what = "PE43711", x = 30, y = 26, w = 4.0, h = 4.0, z = 0.9, colour = "#1a1a1a" },  # est
+  { ref = "J1", what = "SMA", x = -4.7, y = 34, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
+  { ref = "J2", what = "SMA", x = 64.7, y = 34, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
+  { ref = "J3", what = "chain", x = 14.5, y = 5.0, w = 9.6, h = 10.0, z = 9.0, colour = "#2a2a2a" },  # est
+  { ref = "J4", what = "chain", x = 45.5, y = 5.0, w = 9.6, h = 10.0, z = 9.0, colour = "#2a2a2a" },  # est
+  { ref = "N1", what = "STM32C092", x = 16, y = 21, w = 9.0, h = 9.0, z = 0.9, colour = "#1a1a1a" },  # est
+  { ref = "N2", what = "TCAN1042", x = 29, y = 20, w = 6.0, h = 4.9, z = 0.9, colour = "#1a1a1a" },  # est
+  { ref = "J5", what = "SWD", x = 30, y = 12, w = 6.4, h = 5.0, z = 5.7, colour = "#1a1a1a" },  # est
+  { ref = "SW", what = "END", x = 30, y = 4, w = 9.0, h = 3.6, z = 3.5, colour = "#c0c0c0" },  # est
+  { ref = "D0", what = "PWR", x = 40, y = 18, w = 1.6, h = 0.8, z = 0.7, colour = "#3ad15a" },  # est
+  { ref = "D1", what = "BUS", x = 44, y = 18, w = 1.6, h = 0.8, z = 0.7, colour = "#4a8cff" },  # est
+  { ref = "D2", what = "RF", x = 48, y = 18, w = 1.6, h = 0.8, z = 0.7, colour = "#ffd23a" },  # est
+  { ref = "D3", what = "ERR", x = 52, y = 18, w = 1.6, h = 0.8, z = 0.7, colour = "#ff3a3a" },  # est
+  { ref = "U1", what = "PE43711", x = 30, y = 34, w = 4.0, h = 4.0, z = 0.9, colour = "#1a1a1a" },  # est
 ]
 
 [board]
-size = [60.0, 40.0]           # est: planned, not laid out yet
+size = [60.0, 50.0]           # est: planned, not laid out yet
 thickness = 1.6
 colour = "#1d5a46"
-holes = [{ x = 4.0, y = 4.0, d = 3.2 }, { x = 56.0, y = 4.0, d = 3.2 }, { x = 4.0, y = 36.0, d = 3.2 }, { x = 56.0, y = 36.0, d = 3.2 }]
+holes = [{ x = 4.0, y = 4.0, d = 3.2 }, { x = 56.0, y = 4.0, d = 3.2 }, { x = 4.0, y = 46.0, d = 3.2 }, { x = 56.0, y = 46.0, d = 3.2 }]
 
 [[connector]]
 name = "J1"
 type = "sma"
-pos = [2.0, 26.0]     # est
+pos = [2.0, 34.0]     # est
 dir = "y"
 pitch = 4.25
 faces = "-x"
@@ -52,7 +52,7 @@ pins = [
 [[connector]]
 name = "J2"
 type = "sma"
-pos = [58.0, 26.0]     # est
+pos = [58.0, 34.0]     # est
 dir = "y"
 pitch = 4.25
 faces = "x"
@@ -63,10 +63,10 @@ pins = [
 
 [[connector]]
 name = "J3"
-type = "pico-ezmate"
-pos = [12.70, 6.9]     # est
+type = "micro-fit"
+pos = [13.00, 9.0]     # est
 dir = "x"
-pitch = 1.2
+pitch = 3.0
 faces = "-y"
 pins = [
   { n = 1, name = "GND", kind = "ground" },
@@ -77,10 +77,10 @@ pins = [
 
 [[connector]]
 name = "J4"
-type = "pico-ezmate"
-pos = [43.70, 6.9]     # est
+type = "micro-fit"
+pos = [44.00, 9.0]     # est
 dir = "x"
-pitch = 1.2
+pitch = 3.0
 faces = "-y"
 pins = [
   { n = 1, name = "GND", kind = "ground" },

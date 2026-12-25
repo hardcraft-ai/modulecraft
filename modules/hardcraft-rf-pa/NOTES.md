@@ -14,7 +14,7 @@
 - **It can harm what follows**: +22 dBm is more than most receiver inputs and the step attenuator's margin allow. A pad first.
 - **It wants 4.8 to 5.2 V, the only card that does**: near the supply's end of the chain, and the supply set to 5.1 or 5.2 V. The
   node's controller can refuse to turn it on when the voltage is too low, if the board gives it a divider on AIN.
-- **It is a card of its own**: this sheet and `hardcraft-can-node` make one, on the standard board of 60 × 40 mm (its size,
+- **It is a card of its own**: this sheet and `hardcraft-can-node` make one, on the standard board of 60 × 50 mm (its size,
   connector places and layers are in that module's notes). The parts listed here are the RF half; the controller, the bus,
   the supply and the lights are the node's.
 - **As a sheet**: `pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-rf-pa.kicad_sch --name NAME --nets 5V=+5V,ON=IO0,KIND=KIND,RF_IN=…,RF_OUT=…`,

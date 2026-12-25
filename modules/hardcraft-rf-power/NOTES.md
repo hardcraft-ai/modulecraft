@@ -16,7 +16,7 @@
   it, and a shield over it.
 - **C3 sets averaging**: 10 nF is quick and right for a plain carrier; modulated signals need more (see the maker's table).
 - **No DC on RF_IN**: 82.5 Ω stands from it to ground.
-- **It is a card of its own**: this sheet and `hardcraft-can-node` make one, on the standard board of 60 × 40 mm (its size,
+- **It is a card of its own**: this sheet and `hardcraft-can-node` make one, on the standard board of 60 × 50 mm (its size,
   connector places and layers are in that module's notes). The parts listed here are the RF half; the controller, the bus,
   the supply and the lights are the node's.
 - **As a sheet**: `pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-rf-power.kicad_sch --name NAME --nets 3V3=+3V3,AIN=AIN,KIND=KIND,RF_IN=…`,
