@@ -43,7 +43,7 @@ def slug(x):
 
 
 def volts(s):
-    return f"{s[0]:g}–{s[1]:g} V" if s else ""
+    return ("passive" if not any(s) else f"{s[0]:g}–{s[1]:g} V") if s else ""
 
 
 def prose(md):
@@ -86,6 +86,7 @@ class Site:
             sys.path.insert(0, str(self.cc / "wiring"))
         os.environ["MODULECRAFT_PATH"] = ""          # the public site shows the public registry only
         self.mods = [mc.load(i) for i in mc.all_ids()]
+        self.by_id = {m["id"]: m for m in self.mods}
         self.sums = {m["id"]: mc.summary(m) for m in self.mods}
         self.pages, self.mdfiles = [], []
         with open(Path(__file__).parent / "showcase.toml", "rb") as f:
@@ -200,6 +201,10 @@ belong to their makers. Made from the repository on {self.today}.</p>
         (self.out / "get" / f"{m['id']}.zip").write_bytes(buf.getvalue())
 
     def use_prompt(self, mid):
+        if mc.coaxial(self.by_id[mid]):
+            return (f"Read https://{self.host}/md/{mid}.md and https://{self.host}/use/. I want to use this module in <my project: "
+                    f"what I measure, or which board>. Tell me what to connect to which connector and what the levels are at "
+                    f"each, or put its sheet on my board. Say which of its numbers are calculated and which are measured.")
         return (f"Read https://{self.host}/md/{mid}.md and https://{self.host}/use/. I want to use this module in "
                 f"<my project: what it is, which controller or board>. Wire it with me (or put its sheet on my board), "
                 f"say which pins of my controller to use, and write the code that reads it. Before I plug it in, ask me "
@@ -227,7 +232,8 @@ belong to their makers. Made from the repository on {self.today}.</p>
                 ("Current", f"{m['supply_ma']} mA" if m.get("supply_ma") else ""), ("I²C", ", ".join(m.get("i2c", []))),
                 ("Plugs", ", ".join(x.replace("-", " ").upper() if x != "grove" else "Grove" for x in s["plugs"])),
                 ("Size", " × ".join(f"{v:g}" for v in s["size"]) + " mm" if s["size"] else ""),
-                ("Pin order", CHECKED.get(m.get("verified", "no"), m.get("verified", "")) + (f": {m['verified_note']}" if m.get("verified_note") else ""))]
+                ("State", "" if s["built"] else "a design: no board of it has been made yet"),
+                ("Pin order", "" if not s["built"] else CHECKED.get(m.get("verified", "no"), m.get("verified", "")) + (f": {m['verified_note']}" if m.get("verified_note") else ""))]
         facts = "".join(f"<tr><th>{k}</th><td>{e(str(v))}</td></tr>" for k, v in rows if v)
         md += [f"- {k}: {v}" for k, v in rows if v] + [""]
         pins = ""
@@ -311,6 +317,12 @@ belong to their makers. Made from the repository on {self.today}.</p>
                       f'# wiring.toml\n[part.{mid.split("-", 1)[-1].replace("-", "_")}]\nmodule = "{mid}"</code></pre>'
                       f'<p class="pienet"><a href="/get/{mid}.zip" download data-umami-event="zip-download">{mid}.zip</a> · '
                       f'<a href="/modules/{mid}/module.toml">module.toml</a></p></div>')
+        if mc.coaxial(m):
+            wiring_use = (f'<div class="tapa"><h3>On the bench</h3><p>Coaxial cables go to its SMA connectors. The numbers, the '
+                          f'circuit and the notes, to keep with your measurements:</p>'
+                          f'<pre class="koodi"><button class="kopioi" type="button">Copy</button><code>modulecraft get {mid}\n</code></pre>'
+                          f'<p class="pienet"><a href="/get/{mid}.zip" download data-umami-event="zip-download">{mid}.zip</a> · '
+                          f'<a href="/modules/{mid}/module.toml">module.toml</a></p></div>')
         pk = self.pkg.get(mid)
         if pk:
             npmrc = f"@{OWNER}:registry={self.registry.rstrip('/')}/api/packages/{OWNER}/npm/"
@@ -326,7 +338,8 @@ belong to their makers. Made from the repository on {self.today}.</p>
             md += ["Used in: " + ", ".join(self.used[mid]), ""]
         used = (f'<p class="lahde">Used in {", ".join(f"<a href=/showcase/#{slug(n)}>{e(n)}</a>" for n in self.used[mid])}</p>'
                 if mid in self.used else "")
-        mark = '<span class="merkinta varo">pin order not checked yet</span>' if m.get("verified") == "no" else ""
+        mark = ('<span class="merkinta varo">design, not built yet</span>' if not s["built"] else
+                '<span class="merkinta varo">pin order not checked yet</span>' if m.get("verified") == "no" else "")
         body = f"""<div class="dokotsikko"><div class="nro">MODULE · {e(mc.CATEGORIES.get(s['category'], '').upper())}</div><h1>{e(m['name'])}</h1>
 <p class="lahde">{e(m.get('what', ''))} · <span class="mono">{mid}</span> · <a href="{GITHUB}/tree/{self.ref}/modules/{mid}">its folder</a> ·
 <a href="/md/{mid}.md">Markdown, for your AI</a></p>{used}{mark}</div>
@@ -336,7 +349,7 @@ belong to their makers. Made from the repository on {self.today}.</p>
 <p class="huom">The 3D shape is drawn from the module's numbers ({e(srcs.get("confidence", {}).get("dimensions", "an outline and a header row"))}).
 Photos here are our own, taken when the module is on the bench.</p></div>
 </div>
-<section id="use"><div class="nro">USE IT</div><h2>{"Four" if pk else "Three"} ways in.</h2>
+<section id="use"><div class="nro">USE IT</div><h2>{["Two", "Three", "Four"][bool(pk) + bool(board_use)]} ways in.</h2>
 <div class="tavat">
 <div class="tapa"><h3>With your AI</h3><p>Paste this to your assistant. It reads this module, wires it with you and writes the code.</p>
 <pre class="koodi kehote"><button class="kopioi" type="button" data-umami-event="use-prompt-copy">Copy</button><code>{e(prompt)}</code></pre></div>
@@ -372,12 +385,13 @@ Photos here are our own, taken when the module is on the bench.</p></div>
             if s["own"]:
                 tags.append("ours")
             data = {"cat": s["category"], "bus": " ".join(s["buses"]), "plug": " ".join(s["plugs"]),
-                    "lo": s["supply"][0] if s["supply"] else "", "hi": s["supply"][1] if s["supply"] else "",
+                    "lo": s["supply"][0] if any(s["supply"] or []) else "", "hi": s["supply"][1] if any(s["supply"] or []) else "",
                     "sheet": "1" if s["sheet"] else "", "own": "1" if s["own"] else "",
                     "q": " ".join([m["id"], m["name"], m.get("what", ""), m.get("maker", ""), m.get("part", "")]
                                   + [x["part"] or "" for x in s["parts"]] + s["i2c"]).lower()}
             attrs = " ".join(f'data-{k}="{e(str(v))}"' for k, v in data.items())
-            mark = '<span class="merkinta varo">pins not checked</span>' if s["verified"] == "no" else ""
+            mark = ('<span class="merkinta varo">design, not built yet</span>' if not s["built"] else
+                    '<span class="merkinta varo">pins not checked</span>' if s["verified"] == "no" else "")
             cards += (f'<a class="mkortti" href="/modules/{m["id"]}/" {attrs}><span class="kuva">{self.top_view(m)}</span>'
                       f'<span class="teksti"><span class="kentta">{e(m.get("maker", ""))} {e(m.get("part", ""))}</span>'
                       f'<b>{e(m["name"])}</b><span class="mita">{e(m.get("what", ""))}</span>'
