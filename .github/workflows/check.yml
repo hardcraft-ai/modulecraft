@@ -47,6 +47,9 @@ jobs:
       - name: packages, against a registry served by the test
         working-directory: modulecraft
         run: python3 tests/test_package.py
+      - name: the chain port and the card node are one standard
+        working-directory: modulecraft
+        run: python3 tests/test_chain.py
       - name: the site builds
         working-directory: modulecraft
         run: |

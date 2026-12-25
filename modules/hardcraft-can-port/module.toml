@@ -1,0 +1,102 @@
+# The standard way onto the chain: two 4-pin connectors (GND, 5V, CAN-, CAN+), a rugged CAN FD transceiver, the choke, the
+# termination with its switch, and what guards the 5 V. For any board with a CAN FD controller of its own. The card node
+# (hardcraft-can-node) has the very same parts and joints; tests/test_chain.py holds the two together.
+id = "hardcraft-can-port"
+name = "CAN FD chain port"
+what = "two 4-pin chain connectors and a CAN FD transceiver, for a board that has its own controller"
+category = "other"
+maker = "own"
+version = "0.1.0"
+size = [41, 22]
+colour = "#1d5a46"
+supply = [4.5, 5.5]
+supply_ma = 70                 # est: while it sends
+io = 3.3
+verified = "maker"
+verified_note = "our own design"
+built = false                  # no board of it has been made yet
+
+part3d = [
+  { ref = "J3", what = "chain", x = 5.0, y = 5.0, w = 9.6, h = 10.0, z = 9.0, colour = "#2a2a2a" },  # est
+  { ref = "J4", what = "chain", x = 36.0, y = 5.0, w = 9.6, h = 10.0, z = 9.0, colour = "#2a2a2a" },  # est
+  { ref = "U2", what = "TCAN1042", x = 20.0, y = 17.0, w = 6.0, h = 4.9, z = 1.6, colour = "#1a1a1a" },  # est
+  { ref = "SW", what = "END", x = 20.5, y = 4.0, w = 9.0, h = 3.6, z = 3.5, colour = "#c0c0c0" },  # est
+]
+
+[[connector]]
+name = "J3"
+type = "micro-fit"
+pos = [3.50, 9.0]     # est
+dir = "x"
+pitch = 3.0
+faces = "-y"
+pins = [
+  { n = 1, name = "GND", kind = "ground" },
+  { n = 2, name = "5V", kind = "supply" },
+  { n = 3, name = "CAN-", kind = "io" },
+  { n = 4, name = "CAN+", kind = "io" },
+]
+
+[[connector]]
+name = "J4"
+type = "micro-fit"
+pos = [34.50, 9.0]     # est
+dir = "x"
+pitch = 3.0
+faces = "-y"
+pins = [
+  { n = 1, name = "5V", kind = "supply" },
+  { n = 2, name = "GND", kind = "ground" },
+  { n = 3, name = "CAN+", kind = "io" },
+  { n = 4, name = "CAN-", kind = "io" },
+]
+
+[circuit]
+sheet = { omit = [], internal = ["5V_CHAIN", "CAN-", "CAN+", "CANH", "CANL", "TERM_H", "TERM_MID", "TERM_L"], headings = ["Chain@30.48,20.32", "Supply@30.48,124.46"], mirror = ["U2"], noconnect = ["SW1.3", "SW1.6"], ports = ["5V", "3V3", "CAN_TX", "CAN_RX"], place = [
+  "J3.1@50.8,48.26", "J4.1@50.8,78.74", "D6.1@116.84,99.06", "L1.1@91.44,68.58", "U2.7@124.46,68.58", "SW1.2@60.96,101.6", "R1.1@93.98,99.06/90", "R2.1@93.98,109.22/90", "C1.1@111.76,111.76", "C7.1@162.56,50.8", "C3.1@119.38,50.8", "D1.1@45.72,142.24/270", "C2.1@58.42,144.78", "FB1.1@68.58,142.24/90", "C4.1@86.36,144.78", "C12.1@104.14,144.78",
+] }
+parts = [
+  { ref = "U2", part = "TCAN1042HGVDR", what = "CAN FD transceiver, 5 Mbit/s, its bus lines stand 70 V and 15 kV of static", symbol = "tcan1042hgv:TCAN1042HGV", footprint = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" },
+  { ref = "J3", value = "IN: GND 5V CAN- CAN+", part = "Molex 43045-0400", what = "chain, IN", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
+  { ref = "J4", value = "OUT: 5V GND CAN+ CAN-", part = "Molex 43045-0400", what = "chain, OUT: the rows are the other way round, as the cable crosses them", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
+  { ref = "D1", value = "SMF5.0A", what = "clamps spikes on the cable's 5 V", symbol = "Device:D_TVS", footprint = "Diode_SMD:D_SOD-123F" },
+  { ref = "D6", value = "ESD2CANFD24", part = "ESD2CANFD24DBZR", what = "guards the bus lines, 24 V, 2.5 pF; a place for it, not fitted", symbol = "Device:D_TVS_Dual_AAC", footprint = "Package_TO_SOT_SMD:SOT-23" },
+  { ref = "L1", part = "ACT1210-510-2P-TL00", what = "common-mode choke, 51 uH", symbol = "Device:L_Coupled_1423", footprint = "hardcraft-can-port:L_CommonModeChoke_TDK_ACT1210" },
+  { ref = "SW1", part = "JS202011JCQN", what = "END: on at the two ends of the chain only", symbol = "endswitch:END_SWITCH", footprint = "Button_Switch_SMD:SW_DPDT_CK_JS202011JCQN" },
+  { ref = "R1", value = "60.4", what = "half of the termination, 1/4 W", symbol = "Device:R", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R2", value = "60.4", what = "half of the termination, 1/4 W", symbol = "Device:R", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "C1", value = "4.7nF", what = "termination's middle to ground", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C2", value = "10uF", what = "5 V of the cable", symbol = "Device:C", footprint = "Capacitor_SMD:C_0805_2012Metric" },
+  { ref = "C3", value = "100nF", what = "5 V of U2", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "FB1", value = "600R@100MHz", what = "keeps the cable's noise off the card, 1 A or more", symbol = "Device:FerriteBead", footprint = "Inductor_SMD:L_0805_2012Metric" },
+  { ref = "C4", value = "10uF", what = "5 V of the card", symbol = "Device:C", footprint = "Capacitor_SMD:C_0805_2012Metric" },
+  { ref = "C12", value = "100uF", part = "EEE-FK1C101P", what = "damps the 5 V when a cable is plugged in live", symbol = "Device:C_Polarized", footprint = "Capacitor_SMD:CP_Elec_6.3x5.8" },
+  { ref = "C7", value = "100nF", what = "3.3 V of U2", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+]
+nets = [
+  { net = "5V_CHAIN", pins = ["J3.2", "J4.1", "D1.1", "C2.1", "FB1.1"] },
+  { net = "CAN-", pins = ["J3.3", "J4.4", "L1.2", "SW1.5", "D6.2"] },
+  { net = "CAN+", pins = ["J3.4", "J4.3", "L1.1", "SW1.2", "D6.1"] },
+  { net = "CANH", pins = ["L1.4", "U2.7"] },
+  { net = "CANL", pins = ["L1.3", "U2.6"] },
+  { net = "TERM_H", pins = ["SW1.1", "R1.1"] },
+  { net = "TERM_MID", pins = ["R1.2", "R2.1", "C1.1"] },
+  { net = "TERM_L", pins = ["R2.2", "SW1.4"] },
+  { net = "5V", pins = ["FB1.2", "C12.1", "C4.1", "C3.1", "U2.3"] },
+  { net = "3V3", pins = ["C7.1", "U2.5"] },
+  { net = "GND", pins = ["J3.1", "J4.2", "C12.2", "D6.3", "D1.2", "C1.2", "C2.2", "C3.2", "U2.2", "U2.8", "C4.2", "C7.2"] },
+  { net = "CAN_TX", pins = ["U2.1"] },
+  { net = "CAN_RX", pins = ["U2.4"] },
+]
+
+[sources]
+urls = [
+  "https://www.ti.com/lit/ds/symlink/tcan1042hgv.pdf",
+  "https://www.ti.com/lit/gpn/esd2canfd24",
+  "https://www.molex.com/en-us/products/part-detail/2147551041",
+  "https://www.farnell.com/cad/3196380.pdf",
+  "https://static.chipdip.ru/lib/101/DOC015101881.pdf",
+  "https://www.farnell.com/datasheets/3296256.pdf",
+  "https://hardcraft.ai/#rfcraft",
+]
+confidence = { circuit = "our own design from the makers' datasheets", cable = "rows, wire gauge and current from the cable maker's datasheet; the order of the wires from its maker's drawing 2147551040: crossed, 1-2 and 3-4", choke = "the footprint is drawn from the lands its maker recommends", dimensions = "a proposal of places; no board made yet" }

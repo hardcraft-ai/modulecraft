@@ -2,6 +2,7 @@
 
 **Use it for** any instrument card that is to join a chain: this sheet and an RF sheet make a card, and cards are joined with
 one 4-wire cable from each to the next. Nothing else is needed: power, commands and timing all come along it.
+A board that has a controller of its own takes `hardcraft-can-port`: the same connectors, transceiver and termination without this controller.
 
 ## Wiring a chain
 

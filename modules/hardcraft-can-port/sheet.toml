@@ -1,0 +1,54 @@
+# A sheet of Hardcraft ModuleCraft, drawn by tools/sheets.py from the module named below.
+id = "hardcraft-can-port"
+name = "CAN FD chain port"
+what = "two 4-pin chain connectors and a CAN FD transceiver, for a board that has its own controller"
+version = "0.1.0"
+module = "hardcraft-can-port"
+status = "drawn"           # drawn: not yet built on a board of ours; built; tested
+supply = [4.5, 5.5]
+missing = []
+ports = [
+  { name = "5V", shape = "passive", kind = "supply" },
+  { name = "3V3", shape = "passive", kind = "" },
+  { name = "CAN_TX", shape = "input", kind = "" },
+  { name = "CAN_RX", shape = "output", kind = "" },
+]
+parts = [
+  { ref = "U2", symbol = "tcan1042hgv:TCAN1042HGV", part = "TCAN1042HGVDR", footprint = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" },
+  { ref = "J3", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", value = "IN: GND 5V CAN- CAN+", part = "Molex 43045-0400", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
+  { ref = "J4", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", value = "OUT: 5V GND CAN+ CAN-", part = "Molex 43045-0400", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
+  { ref = "D1", symbol = "Device:D_TVS", value = "SMF5.0A", footprint = "Diode_SMD:D_SOD-123F" },
+  { ref = "D6", symbol = "Device:D_TVS_Dual_AAC", value = "ESD2CANFD24", part = "ESD2CANFD24DBZR", footprint = "Package_TO_SOT_SMD:SOT-23" },
+  { ref = "L1", symbol = "Device:L_Coupled_1423", part = "ACT1210-510-2P-TL00", footprint = "hardcraft-can-port:L_CommonModeChoke_TDK_ACT1210" },
+  { ref = "SW1", symbol = "endswitch:END_SWITCH", part = "JS202011JCQN", footprint = "Button_Switch_SMD:SW_DPDT_CK_JS202011JCQN" },
+  { ref = "R1", symbol = "Device:R", value = "60.4", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R2", symbol = "Device:R", value = "60.4", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "C1", symbol = "Device:C", value = "4.7nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C2", symbol = "Device:C", value = "10uF", footprint = "Capacitor_SMD:C_0805_2012Metric" },
+  { ref = "C3", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "FB1", symbol = "Device:FerriteBead", value = "600R@100MHz", footprint = "Inductor_SMD:L_0805_2012Metric" },
+  { ref = "C4", symbol = "Device:C", value = "10uF", footprint = "Capacitor_SMD:C_0805_2012Metric" },
+  { ref = "C12", symbol = "Device:C_Polarized", value = "100uF", part = "EEE-FK1C101P", footprint = "Capacitor_SMD:CP_Elec_6.3x5.8" },
+  { ref = "C7", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+]
+# pcbcraft schematic check, when drawn:
+#   erc        3 error(s), 1 warning(s)
+#     error    Input Power pin not driven by any Output Power pins: Symbol #PWR01 Pin 1 [Power input, Line] at (83.82, 33.02) (sheet /hardcraft-can-port/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol U2 Pin 3 [VCC, Power input, Line] at (167.64, 45.72) (sheet /hardcraft-can-port/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol U2 Pin 5 [VIO, Power input, Line] at (172.72, 45.72) (sheet /hardcraft-can-port/)
+#     warning  The current configuration does not include the footprint library 'hardcraft-can-port': Symbol L1 [L_Coupled_1423] at (132.08, 55.88)
+#   same       no board named: pcbcraft schematic check FILE BOARD compares the circuit with the board's
+#   grid       everything that joins stands on the 1.27 mm grid
+#   crossings  no wires across each other
+#   through    no wire through a part or over a label, no part on another
+#   texts      every text and label clear of the others, the parts and the wires
+#   dots       a dot at every join of three or more lines
+#   moved off  no pin stands loose beside the free end of a wire
+#   bends      5 wire(s) that turn more than once on the way (not counted as wrong: a part moved in line makes each straight)
+#     bend     hardcraft-can-port: the wire from the join at (81.28, 124.46) to the join at (83.82, 63.5) steps aside by 2.54 mm: with one of them moved that much it runs straight, first at (80.01, 124.46)
+#     bend     hardcraft-can-port: the wire from SW1.4 to the name TERM_L turns 2 times: with one of them in line with the other it has one corner or none, first at (119.38, 91.44)
+#     bend     hardcraft-can-port: the wire from the name TERM_H to R1.1 steps aside by 2.54 mm: with one of them moved that much it runs straight, first at (127, 86.36)
+#     bend     hardcraft-can-port: the wire from U2.3 to the name 5V steps aside by 2.54 mm: with one of them moved that much it runs straight, first at (167.64, 30.48)
+#     bend     hardcraft-can-port: the wire from U2.5 to the name 3V3 turns 4 times: with one of them in line with the other it has one corner or none, first at (172.72, 43.18)
+#   branches   every part leaves a line by a short wire from a dot
+#   check      3 thing(s) found on the 2 sheets
