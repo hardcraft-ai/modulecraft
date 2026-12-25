@@ -1,29 +1,26 @@
 # A sheet of Hardcraft ModuleCraft, drawn by tools/sheets.py from the module named below.
 id = "hardcraft-rf-lna"
-name = "RF low-noise amplifier, switched"
-what = "a quiet amplifier that is switched in or passed by over I2C"
+name = "RF low-noise amplifier card"
+what = "a quiet amplifier that is switched in or passed by over CAN FD"
 version = "0.1.0"
 module = "hardcraft-rf-lna"
 status = "drawn"           # drawn: not yet built on a board of ours; built; tested
-supply = [4.8, 5.2]
+supply = [4.5, 5.5]
 missing = []
 ports = [
+  { name = "ON", shape = "passive", kind = "" },
+  { name = "PATH", shape = "passive", kind = "" },
+  { name = "KIND", shape = "passive", kind = "" },
+  { name = "5V", shape = "passive", kind = "supply" },
+  { name = "3V3", shape = "passive", kind = "" },
   { name = "RF_IN", shape = "passive", kind = "in" },
   { name = "RF_OUT", shape = "passive", kind = "out" },
-  { name = "5V", shape = "passive", kind = "supply" },
-  { name = "SCL", shape = "input", kind = "clock" },
-  { name = "SDA", shape = "bidirectional", kind = "data" },
-  { name = "A0", shape = "input", kind = "" },
-  { name = "A1", shape = "input", kind = "" },
-  { name = "A2", shape = "input", kind = "" },
-  { name = "3V3", shape = "passive", kind = "supply" },
 ]
 parts = [
   { ref = "U1", symbol = "RF_Switch:BGS12WN6E6327", part = "BGS12WN6E6327XTSA1", footprint = "Package_LGA:Infineon_PG-TSNP-6-10_0.7x1.1mm_0.7x1.1mm_P0.4mm" },
   { ref = "U2", symbol = "RF_Switch:BGS12WN6E6327", part = "BGS12WN6E6327XTSA1", footprint = "Package_LGA:Infineon_PG-TSNP-6-10_0.7x1.1mm_0.7x1.1mm_P0.4mm" },
   { ref = "U3", symbol = "RF_Amplifier:PGA-103", part = "PGA-103+", footprint = "Package_TO_SOT_SMD:SOT-89-3" },
-  { ref = "U4", symbol = "tps22918:TPS22918", part = "TPS22918DBVR", footprint = "Package_TO_SOT_SMD:SOT-23-6" },
-  { ref = "U5", symbol = "Interface_Expansion:TCA9534", part = "TCA9534PWR", footprint = "Package_SO:TSSOP-16_4.4x5mm_P0.65mm" },
+  { ref = "U4", symbol = "Regulator_Linear:LP5907MFX-3.3", part = "LP5907MFX-3.3/NOPB", footprint = "Package_TO_SOT_SMD:SOT-23-5" },
   { ref = "C1", symbol = "Device:C", value = "10nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C2", symbol = "Device:C", value = "10nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C3", symbol = "Device:C", value = "10nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
@@ -32,19 +29,18 @@ parts = [
   { ref = "FB1", symbol = "Device:FerriteBead", value = "600R@100MHz", footprint = "Inductor_SMD:L_0603_1608Metric" },
   { ref = "C5", symbol = "Device:C", value = "100pF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C6", symbol = "Device:C", value = "1uF", footprint = "Capacitor_SMD:C_0603_1608Metric" },
-  { ref = "C7", symbol = "Device:C", value = "1nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "C8", symbol = "Device:C", value = "1uF", footprint = "Capacitor_SMD:C_0603_1608Metric" },
+  { ref = "C7", symbol = "Device:C", value = "1uF", footprint = "Capacitor_SMD:C_0603_1608Metric" },
+  { ref = "C8", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C9", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "C10", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "C11", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "R1", symbol = "Device:R", value = "10k", footprint = "Resistor_SMD:R_0402_1005Metric" },
   { ref = "R2", symbol = "Device:R", value = "10k", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "R3", symbol = "Device:R", value = "2.2k", footprint = "Resistor_SMD:R_0402_1005Metric" },
 ]
 # pcbcraft schematic check, when drawn:
 #   erc        3 error(s), 0 warning(s)
-#     error    Input Power pin not driven by any Output Power pins: Symbol U1 Pin 4 [VDD, Power input, Line] at (96.52, 71.12) (sheet /hardcraft-rf-lna/)
-#     error    Input Power pin not driven by any Output Power pins: Symbol #PWR01 Pin 1 [Power input, Line] at (96.52, 99.06) (sheet /hardcraft-rf-lna/)
-#     error    Input Power pin not driven by any Output Power pins: Symbol U4 Pin 1 [VIN, Power input, Line] at (109.22, 33.02) (sheet /hardcraft-rf-lna/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol U1 Pin 4 [VDD, Power input, Line] at (96.52, 81.28) (sheet /hardcraft-rf-lna/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol #PWR01 Pin 1 [Power input, Line] at (96.52, 109.22) (sheet /hardcraft-rf-lna/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol U4 Pin 1 [IN, Power input, Line] at (109.22, 43.18) (sheet /hardcraft-rf-lna/)
 #   same       no board named: pcbcraft schematic check FILE BOARD compares the circuit with the board's
 #   grid       everything that joins stands on the 1.27 mm grid
 #   crossings  no wires across each other
@@ -52,8 +48,8 @@ parts = [
 #   texts      every text and label clear of the others, the parts and the wires
 #   dots       a dot at every join of three or more lines
 #   moved off  no pin stands loose beside the free end of a wire
-#   bends      1 wire(s) that turn more than once on the way (not counted as wrong: a part moved in line makes each straight)
-#     bend     hardcraft-rf-lna: the wire from the name A2 to U5.3 turns 2 times: with one of them in line with the other it has one corner or none, first at (81.28, 139.7)
-#   branches   1 pin(s) on a line where it branches (not counted as wrong: a short wire from the dot to the pin reads better)
-#     branch   hardcraft-rf-lna: C5.1 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE C5+0,2.54 keeps the line and draws it) at (172.72, 40.64)
+#   bends      2 wire(s) that turn more than once on the way (not counted as wrong: a part moved in line makes each straight)
+#     bend     hardcraft-rf-lna: the wire from R2.1 to the name ON steps aside by 2.54 mm: with one of them moved that much it runs straight, first at (121.92, 116.84)
+#     bend     hardcraft-rf-lna: the wire from R3.1 to the name KIND turns 3 times: with one of them in line with the other it has one corner or none, first at (134.62, 119.38)
+#   branches   every part leaves a line by a short wire from a dot
 #   check      3 thing(s) found on the 2 sheets
