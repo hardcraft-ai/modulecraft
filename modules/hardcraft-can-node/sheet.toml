@@ -12,7 +12,6 @@ ports = [
   { name = "3V3", shape = "passive", kind = "" },
   { name = "STEP", shape = "passive", kind = "" },
   { name = "AIN", shape = "bidirectional", kind = "" },
-  { name = "KIND", shape = "passive", kind = "" },
   { name = "IO0", shape = "bidirectional", kind = "" },
   { name = "IO1", shape = "bidirectional", kind = "" },
   { name = "IO2", shape = "bidirectional", kind = "" },
@@ -21,6 +20,13 @@ ports = [
   { name = "IO5", shape = "bidirectional", kind = "" },
   { name = "IO6", shape = "bidirectional", kind = "" },
   { name = "IO7", shape = "bidirectional", kind = "" },
+  { name = "ID0", shape = "bidirectional", kind = "" },
+  { name = "ID1", shape = "bidirectional", kind = "" },
+  { name = "ID2", shape = "bidirectional", kind = "" },
+  { name = "ID3", shape = "bidirectional", kind = "" },
+  { name = "ID4", shape = "bidirectional", kind = "" },
+  { name = "REV0", shape = "bidirectional", kind = "" },
+  { name = "REV1", shape = "bidirectional", kind = "" },
 ]
 parts = [
   { ref = "U1", symbol = "stm32c092kb:STM32C092KBTx", part = "STM32C092KBT6", footprint = "Package_QFP:LQFP-32_7x7mm_P0.8mm" },
@@ -50,15 +56,14 @@ parts = [
   { ref = "C10", symbol = "Device:C", value = "10pF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C11", symbol = "Device:C", value = "10pF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "R3", symbol = "Device:R", value = "47", footprint = "Resistor_SMD:R_0402_1005Metric" },
-  { ref = "R4", symbol = "Device:R", value = "10k", footprint = "Resistor_SMD:R_0402_1005Metric" },
   { ref = "D2", symbol = "Device:LED", value = "green", footprint = "LED_SMD:LED_0603_1608Metric" },
   { ref = "D3", symbol = "Device:LED", value = "blue", footprint = "LED_SMD:LED_0603_1608Metric" },
   { ref = "D4", symbol = "Device:LED", value = "yellow", footprint = "LED_SMD:LED_0603_1608Metric" },
   { ref = "D5", symbol = "Device:LED", value = "red", footprint = "LED_SMD:LED_0603_1608Metric" },
-  { ref = "R5", symbol = "Device:R", value = "1k", footprint = "Resistor_SMD:R_0402_1005Metric" },
-  { ref = "R6", symbol = "Device:R", value = "330", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "R4", symbol = "Device:R", value = "1k", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "R5", symbol = "Device:R", value = "330", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "R6", symbol = "Device:R", value = "1k", footprint = "Resistor_SMD:R_0402_1005Metric" },
   { ref = "R7", symbol = "Device:R", value = "1k", footprint = "Resistor_SMD:R_0402_1005Metric" },
-  { ref = "R8", symbol = "Device:R", value = "1k", footprint = "Resistor_SMD:R_0402_1005Metric" },
 ]
 # pcbcraft schematic check, when drawn:
 #   erc        2 error(s), 1 warning(s)
@@ -72,17 +77,18 @@ parts = [
 #   texts      every text and label clear of the others, the parts and the wires
 #   dots       a dot at every join of three or more lines
 #   moved off  no pin stands loose beside the free end of a wire
-#   bends      10 wire(s) that turn more than once on the way (not counted as wrong: a part moved in line makes each straight)
+#   bends      11 wire(s) that turn more than once on the way (not counted as wrong: a part moved in line makes each straight)
 #     bend     hardcraft-can-node: the wire from the name 5V to the join at (160.02, 165.1) turns 2 times: with one of them in line with the other it has one corner or none, first at (83.82, 180.34)
 #     bend     hardcraft-can-node: the wire from the join at (93.98, 160.02) to the join at (96.52, 91.44) steps aside by 2.54 mm: with one of them moved that much it runs straight, first at (92.71, 160.02)
 #     bend     hardcraft-can-node: the wire from SW1.4 to the name TERM_L turns 2 times: with one of them in line with the other it has one corner or none, first at (132.08, 119.38)
 #     bend     hardcraft-can-node: the wire from the name TERM_H to R1.1 steps aside by 2.54 mm: with one of them moved that much it runs straight, first at (139.7, 114.3)
-#     bend     hardcraft-can-node: the wire from R5.1 to the name 3V3 turns 3 times: with one of them in line with the other it has one corner or none, first at (228.6, 193.04)
+#     bend     hardcraft-can-node: the wire from R4.1 to the name 3V3 turns 3 times: with one of them in line with the other it has one corner or none, first at (228.6, 193.04)
 #     bend     hardcraft-can-node: the wire from U1.7 to the name AIN turns 3 times: with one of them in line with the other it has one corner or none, first at (246.38, 83.82)
 #     bend     hardcraft-can-node: the wire from U1.28 to the name IO2 turns 2 times: with one of them in line with the other it has one corner or none, first at (311.15, 93.98)
 #     bend     hardcraft-can-node: the wire from U1.29 to the name IO3 turns 2 times: with one of them in line with the other it has one corner or none, first at (308.61, 96.52)
 #     bend     hardcraft-can-node: the wire from U1.30 to the name IO4 turns 2 times: with one of them in line with the other it has one corner or none, first at (306.07, 99.06)
 #     bend     hardcraft-can-node: the wire from U1.32 to the name IO6 turns 2 times: with one of them in line with the other it has one corner or none, first at (303.53, 104.14)
+#     bend     hardcraft-can-node: the wire from U1.20 to the name ID2 turns 2 times: with one of them in line with the other it has one corner or none, first at (302.26, 109.22)
 #   branches   4 pin(s) on a line where it branches (not counted as wrong: a short wire from the dot to the pin reads better)
 #     branch   hardcraft-can-node: J5.3 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE J5+0,-2.54 keeps the line and draws it) at (254, 172.72)
 #     branch   hardcraft-can-node: J5.5 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE J5+0,-2.54 keeps the line and draws it) at (254, 172.72)

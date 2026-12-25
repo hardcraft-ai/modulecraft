@@ -31,13 +31,28 @@ one 4-wire cable from each to the next. Nothing else is needed: power, commands 
 
 ## The controller
 
-- **Why this one**: the STM32C092 is the least expensive STM32 with CAN FD. The LQFP-32 is chosen over the TSSOP-20
-  because the chip's own bootloader speaks CAN in it (on PB0 and PB1, the pins used here): a card can be updated over the chain.
+- **Why this one**: the STM32C092 is the least expensive STM32 with CAN FD.
 - **Pins**: PB0 and PB1 CAN RX and TX; IO0 to IO7 are PB2 to PB9, one port, so one write sets them together (IO4 and IO5 can also be
   I2C1 SCL and SDA); STEP is PA6 (TIM3 channel 1); AIN is PA0 (ADC channel 0); PA1, PA2 and PA3 the lights BUS, RF and ERR;
-  PA4 KIND; PA13 and PA14 SWD, on J5 (the usual 10-pin, 1.27 mm debug connector); PC14 and PC15 the 40 MHz crystal.
-- **KIND: one program for every card.** R4 (10 kΩ to 3.3 V) and a resistor on the RF sheet make a voltage that says what the
-  card is: 1 kΩ step attenuator, 2.2 kΩ low-noise amplifier, 4.7 kΩ power amplifier, 10 kΩ power meter, open for a card not on this list.
+  ID0 to ID4 are PA8, PA9, PC6, PA10 and PA11, REV0 and REV1 PA12 and PA15; PA13 and PA14 SWD, on J5 (the usual 10-pin,
+  1.27 mm debug connector); PC14 and PC15 the 40 MHz crystal. Free: PA4, PA5 and PA7, all three with the converter behind them.
+- **The board's identity is in copper: ID0 to ID4 and REV0, REV1.** A pin is joined to ground (0) or left open (1); there is no
+  resistor. At start the program switches the chip's own pull-ups on, reads them, and switches them off again. One program
+  serves every card. ID0 to ID3 are the kind, lowest bit first; ID4 makes the number of ones even, so one bad joint reads as an
+  unknown card and not as another kind.
+
+  | kind | to ground | open |
+  | --- | --- | --- |
+  | 1 step attenuator | ID1, ID2, ID3 | ID0, ID4 |
+  | 2 low-noise amplifier | ID0, ID2, ID3 | ID1, ID4 |
+  | 3 power amplifier | ID2, ID3, ID4 | ID0, ID1 |
+  | 4 power meter | ID0, ID1, ID3 | ID2, ID4 |
+  | none (unknown) | nothing | all |
+
+  REV0 and REV1 count the board's revisions: both open is the first, REV0 to ground the second, REV1 the third, both the fourth.
+  A new kind takes the next number, up to 14; a kind of your own is best counted down from 14.
+- **Updates**: the first program goes in through SWD. After it the card's own bootloader takes new ones over the chain, a
+  part at a time. The bootloader in the chip's ROM is not used.
 - **It says who it is**: a card sends its identity (the chip's own number and its kind) at start and regularly after, so
   that a chain is found and drawn without anyone setting an address.
 - **40 MHz, not 24**: the crystal's harmonics keep out of 863 to 870 MHz (24 MHz has one at 864) and of 433 MHz, and 40 MHz
@@ -98,11 +113,11 @@ Measures are to the lower left corner, connectors down. They hold for every card
 
 ```
 A="pcbcraft schematic sheet CARD.kicad_sch --add"
-$A hardcraft-can-node.kicad_sch      --name node --at 40,40  --nets 5V=+5V,3V3=+3V3,STEP=STEP,AIN=AIN,KIND=KIND,IO0=IO0,IO1=IO1,IO2=IO2,IO3=IO3,IO4=IO4,IO5=IO5,IO6=IO6,IO7=IO7
-$A hardcraft-rf-step-atten.kicad_sch --name rf   --at 140,40 --nets 3V3=+3V3,D0=IO0,D1=IO1,D2=IO2,D3=IO3,D4=IO4,D5=IO5,D6=IO6,STEP=STEP,KIND=KIND,RF_IN=RF_IN,RF_OUT=RF_OUT
+$A hardcraft-can-node.kicad_sch      --name node --at 40,40  --nets 5V=+5V,3V3=+3V3,STEP=STEP,AIN=AIN,IO0=IO0,IO1=IO1,IO2=IO2,IO3=IO3,IO4=IO4,IO5=IO5,IO6=IO6,IO7=IO7,ID0=ID0,ID1=GND,ID2=GND,ID3=GND,ID4=ID4,REV0=REV0,REV1=REV1
+$A hardcraft-rf-step-atten.kicad_sch --name rf   --at 140,40 --nets 3V3=+3V3,D0=IO0,D1=IO1,D2=IO2,D3=IO3,D4=IO4,D5=IO5,D6=IO6,STEP=STEP,RF_IN=RF_IN,RF_OUT=RF_OUT
 ```
 
-Then the two SMA connectors, and the card is whole: chain connectors, SWD and lights are on the node's sheet.
+The ID ports put on GND say that this card is a step attenuator. Then the two SMA connectors, and the card is whole: chain connectors, SWD and lights are on the node's sheet.
 
 - **The choke's footprint** is in this folder (`hardcraft-can-node.pretty`), drawn from the lands TDK recommends for the ACT1210; name the folder in the
   project's `fp-lib-table` as `hardcraft-can-node`. KiCad's nearest one has its rows wider apart than the part's feet.

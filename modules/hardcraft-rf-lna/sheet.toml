@@ -10,7 +10,6 @@ missing = []
 ports = [
   { name = "ON", shape = "passive", kind = "" },
   { name = "PATH", shape = "passive", kind = "" },
-  { name = "KIND", shape = "passive", kind = "" },
   { name = "5V", shape = "passive", kind = "supply" },
   { name = "3V3", shape = "passive", kind = "" },
   { name = "RF_IN", shape = "passive", kind = "in" },
@@ -34,7 +33,6 @@ parts = [
   { ref = "C9", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "R1", symbol = "Device:R", value = "10k", footprint = "Resistor_SMD:R_0402_1005Metric" },
   { ref = "R2", symbol = "Device:R", value = "10k", footprint = "Resistor_SMD:R_0402_1005Metric" },
-  { ref = "R3", symbol = "Device:R", value = "2.2k", footprint = "Resistor_SMD:R_0402_1005Metric" },
 ]
 # pcbcraft schematic check, when drawn:
 #   erc        3 error(s), 0 warning(s)
@@ -48,8 +46,6 @@ parts = [
 #   texts      every text and label clear of the others, the parts and the wires
 #   dots       a dot at every join of three or more lines
 #   moved off  no pin stands loose beside the free end of a wire
-#   bends      2 wire(s) that turn more than once on the way (not counted as wrong: a part moved in line makes each straight)
-#     bend     hardcraft-rf-lna: the wire from R2.1 to the name ON steps aside by 2.54 mm: with one of them moved that much it runs straight, first at (121.92, 116.84)
-#     bend     hardcraft-rf-lna: the wire from R3.1 to the name KIND turns 3 times: with one of them in line with the other it has one corner or none, first at (134.62, 119.38)
+#   bends      every wire runs straight or with one corner from one thing to the next
 #   branches   every part leaves a line by a short wire from a dot
 #   check      3 thing(s) found on the 2 sheets

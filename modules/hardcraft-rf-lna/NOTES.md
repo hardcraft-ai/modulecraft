@@ -17,8 +17,8 @@ wide range of levels without anyone turning a cable.
 - **It is a card of its own**: this sheet and `hardcraft-can-node` make one, on the standard board of 60 × 50 mm (its size,
   connector places and layers are in that module's notes). The parts listed here are the RF half; the controller, the bus,
   the supply and the lights are the node's.
-- **As a sheet**: `pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-rf-lna.kicad_sch --name NAME --nets 5V=+5V,3V3=+3V3,ON=IO0,PATH=IO1,KIND=KIND,RF_IN=…,RF_OUT=…`,
-  beside the node with the same names on its ports. Several RF sheets may share one node on a board: leave their KIND
-  ports open then.
+- **As a sheet**: `pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-rf-lna.kicad_sch --name NAME --nets 5V=+5V,3V3=+3V3,ON=IO0,PATH=IO1,RF_IN=…,RF_OUT=…`,
+  beside the node with the same names on its ports.
+  Several RF sheets may share one node on a board.
 
 **Tested**: nothing yet. The circuit is calculated; no board has been made or measured.

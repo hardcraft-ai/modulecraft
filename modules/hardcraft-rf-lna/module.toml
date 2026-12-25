@@ -5,7 +5,7 @@ name = "RF low-noise amplifier card"
 what = "a quiet amplifier that is switched in or passed by over CAN FD"
 category = "rf"
 maker = "own"
-version = "0.3.0"
+version = "0.4.0"
 size = [60, 50]
 colour = "#1d5a46"
 supply = [4.5, 5.5]
@@ -92,12 +92,12 @@ pins = [
 ]
 
 [circuit]
-sheet = { omit = ["J1", "J2"], internal = ["SW_IN", "PICK_IN", "AMP_IN", "AMP_OUT", "PICK_OUT", "PAST", "SW_OUT", "CHOKE", "AMP_3V3"], mirror = ["U2"], ports = ["ON", "PATH", "KIND", "5V", "3V3"], place = [
+sheet = { omit = ["J1", "J2"], internal = ["SW_IN", "PICK_IN", "AMP_IN", "AMP_OUT", "PICK_OUT", "PAST", "SW_OUT", "CHOKE", "AMP_3V3"], mirror = ["U2"], ports = ["ON", "PATH", "5V", "3V3"], place = [
   "U1.5@86.36,119.38", "C1.1@68.58,119.38/90", "C2.1@121.92,116.84/90", "U3.1@139.7,116.84",
   "C3.1@167.64,116.84/90", "U2.1@190.5,116.84", "C4.1@223.52,119.38/90", "L1.1@160.02,99.06",
   "FB1.1@160.02,83.82", "U4.1@111.76,71.12", "C7.1@93.98,78.74", "C5.1@175.26,78.74",
   "C6.1@187.96,78.74", "C8.1@86.36,93.98", "C9.1@218.44,93.98", "R1.1@111.76,149.86",
-  "R2.1@124.46,149.86", "R3.1@137.16,149.86",
+  "R2.1@124.46,149.86",
 ] }
 parts = [
   { ref = "U1", part = "BGS12WN6E6327XTSA1", what = "input switch", symbol = "RF_Switch:BGS12WN6E6327", footprint = "Package_LGA:Infineon_PG-TSNP-6-10_0.7x1.1mm_0.7x1.1mm_P0.4mm" },
@@ -117,7 +117,6 @@ parts = [
   { ref = "C9", value = "100nF", what = "supply of U2", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "R1", value = "10k", what = "passed by at power-up", symbol = "Device:R", footprint = "Resistor_SMD:R_0402_1005Metric" },
   { ref = "R2", value = "10k", what = "amplifier off at power-up", symbol = "Device:R", footprint = "Resistor_SMD:R_0402_1005Metric" },
-  { ref = "R3", value = "2.2k", what = "tells the controller what card this is, 1 %", symbol = "Device:R", footprint = "Resistor_SMD:R_0402_1005Metric" },
   { ref = "J1", part = "Amphenol RF 132289", what = "SMA, board edge" },
   { ref = "J2", part = "Amphenol RF 132289", what = "SMA, board edge" },
 ]
@@ -136,9 +135,8 @@ nets = [
   { net = "5V", pins = ["U4.1", "C7.1"] },
   { net = "ON", pins = ["U4.3", "R2.1"] },
   { net = "PATH", pins = ["U1.6", "U2.6", "R1.1"] },
-  { net = "KIND", pins = ["R3.1"] },
   { net = "3V3", pins = ["U1.4", "U2.4", "C8.1", "C9.1"] },
-  { net = "GND", pins = ["U1.2", "U2.2", "U3.2", "U4.2", "C5.2", "C6.2", "C7.2", "C8.2", "C9.2", "R1.2", "R2.2", "R3.2", "J1.2", "J2.2"] },
+  { net = "GND", pins = ["U1.2", "U2.2", "U3.2", "U4.2", "C5.2", "C6.2", "C7.2", "C8.2", "C9.2", "R1.2", "R2.2", "J1.2", "J2.2"] },
 ]
 
 [sources]

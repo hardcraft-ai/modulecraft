@@ -16,7 +16,6 @@ ports = [
   { name = "D5", shape = "input", kind = "" },
   { name = "D6", shape = "input", kind = "" },
   { name = "STEP", shape = "passive", kind = "" },
-  { name = "KIND", shape = "passive", kind = "" },
   { name = "3V3", shape = "passive", kind = "" },
   { name = "RF_IN", shape = "passive", kind = "io" },
   { name = "RF_OUT", shape = "passive", kind = "io" },
@@ -27,12 +26,11 @@ parts = [
   { ref = "C2", symbol = "Device:C", value = "10nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C3", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "R1", symbol = "Device:R", value = "10k", footprint = "Resistor_SMD:R_0402_1005Metric" },
-  { ref = "R2", symbol = "Device:R", value = "1k", footprint = "Resistor_SMD:R_0402_1005Metric" },
 ]
 # pcbcraft schematic check, when drawn:
 #   erc        2 error(s), 0 warning(s)
-#     error    Input Power pin not driven by any Output Power pins: Symbol #PWR01 Pin 1 [Power input, Line] at (132.08, 106.68) (sheet /hardcraft-rf-step-atten/)
-#     error    Input Power pin not driven by any Output Power pins: Symbol U1 Pin 2 [VDD, Power input, Line] at (147.32, 71.12) (sheet /hardcraft-rf-step-atten/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol #PWR01 Pin 1 [Power input, Line] at (139.7, 106.68) (sheet /hardcraft-rf-step-atten/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol U1 Pin 2 [VDD, Power input, Line] at (154.94, 71.12) (sheet /hardcraft-rf-step-atten/)
 #   same       no board named: pcbcraft schematic check FILE BOARD compares the circuit with the board's
 #   grid       everything that joins stands on the 1.27 mm grid
 #   crossings  no wires across each other
@@ -41,21 +39,21 @@ parts = [
 #   dots       a dot at every join of three or more lines
 #   moved off  no pin stands loose beside the free end of a wire
 #   bends      5 wire(s) that turn more than once on the way (not counted as wrong: a part moved in line makes each straight)
-#     bend     hardcraft-rf-step-atten: the wire from the name D2 to U1.23 turns 2 times: with one of them in line with the other it has one corner or none, first at (115.57, 96.52)
-#     bend     hardcraft-rf-step-atten: the wire from the name D3 to U1.22 turns 2 times: with one of them in line with the other it has one corner or none, first at (120.65, 101.6)
-#     bend     hardcraft-rf-step-atten: the wire from the name D4 to U1.21 turns 2 times: with one of them in line with the other it has one corner or none, first at (123.19, 106.68)
-#     bend     hardcraft-rf-step-atten: the wire from the name STEP to R1.1 turns 2 times: with one of them in line with the other it has one corner or none, first at (104.14, 109.22)
-#     bend     hardcraft-rf-step-atten: the wire from U1.20 to the name D5 turns 3 times: with one of them in line with the other it has one corner or none, first at (124.46, 99.06)
+#     bend     hardcraft-rf-step-atten: the wire from the name D2 to U1.23 turns 2 times: with one of them in line with the other it has one corner or none, first at (123.19, 96.52)
+#     bend     hardcraft-rf-step-atten: the wire from the name D3 to U1.22 turns 2 times: with one of them in line with the other it has one corner or none, first at (128.27, 101.6)
+#     bend     hardcraft-rf-step-atten: the wire from the name D4 to U1.21 turns 2 times: with one of them in line with the other it has one corner or none, first at (130.81, 106.68)
+#     bend     hardcraft-rf-step-atten: the wire from the name STEP to R1.1 turns 2 times: with one of them in line with the other it has one corner or none, first at (111.76, 109.22)
+#     bend     hardcraft-rf-step-atten: the wire from U1.20 to the name D5 turns 3 times: with one of them in line with the other it has one corner or none, first at (132.08, 99.06)
 #   branches   11 pin(s) on a line where it branches (not counted as wrong: a short wire from the dot to the pin reads better)
-#     branch   hardcraft-rf-step-atten: U1.4 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (147.32, 116.84)
-#     branch   hardcraft-rf-step-atten: U1.6 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (147.32, 116.84)
-#     branch   hardcraft-rf-step-atten: U1.7 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (147.32, 116.84)
-#     branch   hardcraft-rf-step-atten: U1.8 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (147.32, 116.84)
-#     branch   hardcraft-rf-step-atten: U1.9 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (147.32, 116.84)
-#     branch   hardcraft-rf-step-atten: U1.10 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (147.32, 116.84)
-#     branch   hardcraft-rf-step-atten: U1.11 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (147.32, 116.84)
-#     branch   hardcraft-rf-step-atten: U1.12 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (147.32, 116.84)
-#     branch   hardcraft-rf-step-atten: U1.13 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (147.32, 116.84)
-#     branch   hardcraft-rf-step-atten: U1.15 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (147.32, 116.84)
-#     branch   hardcraft-rf-step-atten: U1.25 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (147.32, 116.84)
+#     branch   hardcraft-rf-step-atten: U1.4 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (154.94, 116.84)
+#     branch   hardcraft-rf-step-atten: U1.6 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (154.94, 116.84)
+#     branch   hardcraft-rf-step-atten: U1.7 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (154.94, 116.84)
+#     branch   hardcraft-rf-step-atten: U1.8 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (154.94, 116.84)
+#     branch   hardcraft-rf-step-atten: U1.9 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (154.94, 116.84)
+#     branch   hardcraft-rf-step-atten: U1.10 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (154.94, 116.84)
+#     branch   hardcraft-rf-step-atten: U1.11 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (154.94, 116.84)
+#     branch   hardcraft-rf-step-atten: U1.12 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (154.94, 116.84)
+#     branch   hardcraft-rf-step-atten: U1.13 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (154.94, 116.84)
+#     branch   hardcraft-rf-step-atten: U1.15 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (154.94, 116.84)
+#     branch   hardcraft-rf-step-atten: U1.25 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE U1+0,-2.54 keeps the line and draws it) at (154.94, 116.84)
 #   check      2 thing(s) found on the 2 sheets

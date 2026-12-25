@@ -16,8 +16,8 @@ of a sweep. Either end may be the input.
 - **It is a card of its own**: this sheet and `hardcraft-can-node` make one, on the standard board of 60 × 50 mm (its size,
   connector places and layers are in that module's notes). The parts listed here are the RF half; the controller, the bus,
   the supply and the lights are the node's.
-- **As a sheet**: `pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-rf-step-atten.kicad_sch --name NAME --nets 3V3=+3V3,D0=IO0,D1=IO1,D2=IO2,D3=IO3,D4=IO4,D5=IO5,D6=IO6,STEP=STEP,KIND=KIND,RF_IN=…,RF_OUT=…`,
-  beside the node with the same names on its ports. Several RF sheets may share one node on a board: leave their KIND
-  ports open then.
+- **As a sheet**: `pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-rf-step-atten.kicad_sch --name NAME --nets 3V3=+3V3,D0=IO0,D1=IO1,D2=IO2,D3=IO3,D4=IO4,D5=IO5,D6=IO6,STEP=STEP,RF_IN=…,RF_OUT=…`,
+  beside the node with the same names on its ports.
+  Several RF sheets may share one node on a board.
 
 **Tested**: nothing yet. The circuit is calculated; no board has been made or measured.
