@@ -1,0 +1,60 @@
+# A sheet of Hardcraft ModuleCraft, drawn by tools/sheets.py from the module named below.
+id = "hardcraft-can-node"
+name = "CAN FD bench node"
+what = "makes a board with I2C parts one node of a CAN FD chain, stepped in time with the others"
+version = "0.1.0"
+module = "hardcraft-can-node"
+status = "drawn"           # drawn: not yet built on a board of ours; built; tested
+supply = [3.0, 3.6]
+missing = []
+ports = [
+  { name = "3V3", shape = "passive", kind = "supply" },
+  { name = "NRST", shape = "passive", kind = "" },
+  { name = "CANH", shape = "passive", kind = "" },
+  { name = "CANL", shape = "passive", kind = "" },
+  { name = "SCL", shape = "passive", kind = "clock" },
+  { name = "SDA", shape = "passive", kind = "data" },
+  { name = "STEP", shape = "passive", kind = "in" },
+  { name = "AIN", shape = "bidirectional", kind = "out" },
+  { name = "SWDIO", shape = "bidirectional", kind = "" },
+  { name = "SWCLK", shape = "bidirectional", kind = "" },
+]
+parts = [
+  { ref = "U1", symbol = "stm32c092kb:STM32C092KBTx", part = "STM32C092KBT6", footprint = "Package_QFP:LQFP-32_7x7mm_P0.8mm" },
+  { ref = "U2", symbol = "Interface_CAN_LIN:TCAN334G", part = "TCAN334GDR", footprint = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" },
+  { ref = "D1", symbol = "Power_Protection:NUP2105L", part = "NUP2105L", footprint = "Package_TO_SOT_SMD:SOT-23" },
+  { ref = "Y1", symbol = "Device:Crystal_GND24", value = "24MHz", part = "CX3225SB24000D0FPLCC", footprint = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm" },
+  { ref = "C1", symbol = "Device:C", value = "10pF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C2", symbol = "Device:C", value = "10pF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C3", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C4", symbol = "Device:C", value = "4.7uF", footprint = "Capacitor_SMD:C_0603_1608Metric" },
+  { ref = "C5", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C6", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "R1", symbol = "Device:R", value = "60.4", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "R2", symbol = "Device:R", value = "60.4", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "C7", symbol = "Device:C", value = "4.7nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "JP4", symbol = "Jumper:SolderJumper_2_Open", value = "TERM", footprint = "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm" },
+  { ref = "R3", symbol = "Device:R", value = "4.7k", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "R4", symbol = "Device:R", value = "4.7k", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "R5", symbol = "Device:R", value = "47", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "R6", symbol = "Device:R", value = "1k", footprint = "Resistor_SMD:R_0402_1005Metric" },
+  { ref = "D2", symbol = "Device:LED", value = "green", footprint = "LED_SMD:LED_0603_1608Metric" },
+]
+# pcbcraft schematic check, when drawn:
+#   erc        2 error(s), 0 warning(s)
+#     error    Input Power pin not driven by any Output Power pins: Symbol U1 Pin 4 [VDD/VDDA, Power input, Line] at (96.52, 53.34) (sheet /hardcraft-can-node/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol #PWR01 Pin 1 [Power input, Line] at (96.52, 111.76) (sheet /hardcraft-can-node/)
+#   same       no board named: pcbcraft schematic check FILE BOARD compares the circuit with the board's
+#   grid       everything that joins stands on the 1.27 mm grid
+#   crossings  no wires across each other
+#   through    no wire through a part or over a label, no part on another
+#   texts      every text and label clear of the others, the parts and the wires
+#   dots       a dot at every join of three or more lines
+#   moved off  no pin stands loose beside the free end of a wire
+#   bends      2 wire(s) that turn more than once on the way (not counted as wrong: a part moved in line makes each straight)
+#     bend     hardcraft-can-node: the wire from the name SCL to R3.2 turns 4 times: with one of them in line with the other it has one corner or none, first at (48.26, 50.8)
+#     bend     hardcraft-can-node: the wire from R4.2 to the name SDA turns 3 times: with one of them in line with the other it has one corner or none, first at (134.62, 45.72)
+#   branches   2 pin(s) on a line where it branches (not counted as wrong: a short wire from the dot to the pin reads better)
+#     branch   hardcraft-can-node: Y1.2 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE Y1+0,-2.54 keeps the line and draws it) at (146.05, 121.92)
+#     branch   hardcraft-can-node: Y1.4 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE Y1+0,-2.54 keeps the line and draws it) at (146.05, 121.92)
+#   check      2 thing(s) found on the 2 sheets
