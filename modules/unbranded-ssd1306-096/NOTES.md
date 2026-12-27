@@ -14,4 +14,6 @@
 **Driver**: [ssd1306.c](ssd1306.c), `insmod.py PORT ssd1306.cmod sda=PIN scl=PIN [addr=3d] [turn=1]`, then
 `++oled 0 text`, `++big 2 23.4^C`. Capitals only; `^` is the degree sign. For other modules:
 `oled_text(x, row, size, text)`.
-**Tested**: on a computer, with the picture drawn out. Not yet on a module.
+**Tested**: on a 128 x 64 OLED at 0x3C from an STM32L432 (data on PB7, clock on PB6, the chip's own pull-ups on): both
+sizes of letters right on the glass, 2083 rows in 30 s (14 ms each), none refused; a wrong address and crossed wires give
+an error at loading. Not tried: `turn`, `pwr`, a second address.
