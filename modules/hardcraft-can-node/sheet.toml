@@ -52,7 +52,7 @@ parts = [
   { ref = "C7", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C8", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C9", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "Y1", symbol = "Device:Crystal_GND24", value = "40MHz", part = "CX3225SB40000D0FLJCC", footprint = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm" },
+  { ref = "Y1", symbol = "Device:Crystal_GND24", value = "40MHz", part = "X1E0000210177", footprint = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", lcsc = "C255943" },
   { ref = "C10", symbol = "Device:C", value = "10pF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C11", symbol = "Device:C", value = "10pF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "R3", symbol = "Device:R", value = "47", footprint = "Resistor_SMD:R_0402_1005Metric" },
