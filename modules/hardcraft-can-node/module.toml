@@ -6,7 +6,7 @@ name = "CAN FD card node"
 what = "the half every card shares: controller, CAN FD, supply, lights and two 4-pin chain connectors"
 category = "other"
 maker = "own"
-version = "0.5.0"
+version = "0.5.1"
 size = [60, 50]
 colour = "#1d5a46"
 supply = [4.5, 5.5]
@@ -99,7 +99,7 @@ parts = [
   { ref = "C7", value = "100nF", what = "3.3 V of U2", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C8", value = "100nF", what = "supply of U1", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C9", value = "100nF", what = "reset", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
-  { ref = "Y1", value = "40MHz", part = "CX3225SB40000D0FLJCC", what = "8 pF, 10 ppm", symbol = "Device:Crystal_GND24", footprint = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm" },
+  { ref = "Y1", value = "40MHz", part = "X1E0000210177", what = "crystal, 9 pF, 10 ppm, at most 40 ohm", lcsc = "C255943", symbol = "Device:Crystal_GND24", footprint = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm" },
   { ref = "C10", value = "10pF", what = "crystal", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "C11", value = "10pF", what = "crystal", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
   { ref = "R3", value = "47", what = "STEP, softens the edge", symbol = "Device:R", footprint = "Resistor_SMD:R_0402_1005Metric" },
@@ -164,6 +164,7 @@ urls = [
   "https://www.ti.com/lit/ds/symlink/tcan1042hgv.pdf",
   "https://www.ti.com/lit/ds/symlink/lp5907.pdf",
   "https://www.ti.com/lit/gpn/esd2canfd24",
+  "https://download.epsondevice.com/td/pdf/brief/FA-238_en.pdf",
   "https://www.molex.com/en-us/products/part-detail/2147551041",
   "https://www.farnell.com/cad/3196380.pdf",
   "https://static.chipdip.ru/lib/101/DOC015101881.pdf",
