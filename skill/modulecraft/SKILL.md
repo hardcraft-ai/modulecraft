@@ -41,6 +41,16 @@ what ran.
 - **A board**: `pcbcraft schematic sheet BOARD.kicad_sch --add PROJECT/modules/ID/ID.kicad_sch --nets PORT=NET,…`.
   Ask which rail each supply port goes to; never pick one silently. Read `sheet.toml`'s `missing` to the user (a
   footprint not there yet), and its `status` (drawn / built / tested).
+- **A new revision of a board**: a sheet on a board is a copy, and stays as it was taken while its module moves on.
+  Before the first change of every new revision run `modulecraft outdated BOARD` (the project's folder or its top
+  schematic; `git pull` in the clone first). It reads the source, version and checksum on each sheet box and tells
+  which sheets are as the registry has them, which have moved on (with the commits since and the module's
+  `NOTES.md` to read) and which have only new notes. Read what changed to the user and ask, sheet by sheet,
+  whether the revision takes the new one: nothing is replaced by itself, and a board that is made and works need
+  not follow. Taking it is `pcbcraft schematic sheet --add` again in place of the old sheet, then the board
+  updated from the schematic. A sheet the board changed after taking it is a circuit of the board's own from
+  then on: carry the change over by hand, or leave it. Exit code 1 means that a sheet has moved on, so the
+  command also serves as a check in a board's own CI.
 - **Before anything is plugged in**: ask the user to read the pin names printed on the module in their hand and compare
   them with `module.toml`. A clone may differ; the module in hand wins, and the difference is a new module.
 

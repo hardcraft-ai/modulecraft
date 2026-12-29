@@ -12,6 +12,8 @@
                                               publish a module to the package registry as @O/ID (O: hardcraft)
     modulecraft wire ID CONTROLLER [--connector NAME]   which controller pin each module pin goes to (a first proposal)
     modulecraft sheet ID|FOLDER ... [--force] draw a module's circuit as its KiCad sheet (pcbcraft), beside its module.toml
+    modulecraft outdated BOARD [--json]       the sheets of a KiCad board that came from here, and which have moved on since
+                                              (BOARD: its folder or top .kicad_sch; exit 1 when one has)
     modulecraft site OUT [--head FILE]        the web site, into the folder OUT
 
 Modules are read from each folder named in MODULECRAFT_PATH (colon separated), then from modules/ beside this tool.
@@ -22,6 +24,7 @@ The package registry: MODULECRAFT_REGISTRY (default https://git.hardcraft.ai, a 
 address ending in /npm/), token from MODULECRAFT_TOKEN or ~/.npmrc. A module is the npm package @OWNER/ID, so
 `npm install` fetches it too, and node_modules/@OWNER is a registry folder for MODULECRAFT_PATH.
 """
+import hashlib
 import json
 import os
 import re
@@ -491,6 +494,142 @@ def cmd_wire(mid, cid, conn=None):
     return 0
 
 
+# ---------------------------------------------------------------------------------------------------- outdated
+def _list_at(text, i):
+    """The list that opens at text[i], to its closing parenthesis; strings may hold parentheses."""
+    depth, j, n = 0, i, len(text)
+    while j < n:
+        c = text[j]
+        if c == '"':
+            j += 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                return text[i:j + 1]
+        j += 1
+    return text[i:]
+
+
+def sheet_boxes(top):
+    """Every sheet box under the schematic TOP, through its sheets: (file, the box's properties)."""
+    out, seen, todo = [], set(), [os.path.abspath(top)]
+    while todo:
+        f = todo.pop(0)
+        if f in seen or not os.path.exists(f):
+            continue
+        seen.add(f)
+        with open(f, encoding="utf-8") as fh:
+            text = fh.read()
+        for m in re.finditer(r"\(sheet\s", text):
+            props = dict(re.findall(r'\(property\s+"((?:[^"\\]|\\.)*)"\s+"((?:[^"\\]|\\.)*)"', _list_at(text, m.start())))
+            out.append((f, props))
+            if props.get("Sheetfile"):
+                todo.append(os.path.normpath(os.path.join(os.path.dirname(f), props["Sheetfile"])))
+    return out
+
+
+def top_schematic(board):
+    """The top schematic of a KiCad project: the file itself, or in a folder the one named as its .kicad_pro."""
+    if os.path.isfile(board):
+        return board
+    pros = sorted(x for x in os.listdir(board) if x.endswith(".kicad_pro")) if os.path.isdir(board) else []
+    tops = [os.path.join(board, x[:-len(".kicad_pro")] + ".kicad_sch") for x in pros]
+    tops = [t for t in tops if os.path.exists(t)]
+    if len(tops) != 1:
+        raise SystemExit(f"{board}: " + ("no KiCad project with a schematic here" if not tops else
+                                         "several KiCad projects here: name the top .kicad_sch of one"))
+    return tops[0]
+
+
+def source_of(text):
+    """What a box's Source says: (path of the sheet in its repository, commit or None, changed beside the commit)."""
+    changed = text.endswith(" (modified)")
+    text = text[:-len(" (modified)")] if changed else text
+    m = re.search(r"@([0-9a-f]{7,40})$", text)
+    commit, text = (m.group(1), text[:m.start()]) if m else (None, text)
+    first, _, rest = text.partition(" ")
+    path = rest if rest and ("://" in first or first.startswith("git@")) else text
+    return path.strip(), commit, changed
+
+
+def outdated(board):
+    """The board's sheets that name a source, each held against the module it came from as the registries have it now."""
+    top = top_schematic(board)
+    rows = []
+    for f, props in sheet_boxes(top):
+        if not props.get("Source"):
+            continue
+        path, commit, changed = source_of(props["Source"])
+        mid, sid = os.path.basename(os.path.dirname(path)), os.path.basename(path)[:-len(".kicad_sch")]
+        row = {"module": mid, "sheet": props.get("Sheetname", ""), "in": os.path.relpath(f, os.path.dirname(top)),
+               "file": props.get("Sheetfile", ""), "taken": props.get("Source_version", ""), "commit": commit,
+               "changed_when_taken": changed, "now": None, "state": "unknown", "log": []}
+        rows.append(row)
+        if not path.endswith(".kicad_sch") or not find(mid):
+            continue
+        m = load(mid)
+        sch = os.path.join(m["_dir"], sid + ".kicad_sch")
+        if not os.path.exists(sch):
+            continue
+        st = sheet(m) or {}
+        row["now"] = st.get("version") or m.get("version", "")
+        with open(sch, "rb") as fh:
+            same = hashlib.sha256(fh.read()).hexdigest() == props.get("Source_sha256", "")
+        row["state"] = "same" if same or (not props.get("Source_sha256") and row["now"] == row["taken"]) else "moved on"
+        row["notes"] = os.path.join(m["_dir"], "NOTES.md") if os.path.exists(os.path.join(m["_dir"], "NOTES.md")) else None
+        if commit and m["_public"]:      # also for a sheet that is the same: its notes may say something new
+            g = subprocess.run(["git", "-C", ROOT, "log", "--date=short", "--format=%h %ad %s", f"{commit}..HEAD", "--",
+                                os.path.relpath(m["_dir"], ROOT)], capture_output=True, text=True)
+            row["log"] = g.stdout.splitlines() if g.returncode == 0 else []
+    return rows
+
+
+def cmd_outdated(board, as_json):
+    rows = outdated(board)
+    if as_json:
+        print(json.dumps(rows, indent=1))
+        return 1 if any(r["state"] == "moved on" for r in rows) else 0
+    if not rows:
+        print("no sheet of this board names where it came from (pcbcraft schematic sheet --add writes that on the box)")
+        return 0
+    for r in rows:
+        where = f"{r['in']}: {r['sheet']}"
+        if r["state"] == "unknown":
+            print(f"{r['module']:24s} unknown   taken at {r['taken'] or '?'}; no such module in " + ", ".join(dirs()) + f"   {where}")
+            continue
+        ver = r["taken"] if r["now"] == r["taken"] else f"{r['taken'] or '?'} -> {r['now']}"
+        print(f"{r['module']:24s} {r['state']:9s} {ver:16s} {where}")
+        if r["state"] != "moved on" and not r["log"]:
+            continue
+        if r["state"] != "moved on":
+            print(f"    the sheet is as it was; its notes or data have changed since {r['commit']}:")
+        elif r["now"] == r["taken"]:
+            print("    the sheet was drawn again under the same version")
+        for line in r["log"][:8]:
+            print(f"    {line}")
+        if len(r["log"]) > 8:
+            print(f"    ... and {len(r['log']) - 8} more")
+        if r["state"] == "moved on" and r["commit"] and not r["log"]:
+            print(f"    what changed since {r['commit']} is not in this clone's history")
+        if r["state"] != "moved on":
+            if r.get("notes"):
+                print(f"    read      {r['notes']}")
+            continue
+        if r.get("notes"):
+            print(f"    read      {r['notes']}")
+        print(f"    take it   in the board's next revision: the new sheet with pcbcraft schematic sheet --add, in place of {r['file']}")
+    g = subprocess.run(["git", "-C", ROOT, "log", "-1", "--date=short", "--format=%h of %ad"], capture_output=True, text=True)
+    if g.returncode == 0 and g.stdout.strip():
+        print(f"registry   {PUBLIC} at {g.stdout.strip()} (git pull brings the latest)")
+    moved = sum(r["state"] == "moved on" for r in rows)
+    print(f"{len(rows)} sheet(s) from modules, {moved} moved on" if moved else f"{len(rows)} sheet(s) from modules, all as the registry has them")
+    return 1 if moved else 0
+
+
 def main(a):
     if not a or a[0] in ("-h", "--help", "help"):
         print(__doc__)
@@ -515,6 +654,8 @@ def main(a):
         return cmd_wire(rest[0], rest[1], conn)
     if c == "sheet" and rest:
         return subprocess.call([sys.executable, os.path.join(ROOT, "tools", "sheets.py"), "module", *rest])
+    if c == "outdated" and rest:
+        return cmd_outdated(rest[0], "--json" in rest)
     if c == "site" and rest:
         return subprocess.call([sys.executable, os.path.join(ROOT, "site", "build.py"), *rest])
     print(__doc__)
