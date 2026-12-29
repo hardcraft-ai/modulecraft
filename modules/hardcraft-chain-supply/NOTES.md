@@ -37,11 +37,25 @@ pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-chain-supply.kicad_sch 
 - **Load**: laid out for 0.45 A. The driver, the transformer and the diodes are rated for 1 A; the voltage falls further and
   the parts warm up on the way there.
 - **From the chain it takes** about 1.3 times the output current: 250 mA for 175 mA, 600 mA for 450 mA (reckoned).
-- **Starts softly**: the driver ramps up over some milliseconds, so the cable sees no inrush peak from the board's capacitors.
+- **Efficiency**: about 70 to 75 % between 175 and 450 mA, D3 included. That is 0.4 W of heat at 175 mA and 0.8 W at
+  450 mA, spread over the driver, the transformer and the three diodes. Reckoned from the currents above, not measured. A
+  rectifier diode and D3 in series take about 0.6 V between them, a tenth of the power.
+- **The tight corner is a high input with a light load**: 5.25 V in and 25 mA out give about 5.45 V, 50 mV under the 5.5 V
+  that many 5 V parts take at the most. Measure that corner on the first board before such a part hangs on the rail
+  without a regulator.
+- **What makes it fall with the load**: the driver's switches are 0.16 ohm each (0.25 at the most), each whole winding of T1
+  0.09 ohm at the most, and the diodes drop more as the current grows: together about 0.3 V less at 425 mA than at 25 mA.
+- **Overload**: the driver clamps its switch current at 1.75 A (1.42 to 2.15) and shuts down when it reaches about 168 °C
+  inside, to start again at about 150 °C. Until it does, the chain's 5 V carries that current: its source must stand it.
+- **Starts softly**: after a delay of 3.5 to 18 ms the output rises in 1 to 8 ms (the driver's figures, into 40 µF and
+  5 ohm), so the cable sees no inrush peak from the board's capacitors.
 - **Switches at about 424 kHz** (363 to 517), spread by the driver itself. L1 with C2 keeps the ripple off the cable. Beside
   another converter the two frequencies beat: look for a slow wobble in a sensitive measurement, with this supply and without.
 - **The isolation is functional**: the transformer is tested at 2500 V AC and rated for 265 V rms of working voltage as
   functional insulation. It keeps grounds apart and noise out. It is not a safety barrier against mains.
+- **Not known until a board is measured**: the ripple at the output and on the chain's 5 V, the common-mode current that the
+  capacitance between T1's windings drives into the cable, and how warm the parts get at 0.45 A. The transformer's maker
+  gives neither its leakage inductance nor the capacitance between its windings.
 
 ## The parts
 
@@ -55,6 +69,8 @@ pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-chain-supply.kicad_sch 
   of the family (160 kHz) needs a larger transformer, 20 Vµs or more.
 - A regulator after the output is the driver maker's own advice where a steady 5 V is needed. Then D3 goes, and the
   transformer's ratio must leave room for the regulator.
+- **Look the transformer up first.** In December 2026 the assembly house we asked for a quote had none on its shelf; bought
+  in from a distributor it adds two to four weeks to the first boards. The other parts were shelf parts there.
 
 ## On the board
 
@@ -70,6 +86,12 @@ pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-chain-supply.kicad_sch 
 - **On a board with an RF line** this is a switching converter where the instrument cards have none by rule. It stands at the
   chain connectors, away from the RF line and outside its shield. What it puts beside a carrier has not been measured: look
   with this supply running, and with the board fed another way.
+
+**Laid out once**, on a six-layer instrument board that has not been made yet (December 2026). With the rules above the two
+tracks from U1 to T1 came out 2.8 mm long and the centre tap's 2.1 mm, none with a via; C2 stands right beside the driver
+and C3's ground is 1.4 mm from pin 4; the secondary's tracks stay on the parts' side, with ground vias at T1's pin 5 and
+at C4; the reference plane is whole under every net of the block. One thing did not come out as wished: C3 has 6 mm of
+track to the supply pin 2, because the two driver tracks pass on either side of that pin.
 
 **Tested**: nothing yet. The circuit is the driver maker's application circuit with the transformer it names for 5 V to 5 V;
 the figures above are reckoned from the datasheets. No board has been made or measured.
