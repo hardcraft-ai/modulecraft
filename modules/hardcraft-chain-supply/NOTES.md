@@ -64,6 +64,9 @@ pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-chain-supply.kicad_sch 
 - **D1 and D2 at T1's pins 6 and 4**, C4 at their cathodes, and vias to the board's ground at pin 5 and at C4.
 - L1 and C1 may stand further off, near the connectors.
 - T1 is 4.1 mm high; its footprint is its maker's land pattern.
+- **On a board with an RF line** this is a switching converter where the instrument cards have none by rule. It stands at the
+  chain connectors, away from the RF line and outside its shield. What it puts beside a carrier has not been measured: look
+  with this supply running, and with the board fed another way.
 
 **Tested**: nothing yet. The circuit is the driver maker's application circuit with the transformer it names for 5 V to 5 V;
 the figures above are reckoned from the datasheets. No board has been made or measured.
