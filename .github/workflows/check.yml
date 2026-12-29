@@ -65,6 +65,7 @@ jobs:
           for f in index.html llms.txt llms-full.txt modules.json use/index.html make/index.html 3d/wiring3d.js; do
             [ -s "$RUNNER_TEMP/site/$f" ] || { echo "the site has no $f"; exit 1; }
           done
+          python3 tests/test_zip.py "$RUNNER_TEMP/site"
       - uses: actions/upload-artifact@v4
         with:
           name: site

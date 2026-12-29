@@ -192,11 +192,13 @@ belong to their makers. Made from the repository on {self.today}.</p>
         return "".join(out)
 
     def zip_of(self, m):
-        buf = io.BytesIO()
+        """The module's folder as it is, with the folders in it: its own footprints (ID.pretty) go with the sheet that names them."""
+        buf, d = io.BytesIO(), Path(m["_dir"])
         with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-            for f in sorted(Path(m["_dir"]).iterdir()):
-                if f.is_file():
-                    z.write(f, f"{m['id']}/{f.name}")
+            for f in sorted(d.rglob("*")):
+                rel = f.relative_to(d)
+                if f.is_file() and not f.is_symlink() and not any(x.startswith(".") or x == "__pycache__" for x in rel.parts):
+                    z.write(f, f"{m['id']}/{rel.as_posix()}")
         (self.out / "get").mkdir(exist_ok=True)
         (self.out / "get" / f"{m['id']}.zip").write_bytes(buf.getvalue())
 
