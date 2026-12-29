@@ -58,8 +58,9 @@ pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-can-port-iso.kicad_sch 
 - **The isolation is functional**: it keeps grounds apart and noise out. U2 itself is tested far higher (5000 V rms for
   a minute, 1060 V rms working), but the port as a whole is no safety barrier against mains: the connectors, the board's
   own gap and whatever feeds the board decide that, and `hardcraft-chain-supply` beside it is functional too.
-- **U2 comes in two insulation grades** in this package, with the same pins and figures: ISO1042DWVR (reinforced) and
-  ISO1042BDWVR (basic). Here the isolation is functional, so either will do; take the one that can be had.
+- **U2 comes in two insulation grades** in this package, with the same pins and figures: ISO1042BDWVR (basic, marked
+  ISO1042B) and ISO1042DWVR (reinforced, marked ISO1042). Here the isolation is functional, so either will do. The sheet
+  names ISO1042BDWVR, which was the easier to have when it was drawn; the other fits in its place with nothing changed.
 - **C8 is a place, not fitted**: a capacitor from the board's ground to the chain's (1 nF, 2 kV, size 1812). Left open, the
   board floats as far as U2 and the supply's transformer let it. Fitted, it gives radio-frequency current and a static
   discharge a short way home, and ties the two grounds together for fast edges. Try both when a floating board picks up
@@ -78,12 +79,13 @@ pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-can-port-iso.kicad_sch 
 - **A gap between two grounds.** Everything from the connectors to U2's pins 5 to 8 stands over the chain's ground, on
   every layer; U2's pins 1 to 4, C7 and R3 over the board's. No copper of either side crosses the gap but U2's pads and
   C8's. Under U2's middle nothing on any layer: no plane, track, pad or via. Its maker asks for four layers or more.
-- **How wide the gap must be** is set by its narrowest part. U2's two rows of pads stand 8.85 mm apart; the pads of C8's
+- **How wide the gap must be** is set by its narrowest part. U2's two rows of pads stand 9.1 mm apart; the pads of C8's
   place 2.7 mm; with `hardcraft-chain-supply` beside it the transformer's pins less than U2's. Keep the copper of the two
   sides as far apart everywhere else as at the narrowest of these; wider buys nothing.
-- **U2's footprint** is KiCad's `SOIC-8_7.5x5.85mm_P1.27mm`: its rows stand a quarter of a millimetre nearer each other
-  than in the land pattern U2's maker draws (8.85 mm between the pads, where the maker has 9.1). For functional isolation
-  that is of no account. A board that counts on the full distance draws the maker's pattern, and leaves C8's place out.
+- **U2's footprint** is in the module's own `.pretty`, drawn from the land pattern U2's maker gives: pads 1.8 x 0.6 mm,
+  the rows 10.9 mm from middle to middle, 9.1 mm of bare board between them. It comes from the Hardcraft parts library
+  (parts.hardcraft.ai, ISO1042BDWVR; free, CC0). KiCad's `SOIC-8_7.5x5.85mm_P1.27mm` has the rows a quarter of a
+  millimetre nearer each other (8.85 mm between the pads): the part fits it too, with that much less distance.
 - **C3 at U2's pins 8 and 5**, on U2's layer, with no via between the capacitor and the pins; C4 beside it. **C7 at pins
   1 and 4** the same way.
 - **The same places between the connectors as on the cards** where there is room: side by side at an edge, 31 mm from

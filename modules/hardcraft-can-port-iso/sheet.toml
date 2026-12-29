@@ -2,7 +2,7 @@
 id = "hardcraft-can-port-iso"
 name = "Isolated CAN FD chain port"
 what = "two 4-pin chain connectors and an isolated CAN FD transceiver, for a board whose ground stays apart from the chain's"
-version = "0.1.0"
+version = "0.2.0"
 module = "hardcraft-can-port-iso"
 status = "drawn"           # drawn: not yet built on a board of ours; built; tested
 supply = [4.5, 5.5]
@@ -15,7 +15,7 @@ ports = [
   { name = "CAN_RX", shape = "output", kind = "" },
 ]
 parts = [
-  { ref = "U2", symbol = "iso1042dwv:ISO1042DWV", part = "ISO1042DWVR", footprint = "Package_SO:SOIC-8_7.5x5.85mm_P1.27mm", lcsc = "C2671714" },
+  { ref = "U2", symbol = "iso1042dwv:ISO1042DWV", part = "ISO1042BDWVR", footprint = "hardcraft-can-port-iso:SOIC-8_7.5x5.85mm_P1.27mm", lcsc = "C484409" },
   { ref = "J3", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", value = "IN: GND 5V CAN- CAN+", part = "Molex 43045-0400", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
   { ref = "J4", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", value = "OUT: 5V GND CAN+ CAN-", part = "Molex 43045-0400", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
   { ref = "D1", symbol = "Device:D_TVS", value = "SMF5.0A", footprint = "Diode_SMD:D_SOD-123F" },
@@ -36,12 +36,13 @@ parts = [
 ]
 notes = ["only U2 and the place C8 join the two sides: every other part stands on the chain's ground or on the board's, never on both", "the chain's parts are those of hardcraft-can-port, with the same names; the board's 5 V is not joined to the chain's here"]
 # pcbcraft schematic check, when drawn:
-#   erc        4 error(s), 1 warning(s)
+#   erc        4 error(s), 2 warning(s)
 #     error    Input Power pin not driven by any Output Power pins: Symbol U2 Pin 8 [VCC2, Power input, Line] at (187.96, 63.5) (sheet /hardcraft-can-port-iso/)
 #     error    Input Power pin not driven by any Output Power pins: Symbol U2 Pin 5 [GND2, Power input, Line] at (187.96, 88.9) (sheet /hardcraft-can-port-iso/)
 #     error    Input Power pin not driven by any Output Power pins: Symbol U2 Pin 1 [VCC1, Power input, Line] at (198.12, 63.5) (sheet /hardcraft-can-port-iso/)
 #     error    Input Power pin not driven by any Output Power pins: Symbol #PWR01 Pin 1 [Power input, Line] at (220.98, 58.42) (sheet /hardcraft-can-port-iso/)
 #     warning  The current configuration does not include the footprint library 'hardcraft-can-port-iso': Symbol L1 [L_Coupled_1423] at (157.48, 76.2)
+#     warning  The current configuration does not include the footprint library 'hardcraft-can-port-iso': Symbol U2 [ISO1042DWV] at (193.04, 76.2)
 #   same       no board named: pcbcraft schematic check FILE BOARD compares the circuit with the board's
 #   grid       everything that joins stands on the 1.27 mm grid
 #   crossings  no wires across each other

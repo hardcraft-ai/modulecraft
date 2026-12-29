@@ -180,6 +180,11 @@ Only symbols and footprints of KiCad's own libraries, and where KiCad has none, 
 of ours must be copied into the project with it: `sheet.toml` lists it under `missing` when there is
 none yet.
 
+Where the land pattern a part's maker gives differs from KiCad's footprint of the package in a way that matters (an isolator whose rows of
+pads set the distance across a gap), the footprint is the one drawn from the maker's pattern in the Hardcraft parts
+library ([parts.hardcraft.ai](https://parts.hardcraft.ai), free, CC0), copied into the module's own `.pretty` and named
+`<id>:<footprint>`. The module's `NOTES.md` says which part it was drawn for and what differs.
+
 Ports are named for what they carry (`VIN`, `SCL_HOST`, `SDA_HOST`, `SIG`). Ground is the one global
 net (`GND`). A supply is a port, never a global name: a sheet's `VCC` must not join a board's `VCC`
 behind its back.

@@ -7,7 +7,7 @@ name = "Isolated CAN FD chain port"
 what = "two 4-pin chain connectors and an isolated CAN FD transceiver, for a board whose ground stays apart from the chain's"
 category = "other"
 maker = "own"
-version = "0.1.0"
+version = "0.2.0"
 size = [41, 28]                # est
 colour = "#1d5a46"
 supply = [4.5, 5.5]            # the chain's 5 V, which feeds the transceiver's bus side
@@ -53,14 +53,14 @@ pins = [
 ]
 
 [circuit]
-sheet = { omit = [], connector_at = "30,200", rewire_max = 38.1, internal = ["CAN-", "CAN+", "CANH", "CANL", "TERM_H", "TERM_MID", "TERM_L", "5V_BUS"], headings = ["Chain side@30.48,35.56", "Board side@160.02,35.56", "End of the chain@50.8,116.84"], noconnect = ["SW1.3", "SW1.6"], ports = ["5V_CHAIN", "GND_CHAIN", "3V3", "CAN_TX", "CAN_RX"], place = [
+sheet = { version = "0.2.0", omit = [], connector_at = "30,200", rewire_max = 38.1, internal = ["CAN-", "CAN+", "CANH", "CANL", "TERM_H", "TERM_MID", "TERM_L", "5V_BUS"], headings = ["Chain side@30.48,35.56", "Board side@160.02,35.56", "End of the chain@50.8,116.84"], noconnect = ["SW1.3", "SW1.6"], ports = ["5V_CHAIN", "GND_CHAIN", "3V3", "CAN_TX", "CAN_RX"], place = [
   "D1.1@43.18,50.8/270", "C2.1@55.88,50.8", "FB1.1@68.58,50.8/90", "C4.1@88.9,50.8", "C12.1@104.14,50.8", "C3.1@129.54,50.8",
   "U2.7@139.7,76.2", "R3.1@167.64,50.8", "C7.1@180.34,50.8", "C8.2@147.32,109.22/270",
   "J3.1@50.8,76.2", "J4.1@50.8,96.52", "L1.1@111.76,76.2",
   "SW1.2@60.96,127", "R1.1@96.52,127/90", "R2.2@96.52,132.08/270", "C1.1@116.84,127", "D6.1@134.62,129.54",
 ] }
 parts = [
-  { ref = "U2", part = "ISO1042DWVR", what = "isolated CAN FD transceiver, 5 Mbit/s, its bus lines stand 70 V and 16 kV of static; 8.5 mm from side to side", symbol = "iso1042dwv:ISO1042DWV", footprint = "Package_SO:SOIC-8_7.5x5.85mm_P1.27mm", lcsc = "C2671714" },
+  { ref = "U2", part = "ISO1042BDWVR", what = "isolated CAN FD transceiver, 5 Mbit/s, its bus lines stand 70 V and 16 kV of static; 8.5 mm from side to side; ISO1042DWVR, with reinforced insulation, fits in its place", symbol = "iso1042dwv:ISO1042DWV", footprint = "hardcraft-can-port-iso:SOIC-8_7.5x5.85mm_P1.27mm", lcsc = "C484409" },
   { ref = "J3", value = "IN: GND 5V CAN- CAN+", part = "Molex 43045-0400", what = "chain, IN", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
   { ref = "J4", value = "OUT: 5V GND CAN+ CAN-", part = "Molex 43045-0400", what = "chain, OUT: the rows are the other way round, as the cable crosses them", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
   { ref = "D1", value = "SMF5.0A", what = "clamps spikes on the cable's 5 V", symbol = "Device:D_TVS", footprint = "Diode_SMD:D_SOD-123F" },
