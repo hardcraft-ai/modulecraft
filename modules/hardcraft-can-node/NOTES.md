@@ -23,6 +23,9 @@ A board that has a controller of its own takes `hardcraft-can-port`: the same co
     the measurement. An instrument on the RF line that is earthed ties the set to earth again by its coaxial cable.
   - CAN− and CAN+ alone to an adapter that is not isolated is not a floating set but a gamble: the grounds may stand further
     apart than the ±30 V the receivers work with.
+  - *One board floats, the set does not*: a meter whose ground belongs to what it measures, or a board that a computer also
+    feeds by USB. That board has a controller of its own and an isolated transceiver, and takes its 5 V from the chain through
+    `hardcraft-chain-supply`; the cards beside it are joined as ever.
 - **One 5 V supply for the whole chain**, set to 5.1 to 5.2 V. Every card needs 4.5 V
   or more; a power amplifier card needs 4.8 V, so it goes near the supply. Never above 5.5 V: the chips are destroyed above
   6 V, and D1 clamps spikes, not a wrong supply. In 18 AWG 1 A loses about 6 mV over 150 mm there and back,
@@ -108,7 +111,8 @@ Measures are to the lower left corner, connectors down. They hold for every card
 - **5 V and GND between the two connectors** as wide copper: the whole chain's current passes through every card.
 - **The mounting holes are not joined to ground**, and no copper lies under the screw heads: a metal box would otherwise earth a floating set.
 - **CAN− and CAN+ side by side** from connector to connector, between two grounds, with short branches up to the choke and the END switch.
-- **No switching regulator on a card.** That is why the cable carries 5 V.
+- **No switching regulator on a card.** That is why the cable carries 5 V. `hardcraft-chain-supply` is a switching converter
+  (about 424 kHz): it is for a board that must float, and on a board with an RF line it stands at the chain connectors, outside the shield.
 
 ## A card from two sheets
 

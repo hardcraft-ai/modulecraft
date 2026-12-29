@@ -1,6 +1,6 @@
 ---
 name: modulecraft
-description: Find, use and make small electronic modules (sensor breakouts, radios, drivers, controllers) with ModuleCraft - search the registry for a module that does a job, take it into a project (jumper wiring or a KiCad board as a hierarchical sheet), and make a new module from the maker's documents with its pins in order, circuit, KiCad sheet and sources, checked against the module in the user's hand. Use when the user wants a sensor or a breakout for a project, asks which module to use or how to wire one, wants a module's KiCad sheet on their board, or has a board that ModuleCraft does not describe yet.
+description: Find, use and make small electronic modules (sensor breakouts, radios, drivers, controllers) with ModuleCraft - search the registry for a module that does a job, take it into a project (jumper wiring or a KiCad board as a hierarchical sheet), and make a new module from the maker's documents with its pins in order, circuit, KiCad sheet and sources, checked against the module in the user's hand. It also holds ready circuit blocks to put on a board of one's own as sheets: the CAN FD port and node of a chain of instrument cards, an isolated supply from that chain, RF stages. Use when the user wants a sensor or a breakout for a project, asks which module to use or how to wire one, wants a module's KiCad sheet on their board, has a board that ModuleCraft does not describe yet, or draws a board that is to join a CAN chain of instruments, take its power from the chain or float beside it, or carry an RF stage.
 ---
 
 # ModuleCraft
@@ -43,6 +43,23 @@ what ran.
   footprint not there yet), and its `status` (drawn / built / tested).
 - **Before anything is plugged in**: ask the user to read the pin names printed on the module in their hand and compare
   them with `module.toml`. A clone may differ; the module in hand wins, and the difference is a new module.
+
+## Circuit blocks for a board
+
+The modules whose maker is `own` (`modulecraft list | grep hardcraft-`) are not things to buy: they are circuits of ours,
+drawn as sheets for a board of one's own. Before drawing any of these anew, take the sheet:
+
+| the board | sheet |
+| --- | --- |
+| is one card of a chain of instrument cards and has no controller yet | `hardcraft-can-node` |
+| joins the chain with a CAN FD controller of its own | `hardcraft-can-port` |
+| takes its 5 V from the chain's cable while its ground stays apart from the chain's (an instrument that floats, a board a computer also feeds by USB) | `hardcraft-chain-supply`, beside an isolated CAN transceiver |
+| carries an RF stage: attenuator, amplifier, filter, power meter, guard | `hardcraft-rf-…` |
+
+They go on as any sheet does (`pcbcraft schematic sheet … --add`, above). Read the block's `NOTES.md` first: which net each
+port takes, what the block gives and within what limits, and how its parts are to stand on the board. Say its `status` to the
+user: most are drawn and reckoned, not yet built or measured. A block that almost fits is not redrawn in the project: say what
+is missing, and change the block or make one beside it.
 
 ## Making one
 
