@@ -1,0 +1,50 @@
+# A sheet of Hardcraft ModuleCraft, drawn by tools/sheets.py from the module named below.
+id = "hardcraft-chain-supply"
+name = "Isolated supply from the chain"
+what = "5 V for a board from the chain's 5 V, galvanically isolated: input filter, push-pull driver, transformer, rectifier"
+version = "0.1.0"
+module = "hardcraft-chain-supply"
+status = "drawn"           # drawn: not yet built on a board of ours; built; tested
+supply = [4.5, 5.5]
+missing = []
+ports = [
+  { name = "5V_CHAIN", shape = "passive", kind = "supply" },
+  { name = "GND_CHAIN", shape = "passive", kind = "ground" },
+  { name = "5V_FILT", shape = "passive", kind = "supply-out" },
+  { name = "5V_OUT", shape = "passive", kind = "supply-out" },
+]
+parts = [
+  { ref = "L1", symbol = "Device:L", value = "10uH", part = "SWPA4030S100MT", footprint = "Inductor_SMD:L_Sunlord_SWPA4030S", lcsc = "C38117" },
+  { ref = "C1", symbol = "Device:C_Polarized", value = "100uF", part = "EEE-FK1C101P", footprint = "Capacitor_SMD:CP_Elec_6.3x5.8", lcsc = "C128532" },
+  { ref = "C2", symbol = "Device:C", value = "10uF", footprint = "Capacitor_SMD:C_0805_2012Metric", lcsc = "C15850" },
+  { ref = "C3", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "U1", symbol = "Power_Management:SN6505BDBV", part = "SN6505BDBVR", footprint = "Package_TO_SOT_SMD:SOT-23-6", lcsc = "C74518" },
+  { ref = "T1", symbol = "Transformer:Wuerth_750315371", part = "750315371", footprint = "Transformer_SMD:Transformer_Wuerth_750315371", lcsc = "C5184247" },
+  { ref = "D1", symbol = "Device:D_Schottky", value = "MBR120VLSFT1G", part = "MBR120VLSFT1G", footprint = "Diode_SMD:D_SOD-123F", lcsc = "C223608" },
+  { ref = "D2", symbol = "Device:D_Schottky", value = "MBR120VLSFT1G", part = "MBR120VLSFT1G", footprint = "Diode_SMD:D_SOD-123F", lcsc = "C223608" },
+  { ref = "C4", symbol = "Device:C", value = "10uF", footprint = "Capacitor_SMD:C_0805_2012Metric", lcsc = "C15850" },
+  { ref = "D3", symbol = "Device:D_Schottky", value = "MBR120VLSFT1G", part = "MBR120VLSFT1G", footprint = "Diode_SMD:D_SOD-123F", lcsc = "C223608" },
+]
+notes = ["U1's EN is tied to its supply (it has a pull-down of its own) and CLK to ground: the part runs on its own oscillator", "U1's output D1 (pin 1) goes to the transformer's pin 3 and D2 (pin 3) to pin 1: with the driver facing the primary's pads the three tracks do not cross"]
+# pcbcraft schematic check, when drawn:
+#   erc        3 error(s), 0 warning(s)
+#     error    Input Power pin not driven by any Output Power pins: Symbol U1 Pin 2 [VCC, Power input, Line] at (129.54, 81.28) (sheet /hardcraft-chain-supply/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol U1 Pin 4 [GND, Power input, Line] at (129.54, 96.52) (sheet /hardcraft-chain-supply/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol #PWR01 Pin 1 [Power input, Line] at (167.64, 88.9) (sheet /hardcraft-chain-supply/)
+#   same       no board named: pcbcraft schematic check FILE BOARD compares the circuit with the board's
+#   grid       everything that joins stands on the 1.27 mm grid
+#   crossings  no wires across each other
+#   through    no wire through a part or over a label, no part on another
+#   texts      every text and label clear of the others, the parts and the wires
+#   dots       a dot at every join of three or more lines
+#   moved off  no pin stands loose beside the free end of a wire
+#   bends      6 wire(s) that turn more than once on the way (not counted as wrong: a part moved in line makes each straight)
+#     bend     hardcraft-chain-supply: the wire from the name 5V_FILT to the join at (83.82, 73.66) turns 4 times: with one of them in line with the other it has one corner or none, first at (71.12, 76.2)
+#     bend     hardcraft-chain-supply: the wire from the join at (109.22, 88.9) to U1.6 steps aside by 2.54 mm: with one of them moved that much it runs straight, first at (119.38, 88.9)
+#     bend     hardcraft-chain-supply: the wire from T1.6 to the name PP_S1 turns 2 times: with one of them in line with the other it has one corner or none, first at (167.64, 91.44)
+#     bend     hardcraft-chain-supply: the wire from the name PP_S2 to D2.2 turns 2 times: with one of them in line with the other it has one corner or none, first at (177.8, 86.36)
+#     bend     hardcraft-chain-supply: the wire from the join at (190.5, 96.52) to the name 5V_RECT turns 2 times: with one of them in line with the other it has one corner or none, first at (194.31, 96.52)
+#     bend     hardcraft-chain-supply: the wire from C4.1 to D3.2 steps aside by 2.54 mm: with one of them moved that much it runs straight, first at (210.82, 91.44)
+#   branches   1 pin(s) on a line where it branches (not counted as wrong: a short wire from the dot to the pin reads better)
+#     branch   hardcraft-chain-supply: C4.1 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE C4+0,2.54 keeps the line and draws it) at (203.2, 91.44)
+#   check      3 thing(s) found on the 2 sheets

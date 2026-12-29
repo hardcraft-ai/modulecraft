@@ -1,0 +1,92 @@
+# An isolated 5 V for a board from the 5 V of the chain's cable: for an instrument whose own ground must not be the chain's
+# (a meter that floats, a board that a computer also feeds by USB). A push-pull driver, a small transformer, two diodes; the
+# parts are common ones, each with a second source or a relative that fits. Goes beside an isolated CAN transceiver.
+id = "hardcraft-chain-supply"
+name = "Isolated supply from the chain"
+what = "5 V for a board from the chain's 5 V, galvanically isolated: input filter, push-pull driver, transformer, rectifier"
+category = "power"
+maker = "own"
+version = "0.1.0"
+size = [34, 14]                # est: the parts in a row; on a board they follow the gap between the two grounds
+colour = "#1d5a46"
+supply = [4.5, 5.5]
+supply_ma = 600                # est: with 0.45 A taken at the output; about 250 mA with 0.175 A
+io = "supply"
+verified = "maker"
+verified_note = "our own design"
+built = false                  # no board of it has been made yet
+
+part3d = [
+  { ref = "T1", what = "750315371", x = 18.0, y = 7.0, w = 9.3, h = 8.3, z = 4.1, colour = "#2a2a2a" },  # est
+  { ref = "U1", what = "SN6505B", x = 10.0, y = 7.0, w = 1.6, h = 2.9, z = 1.2, colour = "#1a1a1a" },  # est
+  { ref = "C1", what = "100 uF", x = 4.0, y = 9.5, w = 6.6, h = 6.6, z = 5.8, colour = "#c0c0c0" },  # est
+  { ref = "L1", what = "10 uH", x = 4.0, y = 3.0, w = 4.0, h = 4.0, z = 3.0, colour = "#3a3a3a" },  # est
+]
+
+[[connector]]
+name = "J1"
+type = "header"
+pos = [1.5, 1.5]      # est
+dir = "y"
+pitch = 2.54
+pins = [
+  { n = 1, name = "5V_CHAIN", kind = "supply" },
+  { n = 2, name = "GND_CHAIN", kind = "ground" },
+  { n = 3, name = "5V_FILT", kind = "supply-out" },
+]
+
+[[connector]]
+name = "J2"
+type = "header"
+pos = [32.5, 1.5]     # est
+dir = "y"
+pitch = 2.54
+pins = [
+  { n = 1, name = "5V_OUT", kind = "supply-out" },
+  { n = 2, name = "GND", kind = "ground" },
+]
+
+[circuit]
+sheet = { omit = ["J1", "J2"], mirror = ["T1"], headings = ["Chain side@40.64,40.64", "Board side@134.62,40.64"], place = [
+  "L1.1@45.72,50.8/90", "C1.1@60.96,55.88", "C2.1@71.12,55.88", "C3.1@81.28,55.88", "U1.2@101.6,58.42",
+  "T1.3@127,63.5/180", "D2.2@152.4,58.42/180", "D1.2@152.4,73.66/180", "C4.1@175.26,68.58", "D3.2@185.42,66.04/180",
+] }
+parts = [
+  { ref = "J1", value = "chain side", what = "5 V and ground of the chain, and the filtered 5 V for the chain side of an isolated transceiver", symbol = "Connector_Generic:Conn_01x03", footprint = "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical" },
+  { ref = "J2", value = "board side", what = "the isolated 5 V and the board's ground", symbol = "Connector_Generic:Conn_01x02", footprint = "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical" },
+  { ref = "L1", value = "10uH", part = "SWPA4030S100MT", what = "keeps the switching ripple off the cable; 1.5 A or more", symbol = "Device:L", footprint = "Inductor_SMD:L_Sunlord_SWPA4030S", lcsc = "C38117" },
+  { ref = "C1", value = "100uF", part = "EEE-FK1C101P", what = "damps the filter and the 5 V when a cable is plugged in live; aluminium, not ceramic", symbol = "Device:C_Polarized", footprint = "Capacitor_SMD:CP_Elec_6.3x5.8", lcsc = "C128532" },
+  { ref = "C2", value = "10uF", what = "at the primary's centre tap and U1's supply; 16 V or more, X5R or X7R", symbol = "Device:C", footprint = "Capacitor_SMD:C_0805_2012Metric", lcsc = "C15850" },
+  { ref = "C3", value = "100nF", what = "at U1's pins 2 and 4", symbol = "Device:C", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "U1", part = "SN6505BDBVR", what = "push-pull driver, 1 A switches, about 424 kHz with spread spectrum, soft start", symbol = "Power_Management:SN6505BDBV", footprint = "Package_TO_SOT_SMD:SOT-23-6", lcsc = "C74518" },
+  { ref = "T1", part = "750315371", what = "1:1.1, centre-tapped both sides, 8.6 Vus, 2500 V AC test voltage, 4.1 mm high", symbol = "Transformer:Wuerth_750315371", footprint = "Transformer_SMD:Transformer_Wuerth_750315371", lcsc = "C5184247" },
+  { ref = "D1", value = "MBR120VLSFT1G", part = "MBR120VLSFT1G", what = "rectifier, 20 V 1 A Schottky", symbol = "Device:D_Schottky", footprint = "Diode_SMD:D_SOD-123F", lcsc = "C223608" },
+  { ref = "D2", value = "MBR120VLSFT1G", part = "MBR120VLSFT1G", what = "rectifier, 20 V 1 A Schottky", symbol = "Device:D_Schottky", footprint = "Diode_SMD:D_SOD-123F", lcsc = "C223608" },
+  { ref = "C4", value = "10uF", what = "at the rectifier's output; 16 V or more, X5R or X7R", symbol = "Device:C", footprint = "Capacitor_SMD:C_0805_2012Metric", lcsc = "C15850" },
+  { ref = "D3", value = "MBR120VLSFT1G", part = "MBR120VLSFT1G", what = "lets another source feed the same rail, and takes the light-load rise off the output", symbol = "Device:D_Schottky", footprint = "Diode_SMD:D_SOD-123F", lcsc = "C223608" },
+]
+nets = [
+  { net = "5V_CHAIN", pins = ["J1.1", "L1.1"] },
+  { net = "GND_CHAIN", pins = ["J1.2", "U1.4", "U1.6", "C3.2", "C2.2", "C1.2"] },
+  { net = "5V_FILT", pins = ["J1.3", "T1.2", "U1.5", "U1.2", "C3.1", "C2.1", "C1.1", "L1.2"] },
+  { net = "PP_D1", pins = ["U1.1", "T1.3"] },
+  { net = "PP_D2", pins = ["U1.3", "T1.1"] },
+  { net = "PP_S1", pins = ["T1.6", "D1.2"] },
+  { net = "PP_S2", pins = ["T1.4", "D2.2"] },
+  { net = "5V_RECT", pins = ["D1.1", "D2.1", "C4.1", "D3.2"] },
+  { net = "5V_OUT", pins = ["D3.1", "J2.1"] },
+  { net = "GND", pins = ["T1.5", "C4.2", "J2.2"] },
+]
+notes = [
+  "U1's EN is tied to its supply (it has a pull-down of its own) and CLK to ground: the part runs on its own oscillator",
+  "U1's output D1 (pin 1) goes to the transformer's pin 3 and D2 (pin 3) to pin 1: with the driver facing the primary's pads the three tracks do not cross",
+]
+
+[sources]
+urls = [
+  "https://www.ti.com/lit/ds/symlink/sn6505b.pdf",
+  "https://www.we-online.com/components/products/datasheet/750315371.pdf",
+  "https://www.onsemi.com/pdf/datasheet/mbr120vlsft1-d.pdf",
+  "https://hardcraft.ai/#rfcraft",
+]
+confidence = { circuit = "our own design from the makers' datasheets: the driver's application circuit with the transformer its maker names for 5 V to 5 V", output = "reckoned from the driver maker's curve for this transformer, not measured", dimensions = "a proposal of places; no board made yet" }

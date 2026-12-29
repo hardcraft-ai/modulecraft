@@ -1,0 +1,69 @@
+# Notes for an AI: isolated supply from the chain
+
+**Use it for** a board that takes its power from the chain's cable while its own ground stays apart from the chain's: an
+instrument that floats, or a board that a computer also feeds by USB. It goes beside an isolated CAN transceiver; the two
+together keep every wire of the cable off the board's ground. A board whose ground may be the chain's needs none of this:
+`hardcraft-can-port` joins the two 5 V through a ferrite.
+
+## Joining it
+
+| port | to |
+| --- | --- |
+| 5V_CHAIN | the 5 V of the chain connectors, after their clamp diode and capacitor |
+| GND_CHAIN | the ground of the chain connectors: a ground of its own, with its own copper |
+| 5V_FILT | out: the chain's 5 V behind the filter, for the chain side of the isolated transceiver (through a ferrite) |
+| 5V_OUT | out: the isolated 5 V, to the board's 5 V rail |
+| GND | the board's ground |
+
+```
+pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-chain-supply.kicad_sch --name chain-supply \
+    --nets 5V_CHAIN=5V_CHAIN,GND_CHAIN=GND_CHAIN,5V_FILT=5V_CHAIN_FILT,5V_OUT=+5V
+```
+
+- **Two grounds.** GND_CHAIN is a port, not the global ground: give it the net of the chain connectors' ground. Only T1 joins
+  the two sides, and only by its field.
+- **The transceiver's chain side feeds from 5V_FILT**, not from 5V_CHAIN: C1 holds that node down when a cable is plugged in live.
+- **Another source on the same rail** (USB through its own diode) is fine: D3 keeps this supply from being fed backwards, and
+  the higher source carries the load.
+
+## What it gives
+
+- **Not regulated.** The output follows the chain's voltage and falls with the load. Reckoned from the driver maker's curve
+  for this transformer, less D3: about 5.15 V at 25 mA, 4.95 V at 225 mA and 4.85 V at 425 mA with 5.0 V in; with 4.75 to
+  5.25 V in, about 4.6 to 5.45 V. Not measured yet. What hangs on the rail must take that range, or have a regulator of its own.
+- **Load**: laid out for 0.45 A. The driver, the transformer and the diodes are rated for 1 A; the voltage falls further and
+  the parts warm up on the way there.
+- **From the chain it takes** about 1.3 times the output current: 250 mA for 175 mA, 600 mA for 450 mA (reckoned).
+- **Starts softly**: the driver ramps up over some milliseconds, so the cable sees no inrush peak from the board's capacitors.
+- **Switches at about 424 kHz** (363 to 517), spread by the driver itself. L1 with C2 keeps the ripple off the cable. Beside
+  another converter the two frequencies beat: look for a slow wobble in a sensitive measurement, with this supply and without.
+- **The isolation is functional**: the transformer is tested at 2500 V AC and rated for 265 V rms of working voltage as
+  functional insulation. It keeps grounds apart and noise out. It is not a safety barrier against mains.
+
+## The parts
+
+- **Nothing above 5.5 V on the chain**: the driver is destroyed above 6 V, and the clamp diode at the connectors does not
+  hold a wrong supply down. **C1 (100 µF, aluminium) stays**: its own resistance damps the jump of a live plug and the
+  filter of L1 and C2. No ceramic one in its place.
+- **C2 and C4**: 16 V or more, X5R or X7R, as the driver's maker asks.
+- **EN is tied to the supply, CLK to ground**: the driver has pull-downs on both, so an open EN would leave it off.
+- **Each part can be changed for another without the rest**: the diodes for any 20 to 30 V, 1 A Schottky of that package;
+  the transformer for another push-pull type of 1:1.1 with 7.6 Vµs or more (its footprint will differ); the slower driver
+  of the family (160 kHz) needs a larger transformer, 20 Vµs or more.
+- A regulator after the output is the driver maker's own advice where a steady 5 V is needed. Then D3 goes, and the
+  transformer's ratio must leave room for the regulator.
+
+## On the board
+
+- **T1 lies across the gap between the two grounds**: pins 1 to 3 over the chain's copper, 4 to 6 over the board's. No copper
+  of either side under its middle, on any layer. Keep the gap as wide everywhere else as it is under T1 or under the
+  transceiver, whichever is narrower.
+- **U1 faces T1's pins 1 to 3**, a couple of millimetres away, turned so that its pins 1 to 3 look at them: D2 to pin 1, the
+  supply to pin 2, D1 to pin 3, three short tracks that do not cross. The supply runs on under U1 to its pin 5.
+- **C3 at U1's pins 4 and 5**, C2 within a few millimetres, both with vias of their own to the chain's ground plane, two each.
+- **D1 and D2 at T1's pins 6 and 4**, C4 at their cathodes, and vias to the board's ground at pin 5 and at C4.
+- L1 and C1 may stand further off, near the connectors.
+- T1 is 4.1 mm high; its footprint is its maker's land pattern.
+
+**Tested**: nothing yet. The circuit is the driver maker's application circuit with the transformer it names for 5 V to 5 V;
+the figures above are reckoned from the datasheets. No board has been made or measured.
