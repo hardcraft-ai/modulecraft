@@ -24,8 +24,8 @@ A board that has a controller of its own takes `hardcraft-can-port`: the same co
   - CAN− and CAN+ alone to an adapter that is not isolated is not a floating set but a gamble: the grounds may stand further
     apart than the ±30 V the receivers work with.
   - *One board floats, the set does not*: a meter whose ground belongs to what it measures, or a board that a computer also
-    feeds by USB. That board has a controller of its own and an isolated transceiver, and takes its 5 V from the chain through
-    `hardcraft-chain-supply`; the cards beside it are joined as ever.
+    feeds by USB. That board has a controller of its own, joins the chain through `hardcraft-can-port-iso` and takes its 5 V
+    from the chain through `hardcraft-chain-supply`; the cards beside it are joined as ever.
 - **One 5 V supply for the whole chain**, set to 5.1 to 5.2 V. Every card needs 4.5 V
   or more; a power amplifier card needs 4.8 V, so it goes near the supply. Never above 5.5 V: the chips are destroyed above
   6 V, and D1 clamps spikes, not a wrong supply. In 18 AWG 1 A loses about 6 mV over 150 mm there and back,
