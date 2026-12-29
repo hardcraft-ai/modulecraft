@@ -485,6 +485,11 @@ the firmware's pin header are made from it.</p>
 <p>The sheet is copied beside your schematic, its references numbered on from yours, and the box remembers the source,
 version and checksum so you can tell later whether the module moved on. Supplies are ports, ground is <code>GND</code>:
 a sheet's <code>VCC</code> never joins your board's behind your back.</p>
+<p>A sheet on a board is a copy: it stays as you took it while the module moves on. When you start a new revision
+of the board, ask what has changed since:</p>
+<pre class="koodi"><button class="kopioi" type="button">Copy</button><code>modulecraft outdated my-board/</code></pre>
+<p>It lists the board's sheets that came from here, each as the registry has it now, moved on (with the changes
+since) or with new notes only. Nothing is replaced by itself: you choose, sheet by sheet, what the new revision takes.</p>
 <h2>Your own registry</h2>
 <p>Modules of your own, or your company's, stay out of the public one: keep them in a registry of your own, laid out
 as the public one is (<code>REGISTRY/&lt;id&gt;/module.toml</code>), and name it in <code>MODULECRAFT_PATH</code>. Every

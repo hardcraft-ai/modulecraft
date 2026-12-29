@@ -19,6 +19,7 @@ python3 tools/modulecraft.py get @hardcraft/adafruit-bh1750 my-build/   # the sa
 python3 tools/modulecraft.py publish acme-thermo-probe --owner acme      # a module as the npm package @acme/acme-thermo-probe
 python3 tools/modulecraft.py check                       # every module against the format
 python3 tools/modulecraft.py sheet adafruit-bh1750       # its circuit as a KiCad sheet (needs pcbcraft)
+python3 tools/modulecraft.py outdated my-board/          # a KiCad board's sheets that came from here: which have moved on since
 python3 tools/modulecraft.py site OUT                    # the web site
 ```
 
@@ -33,7 +34,8 @@ this repository).
   view, the checks and the firmware's pin header are made from the module's pins.
 - **On a board**: its sheet goes into a KiCad schematic as a hierarchical sheet,
   `pcbcraft schematic sheet BOARD.kicad_sch --add modules/<id>/<id>.kicad_sch --nets PORT=NET,…`. The copy keeps where it
-  came from (repository, commit, version, checksum).
+  came from (repository, commit, version, checksum), and `outdated` reads that back when the board gets a new
+  revision: which sheets are as they are here now, and which have moved on. Nothing is replaced by itself.
 - **With an AI**: every module is also Markdown and JSON on the site (`/llms.txt`, `/modules.json`, `/md/<id>.md`), and
   [skill/modulecraft](skill/modulecraft/SKILL.md) is the skill an assistant loads to use and make modules.
 

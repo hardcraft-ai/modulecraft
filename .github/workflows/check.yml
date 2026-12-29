@@ -50,6 +50,9 @@ jobs:
       - name: the chain port and the card node are one standard
         working-directory: modulecraft
         run: python3 tests/test_chain.py
+      - name: a board's sheets, against the modules they came from
+        working-directory: modulecraft
+        run: python3 tests/test_outdated.py
       - name: the site builds
         working-directory: modulecraft
         run: |
