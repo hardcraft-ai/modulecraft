@@ -24,10 +24,9 @@ pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-can-port.kicad_sch --na
 - **What USB can give**: 0.5 A at most from a plain port, less what the board takes, and a diode takes some tenths of a volt.
   Every card wants 4.5 V, a power amplifier card 4.8 V. For more than a card or two feed the chain from a 5 V supply of its own.
 - **A board whose ground must stay apart from the chain's** (an instrument that floats, a board that a computer feeds by USB
-  and that must not tie the computer's ground to the chain's) does not take this sheet as it is: here the two 5 V and the two
-  grounds are one. Such a board keeps the connectors, the choke, the termination and the guards, puts an isolated CAN FD
-  transceiver in U2's place, leaves FB1 out, and takes its own 5 V through `hardcraft-chain-supply`, an isolated supply from
-  the chain's 5 V. There is no sheet of that isolated port yet; the supply is a sheet.
+  and that must not tie the computer's ground to the chain's) does not take this sheet: here the two 5 V and the two grounds
+  are one. It takes `hardcraft-can-port-iso`, the same port with an isolated transceiver in U2's place, and when it is to
+  live off the chain, `hardcraft-chain-supply` beside it, an isolated supply from the chain's 5 V.
 - **A crystal is needed** for the controller's CAN clock: a chip's own oscillator is too coarse for CAN FD.
 - **The bit rates of the cards**: 1 Mbit/s and 2 Mbit/s for the data. The controller's CAN clock must divide into both evenly: 40 or 80 MHz does.
 

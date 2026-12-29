@@ -169,6 +169,9 @@ parts = [
 - `mirror`, `noconnect`, `style` (`wires` or `labels`): as pcbcraft's commands of those names.
 - `rewire_max` (20.32 mm): labels a wire this short or shorter can stand for become wires; `edges = false` leaves
   the ports by their pins instead of taking them out to the sheet's edge.
+- `connector_at` (`"30,100"`): where the stand-in for the outside world is put while the sheet is drawn, a connector
+  with a pin for each port. It must stand 40 mm or more from every part, or its wires are left hanging on the
+  drawing; move it when parts are placed near it.
 
 ## What a sheet is made of
 

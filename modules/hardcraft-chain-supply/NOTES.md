@@ -1,17 +1,17 @@
 # Notes for an AI: isolated supply from the chain
 
 **Use it for** a board that takes its power from the chain's cable while its own ground stays apart from the chain's: an
-instrument that floats, or a board that a computer also feeds by USB. It goes beside an isolated CAN transceiver; the two
-together keep every wire of the cable off the board's ground. A board whose ground may be the chain's needs none of this:
+instrument that floats, or a board that a computer also feeds by USB. It goes beside `hardcraft-can-port-iso`, the chain
+port with an isolated transceiver; the two together keep every wire of the cable off the board's ground. A board whose ground may be the chain's needs none of this:
 `hardcraft-can-port` joins the two 5 V through a ferrite.
 
 ## Joining it
 
 | port | to |
 | --- | --- |
-| 5V_CHAIN | the 5 V of the chain connectors, after their clamp diode and capacitor |
-| GND_CHAIN | the ground of the chain connectors: a ground of its own, with its own copper |
-| 5V_FILT | out: the chain's 5 V behind the filter, for the chain side of the isolated transceiver (through a ferrite) |
+| 5V_CHAIN | the 5 V of the chain connectors, after their clamp diode and capacitor: the port 5V_CHAIN of `hardcraft-can-port-iso` |
+| GND_CHAIN | the ground of the chain connectors: a ground of its own, with its own copper. The port GND_CHAIN of `hardcraft-can-port-iso` |
+| 5V_FILT | out: the chain's 5 V behind the filter. Open beside `hardcraft-can-port-iso`; for a transceiver drawn on the board itself |
 | 5V_OUT | out: the isolated 5 V, to the board's 5 V rail |
 | GND | the board's ground |
 
@@ -22,7 +22,10 @@ pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-chain-supply.kicad_sch 
 
 - **Two grounds.** GND_CHAIN is a port, not the global ground: give it the net of the chain connectors' ground. Only T1 joins
   the two sides, and only by its field.
-- **The transceiver's chain side feeds from 5V_FILT**, not from 5V_CHAIN: C1 holds that node down when a cable is plugged in live.
+- **Beside `hardcraft-can-port-iso` 5V_FILT stays open**: that port feeds its transceiver through a ferrite and a 100 µF
+  capacitor of its own. Both electrolytic capacitors stay, each behind its own filter.
+- **A transceiver drawn on the board itself** feeds its chain side from 5V_FILT through a ferrite, not from 5V_CHAIN: C1
+  holds that node down when a cable is plugged in live.
 - **Another source on the same rail** (USB through its own diode) is fine: D3 keeps this supply from being fed backwards, and
   the higher source carries the load.
 

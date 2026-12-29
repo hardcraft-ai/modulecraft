@@ -1,0 +1,57 @@
+# A sheet of Hardcraft ModuleCraft, drawn by tools/sheets.py from the module named below.
+id = "hardcraft-can-port-iso"
+name = "Isolated CAN FD chain port"
+what = "two 4-pin chain connectors and an isolated CAN FD transceiver, for a board whose ground stays apart from the chain's"
+version = "0.1.0"
+module = "hardcraft-can-port-iso"
+status = "drawn"           # drawn: not yet built on a board of ours; built; tested
+supply = [4.5, 5.5]
+missing = []
+ports = [
+  { name = "5V_CHAIN", shape = "passive", kind = "" },
+  { name = "GND_CHAIN", shape = "passive", kind = "" },
+  { name = "3V3", shape = "passive", kind = "" },
+  { name = "CAN_TX", shape = "passive", kind = "" },
+  { name = "CAN_RX", shape = "output", kind = "" },
+]
+parts = [
+  { ref = "U2", symbol = "iso1042dwv:ISO1042DWV", part = "ISO1042DWVR", footprint = "Package_SO:SOIC-8_7.5x5.85mm_P1.27mm", lcsc = "C2671714" },
+  { ref = "J3", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", value = "IN: GND 5V CAN- CAN+", part = "Molex 43045-0400", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
+  { ref = "J4", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", value = "OUT: 5V GND CAN+ CAN-", part = "Molex 43045-0400", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
+  { ref = "D1", symbol = "Device:D_TVS", value = "SMF5.0A", footprint = "Diode_SMD:D_SOD-123F" },
+  { ref = "D6", symbol = "Device:D_TVS_Dual_AAC", value = "ESD2CANFD24", part = "ESD2CANFD24DBZR", footprint = "Package_TO_SOT_SMD:SOT-23" },
+  { ref = "L1", symbol = "Device:L_Coupled_1423", part = "ACT1210-510-2P-TL00", footprint = "hardcraft-can-port-iso:L_CommonModeChoke_TDK_ACT1210" },
+  { ref = "SW1", symbol = "endswitch:END_SWITCH", part = "JS202011JCQN", footprint = "Button_Switch_SMD:SW_DPDT_CK_JS202011JCQN" },
+  { ref = "R1", symbol = "Device:R", value = "60.4", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "R2", symbol = "Device:R", value = "60.4", footprint = "Resistor_SMD:R_0603_1608Metric" },
+  { ref = "C1", symbol = "Device:C", value = "4.7nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "C2", symbol = "Device:C", value = "10uF", footprint = "Capacitor_SMD:C_0805_2012Metric" },
+  { ref = "C3", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "FB1", symbol = "Device:FerriteBead", value = "600R@100MHz", footprint = "Inductor_SMD:L_0805_2012Metric" },
+  { ref = "C4", symbol = "Device:C", value = "10uF", footprint = "Capacitor_SMD:C_0805_2012Metric" },
+  { ref = "C12", symbol = "Device:C_Polarized", value = "100uF", part = "EEE-FK1C101P", footprint = "Capacitor_SMD:CP_Elec_6.3x5.8" },
+  { ref = "C7", symbol = "Device:C", value = "100nF", footprint = "Capacitor_SMD:C_0402_1005Metric" },
+  { ref = "R3", symbol = "Device:R", value = "10k", footprint = "Resistor_SMD:R_0402_1005Metric", lcsc = "C25744" },
+  { ref = "C8", symbol = "Device:C", value = "1nF 2kV", footprint = "Capacitor_SMD:C_1812_4532Metric" },
+]
+notes = ["only U2 and the place C8 join the two sides: every other part stands on the chain's ground or on the board's, never on both", "the chain's parts are those of hardcraft-can-port, with the same names; the board's 5 V is not joined to the chain's here"]
+# pcbcraft schematic check, when drawn:
+#   erc        4 error(s), 1 warning(s)
+#     error    Input Power pin not driven by any Output Power pins: Symbol U2 Pin 8 [VCC2, Power input, Line] at (187.96, 63.5) (sheet /hardcraft-can-port-iso/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol U2 Pin 5 [GND2, Power input, Line] at (187.96, 88.9) (sheet /hardcraft-can-port-iso/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol U2 Pin 1 [VCC1, Power input, Line] at (198.12, 63.5) (sheet /hardcraft-can-port-iso/)
+#     error    Input Power pin not driven by any Output Power pins: Symbol #PWR01 Pin 1 [Power input, Line] at (220.98, 58.42) (sheet /hardcraft-can-port-iso/)
+#     warning  The current configuration does not include the footprint library 'hardcraft-can-port-iso': Symbol L1 [L_Coupled_1423] at (157.48, 76.2)
+#   same       no board named: pcbcraft schematic check FILE BOARD compares the circuit with the board's
+#   grid       everything that joins stands on the 1.27 mm grid
+#   crossings  no wires across each other
+#   through    no wire through a part or over a label, no part on another
+#   texts      every text and label clear of the others, the parts and the wires
+#   dots       a dot at every join of three or more lines
+#   moved off  no pin stands loose beside the free end of a wire
+#   bends      every wire runs straight or with one corner from one thing to the next
+#   branches   3 pin(s) on a line where it branches (not counted as wrong: a short wire from the dot to the pin reads better)
+#     branch   hardcraft-can-port-iso: C3.1 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE C3+0,2.54 keeps the line and draws it) at (170.18, 48.26)
+#     branch   hardcraft-can-port-iso: C4.1 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE C4+0,2.54 keeps the line and draws it) at (129.54, 48.26)
+#     branch   hardcraft-can-port-iso: C12.1 sits on a line where it branches: a short wire from a dot on the line reads better (pcbcraft schematic move FILE C12+0,2.54 keeps the line and draws it) at (144.78, 48.26)
+#   check      4 thing(s) found on the 2 sheets
