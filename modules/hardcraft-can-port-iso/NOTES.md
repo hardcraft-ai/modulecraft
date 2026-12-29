@@ -58,6 +58,8 @@ pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-can-port-iso.kicad_sch 
 - **The isolation is functional**: it keeps grounds apart and noise out. U2 itself is tested far higher (5000 V rms for
   a minute, 1060 V rms working), but the port as a whole is no safety barrier against mains: the connectors, the board's
   own gap and whatever feeds the board decide that, and `hardcraft-chain-supply` beside it is functional too.
+- **U2 comes in two insulation grades** in this package, with the same pins and figures: ISO1042DWVR (reinforced) and
+  ISO1042BDWVR (basic). Here the isolation is functional, so either will do; take the one that can be had.
 - **C8 is a place, not fitted**: a capacitor from the board's ground to the chain's (1 nF, 2 kV, size 1812). Left open, the
   board floats as far as U2 and the supply's transformer let it. Fitted, it gives radio-frequency current and a static
   discharge a short way home, and ties the two grounds together for fast edges. Try both when a floating board picks up
