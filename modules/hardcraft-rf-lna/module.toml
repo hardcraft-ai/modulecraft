@@ -5,7 +5,7 @@ name = "RF low-noise amplifier card"
 what = "a quiet amplifier that is switched in or passed by over CAN FD"
 category = "rf"
 maker = "own"
-version = "0.4.0"
+version = "0.4.1"
 size = [60, 50]
 colour = "#1d5a46"
 supply = [4.5, 5.5]
@@ -18,8 +18,8 @@ built = false                  # no board of it has been made yet
 part3d = [
   { ref = "J1", what = "SMA", x = -4.7, y = 34, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
   { ref = "J2", what = "SMA", x = 64.7, y = 34, w = 9.5, h = 6.4, z = 6.4, colour = "#c9a44a" },  # est
-  { ref = "J3", what = "chain", x = 14.5, y = 5.0, w = 9.6, h = 10.0, z = 9.0, colour = "#2a2a2a" },  # est
-  { ref = "J4", what = "chain", x = 45.5, y = 5.0, w = 9.6, h = 10.0, z = 9.0, colour = "#2a2a2a" },  # est
+  { ref = "J3", what = "chain", x = 14.5, y = 4.2, w = 12.0, h = 8.5, z = 5.9, colour = "#2a2a2a" },  # est
+  { ref = "J4", what = "chain", x = 45.5, y = 4.2, w = 12.0, h = 8.5, z = 5.9, colour = "#2a2a2a" },  # est
   { ref = "N1", what = "STM32C092", x = 16, y = 21, w = 9.0, h = 9.0, z = 0.9, colour = "#1a1a1a" },  # est
   { ref = "N2", what = "TCAN1042", x = 29, y = 20, w = 6.0, h = 4.9, z = 0.9, colour = "#1a1a1a" },  # est
   { ref = "J5", what = "SWD", x = 30, y = 12, w = 6.4, h = 5.0, z = 5.7, colour = "#1a1a1a" },  # est
@@ -65,10 +65,10 @@ pins = [
 
 [[connector]]
 name = "J3"
-type = "micro-fit"
-pos = [13.00, 9.0]     # est
+type = "micro-lock-plus"
+pos = [11.50, 8.6]     # est
 dir = "x"
-pitch = 3.0
+pitch = 2.0
 faces = "-y"
 pins = [
   { n = 1, name = "GND", kind = "ground" },
@@ -79,16 +79,16 @@ pins = [
 
 [[connector]]
 name = "J4"
-type = "micro-fit"
-pos = [44.00, 9.0]     # est
+type = "micro-lock-plus"
+pos = [42.50, 8.6]     # est
 dir = "x"
-pitch = 3.0
+pitch = 2.0
 faces = "-y"
 pins = [
-  { n = 1, name = "GND", kind = "ground" },
-  { n = 2, name = "5V", kind = "supply" },
-  { n = 3, name = "CAN-", kind = "io" },
-  { n = 4, name = "CAN+", kind = "io" },
+  { n = 1, name = "CAN+", kind = "io" },
+  { n = 2, name = "CAN-", kind = "io" },
+  { n = 3, name = "5V", kind = "supply" },
+  { n = 4, name = "GND", kind = "ground" },
 ]
 
 [circuit]

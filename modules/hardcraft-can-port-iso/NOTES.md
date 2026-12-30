@@ -68,8 +68,10 @@ pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-can-port-iso.kicad_sch 
 
 ## The chain
 
-- **Two connectors, IN (J3) and OUT (J4)**, Molex Micro-Fit 3.0 43045-0400. IN: 1 GND, 2 5V, 3 CAN−, 4 CAN+. OUT: 1 5V, 2 GND, 3 CAN+, 4 CAN−.
-  The ready-made cable (Molex 214755-1041, -1042, -1043) crosses its wires, so **a cable always goes from an OUT to an IN**. IN to IN or OUT to OUT puts 5 V on ground.
+- **Two connectors, IN (J3) and OUT (J4)**, Molex Micro-Lock Plus 2.0, 5055780471. IN: 1 GND, 2 5V, 3 CAN−, 4 CAN+. OUT: 1 CAN+, 2 CAN−,
+  3 5V, 4 GND. The ready-made cable (Molex 2181011041 to -1044, 100 to 600 mm) crosses its wires, 1 to 4 and 2 to 3, so **a cable always
+  goes from an OUT to an IN**. IN to IN or OUT to OUT stops the bus but does not short the supply. Boards up to 0.2.0 had Micro-Fit 3.0, which does not mate.
+- **1.5 A at the most for the whole chain**, and its source limits the current to 2 A; how that is reckoned is in the notes of `hardcraft-can-node`.
 - **END** (SW1) on at the two ends of the chain, off between. A controller with one cable in use is an end.
 - **The chain's current passes through**: 5 V and ground go from J3 to J4 on the board, whatever the board itself takes.
 - More about cables, supplies and floating sets is in the notes of `hardcraft-can-node`.
@@ -89,15 +91,15 @@ pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-can-port-iso.kicad_sch 
 - **C3 at U2's pins 8 and 5**, on U2's layer, with no via between the capacitor and the pins; C4 beside it. **C7 at pins
   1 and 4** the same way.
 - **The same places between the connectors as on the cards** where there is room: side by side at an edge, 31 mm from
-  middle to middle, 5 mm up.
+  middle to middle, their mating faces at the board's edge (the footprint's origin 6.2 mm in). No tracks or vias on their layer under the housings.
 - CAN− and CAN+ side by side from connector to connector over the chain's ground, with short branches to the choke and to SW1.
 - L1, FB1, D1, D6 at the connectors; U2 behind L1.
-- 5V_CHAIN and GND_CHAIN between the connectors as wide copper: the whole chain's current may pass through.
+- 5V_CHAIN and GND_CHAIN between the connectors as wide copper, for 2 A: the whole chain's current may pass through.
 - **C12 (100 µF, electrolytic) stays**: its own resistance damps the jump when a cable is plugged in live. No ceramic one
   in its place.
 - D6 is a place for a guard diode, not fitted. Fit it when cables leave the bench.
-- **The choke's footprint** is in this folder (`hardcraft-can-port-iso.pretty`); name the folder in the project's
-  `fp-lib-table` as `hardcraft-can-port-iso`. It is the same as the plain port's.
+- **The connector's and the choke's footprints** are in this folder (`hardcraft-can-port-iso.pretty`); name the folder in the project's
+  `fp-lib-table` as `hardcraft-can-port-iso`. They are the same as the plain port's.
 - On a board with a radio: the connectors on another edge than the antennas, and the bus silent while something is measured.
 
 **Tested**: nothing yet. The chain's side is the plain port's; the transceiver's circuit is from its maker's datasheet.

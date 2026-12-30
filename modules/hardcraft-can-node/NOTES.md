@@ -6,13 +6,16 @@ A board that has a controller of its own takes `hardcraft-can-port`: the same co
 
 ## Wiring a chain
 
-- **Two connectors, IN (J3, left) and OUT (J4, right)**, Molex Micro-Fit 3.0 43045-0400, two rows of two. IN: 1 GND, 2 5V, 3 CAN−, 4 CAN+.
-  OUT: 1 5V, 2 GND, 3 CAN+, 4 CAN−. Any card, any order, but **a cable always goes from an OUT to an IN**. Both are keyed and lock.
-- **The cable is bought ready**: Molex 214755-1041 (150 mm), 214755-1042 (300 mm), 214755-1043 (600 mm), socket to socket, 18 AWG.
-  It is the **dual-row** kind; single-row cables of the same family are sold beside it and do not fit.
+- **Two connectors, IN (J3, left) and OUT (J4, right)**, Molex Micro-Lock Plus 2.0, 5055780471, four in a row, 5.9 mm high.
+  IN: 1 GND, 2 5V, 3 CAN−, 4 CAN+. OUT: 1 CAN+, 2 CAN−, 3 5V, 4 GND. Any card, any order, but **a cable always goes from an
+  OUT to an IN**. Both are keyed and lock. Two nails hold each to the board; they are joined to ground.
+- **The cable is bought ready**: Molex 2181011041 (100 mm), 2181011042 (150 mm), 2181011043 (300 mm), 2181011044 (600 mm),
+  socket to socket, 22 AWG, 3 A. For one of your own: housing 5055700401 with terminals 5055721000.
 - **The connector is tested for 30 matings by its maker**: enough to build sets, not for daily plugging. Leave the chain joined where you can.
-- **The cable crosses its wires**: its maker's drawing (2147551040, revision A) joins 1 to 2, 2 to 1, 3 to 4 and 4 to 3. That is why OUT is
-  numbered the other way round. IN to IN or OUT to OUT puts 5 V on ground: nothing but the printed names keeps you from it.
+- **The cable crosses its wires**: its maker's drawing (2181011040, revision A) joins 1 to 4, 2 to 3, 3 to 2 and 4 to 1. That is
+  why OUT is numbered the other way round. IN to IN or OUT to OUT puts 5 V on CAN− and ground on CAN+: 5 V and ground never
+  meet, the bus is dead until the cable is moved, and by the transceiver's figures (±70 V on its bus lines) nothing breaks.
+- **Boards up to 0.5.1 of this module had Molex Micro-Fit 3.0** (43045-0400). The two do not mate; no adapter is planned.
 - **A cable made by hand** follows the names too, not the numbers: GND to GND, 5V to 5V. What feeds the chain (a CAN adapter, a supply) is wired as an OUT.
 - **END** is switched on at the two cards at the ends of the chain, off at all between. Every card has the termination; the
   switch takes both halves of it off the lines (on: the lever towards IN), so a card between the ends loads them with nothing.
@@ -28,8 +31,16 @@ A board that has a controller of its own takes `hardcraft-can-port`: the same co
     from the chain through `hardcraft-chain-supply`; the cards beside it are joined as ever.
 - **One 5 V supply for the whole chain**, set to 5.1 to 5.2 V. Every card needs 4.5 V
   or more; a power amplifier card needs 4.8 V, so it goes near the supply. Never above 5.5 V: the chips are destroyed above
-  6 V, and D1 clamps spikes, not a wrong supply. In 18 AWG 1 A loses about 6 mV over 150 mm there and back,
-  the contacts not counted.
+  6 V, and D1 clamps spikes, not a wrong supply.
+- **The chain carries 1.5 A at the most, all its boards together, and what feeds it limits the current to 2 A.** The connector
+  is good for 3.4 A a contact and the ready cable for 3 A, so a chain in overload stays inside both. The limit belongs to
+  the source, once: a resettable fuse on every card would add its resistance to each link. A source without a
+  limiter of its own gets one, such as TPS259474 with 1.65 kΩ at ILM (1.8 to 2.2 A), which also stops current flowing back.
+- **Add up the set before it is joined**: a card of this kind takes 80 mA and its RF half; a board that lives off
+  `hardcraft-chain-supply` 250 mA at 175 mA out and 600 mA at 450 mA. Two such boards at full load and three cards fill the 1.5 A.
+- **The cable sets the length sooner than the fuse does.** Reckoned for a 300 mm link, there and back: 22 AWG 32 mΩ and four contacts
+  40 mΩ when new (80 mΩ is what the maker allows after wear), so 0.07 to 0.11 V at 1 A and 0.11 to 0.17 V at 1.5 A, each link that carries it.
+  With many links or much current, feed the chain in the middle, or put the hungry boards next to the supply.
 - **The transceiver is chosen for wiring nobody foresaw** (maker's figures): the bus lines stand ±70 V, work with ±30 V between
   the grounds, take 15 kV of static by contact without power and 8 kV with it, and a card without power leaves the bus alone.
 
@@ -88,7 +99,7 @@ dimmed by pulses: pulses would be seen beside a carrier.
 | --- | --- |
 | Board | 60 × 50 mm, 1.6 mm, six layers |
 | Screws | M3 at 4 mm from both edges in every corner |
-| Chain connectors | lower edge, middles at 14.5 and 45.5 mm from the left |
+| Chain connectors | lower edge, middles at 14.5 and 45.5 mm from the left, mating faces at the edge (the footprint's origin 6.2 mm up) |
 | END switch, SWD | between them, at 30 mm: the switch 4 mm up, the SWD header 12 mm up |
 | SMA | left (RF_IN) and right (RF_OUT) edge, 34 mm up: cards in a row join with a plain SMA male-to-male adapter |
 | Lights | a row 18 mm up, at 40, 44, 48 and 52 mm |
@@ -108,7 +119,7 @@ Measures are to the lower left corner, connectors down. They hold for every card
   without C12, where the regulator stands 6 V; with it 5.5 V at most, its resistance being 0.36 Ω. Before FB1, on the chain, it would not do: FB1 and C4 ring by themselves.
   Do not replace it with a ceramic one: its own resistance is what damps.
 - **D6 is a place for a guard diode on CAN− and CAN+** (ESD2CANFD24, 24 V, 2.5 pF), not fitted. Fit it when cables leave the bench.
-- **5 V and GND between the two connectors** as wide copper: the whole chain's current passes through every card.
+- **5 V and GND between the two connectors** as wide copper, for 2 A: the whole chain's current passes through every card.
 - **The mounting holes are not joined to ground**, and no copper lies under the screw heads: a metal box would otherwise earth a floating set.
 - **CAN− and CAN+ side by side** from connector to connector, between two grounds, with short branches up to the choke and the END switch.
 - **No switching regulator on a card.** That is why the cable carries 5 V. `hardcraft-chain-supply` is a switching converter
@@ -124,7 +135,7 @@ $A hardcraft-rf-step-atten.kicad_sch --name rf   --at 140,40 --nets 3V3=+3V3,D0=
 
 The ID ports put on GND say that this card is a step attenuator. Then the two SMA connectors, and the card is whole: chain connectors, SWD and lights are on the node's sheet.
 
-- **The choke's footprint** is in this folder (`hardcraft-can-node.pretty`), drawn from the lands TDK recommends for the ACT1210; name the folder in the
+- **Two footprints** are in this folder (`hardcraft-can-node.pretty`): the chain connector's, from the lands Molex recommends, and the choke's, from those TDK recommends for the ACT1210; name the folder in the
   project's `fp-lib-table` as `hardcraft-can-node`. KiCad's nearest one has its rows wider apart than the part's feet.
 
 **Tested**: nothing yet. The circuit is calculated; no board has been made or measured. A first program is written; it has run on a simulated chain only.
