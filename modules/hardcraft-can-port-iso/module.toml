@@ -7,8 +7,8 @@ name = "Isolated CAN FD chain port"
 what = "two 4-pin chain connectors and an isolated CAN FD transceiver, for a board whose ground stays apart from the chain's"
 category = "other"
 maker = "own"
-version = "0.2.0"
-size = [41, 28]                # est
+version = "0.3.0"
+size = [43, 28]                # est
 colour = "#1d5a46"
 supply = [4.5, 5.5]            # the chain's 5 V, which feeds the transceiver's bus side
 supply_ma = 75                 # est: from the chain while it sends (the maker's most is 73 mA); the board's logic supply gives 2 to 4 mA
@@ -18,18 +18,18 @@ verified_note = "our own design"
 built = false                  # no board of it has been made yet
 
 part3d = [
-  { ref = "J3", what = "chain", x = 5.0, y = 5.0, w = 9.6, h = 10.0, z = 9.0, colour = "#2a2a2a" },  # est
-  { ref = "J4", what = "chain", x = 36.0, y = 5.0, w = 9.6, h = 10.0, z = 9.0, colour = "#2a2a2a" },  # est
-  { ref = "U2", what = "ISO1042", x = 20.5, y = 20.0, w = 5.85, h = 11.5, z = 2.8, colour = "#1a1a1a" },  # est: it lies across the gap
-  { ref = "SW", what = "END", x = 20.5, y = 4.0, w = 9.0, h = 3.6, z = 3.5, colour = "#c0c0c0" },  # est
+  { ref = "J3", what = "chain", x = 6.0, y = 4.2, w = 12.0, h = 8.5, z = 5.9, colour = "#2a2a2a" },  # est
+  { ref = "J4", what = "chain", x = 37.0, y = 4.2, w = 12.0, h = 8.5, z = 5.9, colour = "#2a2a2a" },  # est
+  { ref = "U2", what = "ISO1042", x = 21.5, y = 20.0, w = 5.85, h = 11.5, z = 2.8, colour = "#1a1a1a" },  # est: it lies across the gap
+  { ref = "SW", what = "END", x = 21.5, y = 4.0, w = 9.0, h = 3.6, z = 3.5, colour = "#c0c0c0" },  # est
 ]
 
 [[connector]]
 name = "J3"
-type = "micro-fit"
-pos = [3.50, 9.0]     # est
+type = "micro-lock-plus"
+pos = [3.00, 8.6]     # est
 dir = "x"
-pitch = 3.0
+pitch = 2.0
 faces = "-y"
 pins = [
   { n = 1, name = "GND", kind = "ground" },
@@ -40,29 +40,29 @@ pins = [
 
 [[connector]]
 name = "J4"
-type = "micro-fit"
-pos = [34.50, 9.0]     # est
+type = "micro-lock-plus"
+pos = [34.00, 8.6]     # est
 dir = "x"
-pitch = 3.0
+pitch = 2.0
 faces = "-y"
 pins = [
-  { n = 1, name = "5V", kind = "supply" },
-  { n = 2, name = "GND", kind = "ground" },
-  { n = 3, name = "CAN+", kind = "io" },
-  { n = 4, name = "CAN-", kind = "io" },
+  { n = 1, name = "CAN+", kind = "io" },
+  { n = 2, name = "CAN-", kind = "io" },
+  { n = 3, name = "5V", kind = "supply" },
+  { n = 4, name = "GND", kind = "ground" },
 ]
 
 [circuit]
-sheet = { version = "0.2.0", omit = [], connector_at = "30,200", rewire_max = 38.1, internal = ["CAN-", "CAN+", "CANH", "CANL", "TERM_H", "TERM_MID", "TERM_L", "5V_BUS"], headings = ["Chain side@30.48,35.56", "Board side@160.02,35.56", "End of the chain@50.8,116.84"], noconnect = ["SW1.3", "SW1.6"], ports = ["5V_CHAIN", "GND_CHAIN", "3V3", "CAN_TX", "CAN_RX"], place = [
+sheet = { version = "0.3.0", omit = [], connector_at = "30,200", rewire_max = 38.1, internal = ["CAN-", "CAN+", "CANH", "CANL", "TERM_H", "TERM_MID", "TERM_L", "5V_BUS"], headings = ["Chain side@30.48,35.56", "Board side@160.02,35.56", "End of the chain@50.8,142.24"], noconnect = ["SW1.3", "SW1.6"], ports = ["5V_CHAIN", "GND_CHAIN", "3V3", "CAN_TX", "CAN_RX"], place = [
   "D1.1@43.18,50.8/270", "C2.1@55.88,50.8", "FB1.1@68.58,50.8/90", "C4.1@88.9,50.8", "C12.1@104.14,50.8", "C3.1@129.54,50.8",
   "U2.7@139.7,76.2", "R3.1@167.64,50.8", "C7.1@180.34,50.8", "C8.2@147.32,109.22/270",
-  "J3.1@50.8,76.2", "J4.1@50.8,96.52", "L1.1@111.76,76.2",
-  "SW1.2@60.96,127", "R1.1@96.52,127/90", "R2.2@96.52,132.08/270", "C1.1@116.84,127", "D6.1@134.62,129.54",
+  "J3.1@50.8,76.2", "J4.1@50.8,111.76", "L1.1@111.76,76.2",
+  "SW1.2@60.96,152.4", "R1.1@96.52,152.4/90", "R2.2@96.52,157.48/270", "C1.1@116.84,152.4", "D6.1@134.62,154.94",
 ] }
 parts = [
   { ref = "U2", part = "ISO1042BDWVR", what = "isolated CAN FD transceiver, 5 Mbit/s, its bus lines stand 70 V and 16 kV of static; 8.5 mm from side to side; ISO1042DWVR, with reinforced insulation, fits in its place", symbol = "iso1042dwv:ISO1042DWV", footprint = "hardcraft-can-port-iso:SOIC-8_7.5x5.85mm_P1.27mm", lcsc = "C484409" },
-  { ref = "J3", value = "IN: GND 5V CAN- CAN+", part = "Molex 43045-0400", what = "chain, IN", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
-  { ref = "J4", value = "OUT: 5V GND CAN+ CAN-", part = "Molex 43045-0400", what = "chain, OUT: the rows are the other way round, as the cable crosses them", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
+  { ref = "J3", value = "IN: GND 5V CAN- CAN+", part = "5055780471", what = "chain, IN", symbol = "Connector_Generic_MountingPin:Conn_01x04_MountingPin", footprint = "hardcraft-can-port-iso:Molex_Micro-Lock_Plus_5055780471_1x04-1MP_P2.00mm_Horizontal", lcsc = "C588017" },
+  { ref = "J4", value = "OUT: CAN+ CAN- 5V GND", part = "5055780471", what = "chain, OUT: numbered the other way round, as the cable crosses its wires", symbol = "Connector_Generic_MountingPin:Conn_01x04_MountingPin", footprint = "hardcraft-can-port-iso:Molex_Micro-Lock_Plus_5055780471_1x04-1MP_P2.00mm_Horizontal", lcsc = "C588017" },
   { ref = "D1", value = "SMF5.0A", what = "clamps spikes on the cable's 5 V", symbol = "Device:D_TVS", footprint = "Diode_SMD:D_SOD-123F" },
   { ref = "D6", value = "ESD2CANFD24", part = "ESD2CANFD24DBZR", what = "guards the bus lines, 24 V, 2.5 pF; a place for it, not fitted", symbol = "Device:D_TVS_Dual_AAC", footprint = "Package_TO_SOT_SMD:SOT-23" },
   { ref = "L1", part = "ACT1210-510-2P-TL00", what = "common-mode choke, 51 uH", symbol = "Device:L_Coupled_1423", footprint = "hardcraft-can-port-iso:L_CommonModeChoke_TDK_ACT1210" },
@@ -80,16 +80,16 @@ parts = [
   { ref = "C8", value = "1nF 2kV", what = "from the board's ground to the chain's, across the gap; a place for it, not fitted", symbol = "Device:C", footprint = "Capacitor_SMD:C_1812_4532Metric" },
 ]
 nets = [
-  { net = "5V_CHAIN", pins = ["J4.1", "FB1.1", "C2.1", "D1.1", "J3.2"] },
-  { net = "CAN-", pins = ["J3.3", "J4.4", "L1.2", "SW1.5", "D6.2"] },
-  { net = "CAN+", pins = ["J3.4", "J4.3", "L1.1", "SW1.2", "D6.1"] },
+  { net = "5V_CHAIN", pins = ["J4.3", "FB1.1", "C2.1", "D1.1", "J3.2"] },
+  { net = "CAN-", pins = ["J3.3", "J4.2", "L1.2", "SW1.5", "D6.2"] },
+  { net = "CAN+", pins = ["J3.4", "J4.1", "L1.1", "SW1.2", "D6.1"] },
   { net = "CANH", pins = ["L1.4", "U2.7"] },
   { net = "CANL", pins = ["L1.3", "U2.6"] },
   { net = "TERM_H", pins = ["SW1.1", "R1.1"] },
   { net = "TERM_MID", pins = ["R1.2", "C1.1", "R2.1"] },
   { net = "TERM_L", pins = ["SW1.4", "R2.2"] },
   { net = "5V_BUS", pins = ["FB1.2", "C4.1", "C12.1", "C3.1", "U2.8"] },
-  { net = "GND_CHAIN", pins = ["J4.2", "C12.2", "D6.3", "D1.2", "C1.2", "C2.2", "C3.2", "C4.2", "U2.5", "C8.2", "J3.1"] },
+  { net = "GND_CHAIN", pins = ["J3.MP", "J4.MP", "J4.4", "C12.2", "D6.3", "D1.2", "C1.2", "C2.2", "C3.2", "C4.2", "U2.5", "C8.2", "J3.1"] },
   { net = "3V3", pins = ["U2.1", "R3.1", "C7.1"] },
   { net = "GND", pins = ["C7.2", "U2.4", "C8.1"] },
   { net = "CAN_TX", pins = ["R3.2", "U2.2"] },
@@ -104,10 +104,10 @@ notes = [
 urls = [
   "https://www.ti.com/lit/ds/symlink/iso1042.pdf",
   "https://www.ti.com/lit/gpn/esd2canfd24",
-  "https://www.molex.com/en-us/products/part-detail/2147551041",
-  "https://www.farnell.com/cad/3196380.pdf",
-  "https://static.chipdip.ru/lib/101/DOC015101881.pdf",
-  "https://www.farnell.com/datasheets/3296256.pdf",
+  "https://www.molex.com/en-us/products/part-detail/5055780471",
+  "https://www.molex.com/pdm_docs/sd/5055780471_sd.pdf",
+  "https://www.molex.com/en-us/products/part-detail/2181011041",
+  "https://www.molex.com/pdm_docs/sd/2181011041_sd.pdf",
   "https://hardcraft.ai/#rfcraft",
 ]
-confidence = { circuit = "our own design from the makers' datasheets: the chain's side is the plain chain port's, the transceiver with the capacitors and the pull-up its maker asks for", cable = "rows, wire gauge and current from the cable maker's datasheet; the order of the wires from its maker's drawing 2147551040: crossed, 1-2 and 3-4", choke = "the footprint is drawn from the lands its maker recommends", dimensions = "a proposal of places; no board made yet" }
+confidence = { circuit = "our own design from the makers' datasheets: the chain's side is the plain chain port's, the transceiver with the capacitors and the pull-up its maker asks for", cable = "wire gauge, lengths and the order of the wires from the cable maker's drawing 2181011040, revision A: crossed, 1-4 and 2-3; its 3 A from the maker's datasheet", connector = "size, lands and pin 1 from its maker's drawing 5055780001, revision C; current, contact resistance and matings from the product specification 5055700001-PS; the footprint is drawn from them", choke = "the footprint is drawn from the lands its maker recommends", dimensions = "a proposal of places; no board made yet" }

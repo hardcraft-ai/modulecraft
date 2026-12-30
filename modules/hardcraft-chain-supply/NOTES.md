@@ -46,7 +46,8 @@ pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-chain-supply.kicad_sch 
 - **What makes it fall with the load**: the driver's switches are 0.16 ohm each (0.25 at the most), each whole winding of T1
   0.09 ohm at the most, and the diodes drop more as the current grows: together about 0.3 V less at 425 mA than at 25 mA.
 - **Overload**: the driver clamps its switch current at 1.75 A (1.42 to 2.15) and shuts down when it reaches about 168 °C
-  inside, to start again at about 150 °C. Until it does, the chain's 5 V carries that current: its source must stand it.
+  inside, to start again at about 150 °C. Until it does, the chain's 5 V carries that current: its source must stand it. The chain as a whole
+  is laid out for 1.5 A, with 2 A as its source's limit (`hardcraft-can-node`): two of these at full load leave 0.3 A for the rest.
 - **Starts softly**: after a delay of 3.5 to 18 ms the output rises in 1 to 8 ms (the driver's figures, into 40 µF and
   5 ohm), so the cable sees no inrush peak from the board's capacitors.
 - **Switches at about 424 kHz** (363 to 517), spread by the driver itself. L1 with C2 keeps the ripple off the cable. Beside

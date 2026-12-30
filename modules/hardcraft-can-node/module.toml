@@ -6,7 +6,7 @@ name = "CAN FD card node"
 what = "the half every card shares: controller, CAN FD, supply, lights and two 4-pin chain connectors"
 category = "other"
 maker = "own"
-version = "0.5.1"
+version = "0.6.0"
 size = [60, 50]
 colour = "#1d5a46"
 supply = [4.5, 5.5]
@@ -17,8 +17,8 @@ verified_note = "our own design"
 built = false                  # no board of it has been made yet
 
 part3d = [
-  { ref = "J3", what = "chain", x = 14.5, y = 5.0, w = 9.6, h = 10.0, z = 9.0, colour = "#2a2a2a" },  # est
-  { ref = "J4", what = "chain", x = 45.5, y = 5.0, w = 9.6, h = 10.0, z = 9.0, colour = "#2a2a2a" },  # est
+  { ref = "J3", what = "chain", x = 14.5, y = 4.2, w = 12.0, h = 8.5, z = 5.9, colour = "#2a2a2a" },  # est
+  { ref = "J4", what = "chain", x = 45.5, y = 4.2, w = 12.0, h = 8.5, z = 5.9, colour = "#2a2a2a" },  # est
   { ref = "N1", what = "STM32C092", x = 16, y = 21, w = 9.0, h = 9.0, z = 0.9, colour = "#1a1a1a" },  # est
   { ref = "N2", what = "TCAN1042", x = 29, y = 20, w = 6.0, h = 4.9, z = 0.9, colour = "#1a1a1a" },  # est
   { ref = "J5", what = "SWD", x = 30, y = 12, w = 6.4, h = 5.0, z = 5.7, colour = "#1a1a1a" },  # est
@@ -37,10 +37,10 @@ holes = [{ x = 4.0, y = 4.0, d = 3.2 }, { x = 56.0, y = 4.0, d = 3.2 }, { x = 4.
 
 [[connector]]
 name = "J3"
-type = "micro-fit"
-pos = [13.00, 9.0]     # est
+type = "micro-lock-plus"
+pos = [11.50, 8.6]     # est
 dir = "x"
-pitch = 3.0
+pitch = 2.0
 faces = "-y"
 pins = [
   { n = 1, name = "GND", kind = "ground" },
@@ -51,20 +51,20 @@ pins = [
 
 [[connector]]
 name = "J4"
-type = "micro-fit"
-pos = [44.00, 9.0]     # est
+type = "micro-lock-plus"
+pos = [42.50, 8.6]     # est
 dir = "x"
-pitch = 3.0
+pitch = 2.0
 faces = "-y"
 pins = [
-  { n = 1, name = "5V", kind = "supply" },
-  { n = 2, name = "GND", kind = "ground" },
-  { n = 3, name = "CAN+", kind = "io" },
-  { n = 4, name = "CAN-", kind = "io" },
+  { n = 1, name = "CAN+", kind = "io" },
+  { n = 2, name = "CAN-", kind = "io" },
+  { n = 3, name = "5V", kind = "supply" },
+  { n = 4, name = "GND", kind = "ground" },
 ]
 
 [circuit]
-sheet = { omit = [], internal = ["5V_CHAIN", "CAN-", "CAN+", "CANH", "CANL", "TERM_H", "TERM_MID", "TERM_L", "CAN_TX", "CAN_RX", "OSC_IN", "OSC_OUT", "NRST", "SWDIO", "SWCLK", "STEP_OUT", "LED_PWR", "LED_BUS", "LED_BUS_A", "LED_RF", "LED_RF_A", "LED_ERR", "LED_ERR_A"], headings = ["Chain@30.48,20.32", "Supply@30.48,132.08", "Controller@177.8,30.48", "Lights@177.8,170.18"], mirror = ["U2"], noconnect = ["U1.11", "U1.12", "U1.14", "SW1.3", "SW1.6", "J5.6", "J5.7", "J5.8"], ports = ["5V", "3V3", "STEP", "AIN", "IO0", "IO1", "IO2", "IO3", "IO4", "IO5", "IO6", "IO7", "ID0", "ID1", "ID2", "ID3", "ID4", "REV0", "REV1"], place = [
+sheet = { version = "0.6.0", omit = [], internal = ["5V_CHAIN", "CAN-", "CAN+", "CANH", "CANL", "TERM_H", "TERM_MID", "TERM_L", "CAN_TX", "CAN_RX", "OSC_IN", "OSC_OUT", "NRST", "SWDIO", "SWCLK", "STEP_OUT", "LED_PWR", "LED_BUS", "LED_BUS_A", "LED_RF", "LED_RF_A", "LED_ERR", "LED_ERR_A"], headings = ["Chain@30.48,20.32", "Supply@30.48,132.08", "Controller@177.8,30.48", "Lights@177.8,170.18"], mirror = ["U2"], noconnect = ["U1.11", "U1.12", "U1.14", "SW1.3", "SW1.6", "J5.6", "J5.7", "J5.8"], ports = ["5V", "3V3", "STEP", "AIN", "IO0", "IO1", "IO2", "IO3", "IO4", "IO5", "IO6", "IO7", "ID0", "ID1", "ID2", "ID3", "ID4", "REV0", "REV1"], place = [
   "J3.1@50.8,48.26", "J4.1@50.8,78.74", "D6.1@116.84,99.06", "L1.1@91.44,68.58", "U2.7@124.46,68.58",
   "SW1.2@60.96,101.6", "R1.1@93.98,99.06/90", "R2.1@93.98,109.22/90", "C1.1@111.76,111.76",
   "C7.1@157.48,50.8", "C3.1@119.38,50.8", "D1.1@45.72,149.86/270", "C2.1@58.42,152.4",
@@ -79,8 +79,8 @@ parts = [
   { ref = "U1", part = "STM32C092KBT6", what = "controller", symbol = "stm32c092kb:STM32C092KBTx", footprint = "Package_QFP:LQFP-32_7x7mm_P0.8mm" },
   { ref = "U2", part = "TCAN1042HGVDR", what = "CAN FD transceiver, 5 Mbit/s, its bus lines stand 70 V and 15 kV of static", symbol = "tcan1042hgv:TCAN1042HGV", footprint = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" },
   { ref = "U3", part = "LP5907MFX-3.3/NOPB", what = "3.3 V, 250 mA", symbol = "Regulator_Linear:LP5907MFX-3.3", footprint = "Package_TO_SOT_SMD:SOT-23-5" },
-  { ref = "J3", value = "IN: GND 5V CAN- CAN+", part = "Molex 43045-0400", what = "chain, IN", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
-  { ref = "J4", value = "OUT: 5V GND CAN+ CAN-", part = "Molex 43045-0400", what = "chain, OUT: the rows are the other way round, as the cable crosses them", symbol = "Connector_Generic:Conn_02x02_Top_Bottom", footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal" },
+  { ref = "J3", value = "IN: GND 5V CAN- CAN+", part = "5055780471", what = "chain, IN", symbol = "Connector_Generic_MountingPin:Conn_01x04_MountingPin", footprint = "hardcraft-can-node:Molex_Micro-Lock_Plus_5055780471_1x04-1MP_P2.00mm_Horizontal", lcsc = "C588017" },
+  { ref = "J4", value = "OUT: CAN+ CAN- 5V GND", part = "5055780471", what = "chain, OUT: numbered the other way round, as the cable crosses its wires", symbol = "Connector_Generic_MountingPin:Conn_01x04_MountingPin", footprint = "hardcraft-can-node:Molex_Micro-Lock_Plus_5055780471_1x04-1MP_P2.00mm_Horizontal", lcsc = "C588017" },
   { ref = "J5", value = "SWD", part = "Samtec FTSH-105-01-F-DV-K", what = "programming and debug, the usual 10 pins of 1.27 mm", symbol = "Connector:Conn_ARM_JTAG_SWD_10", footprint = "Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD" },
   { ref = "D1", value = "SMF5.0A", what = "clamps spikes on the cable's 5 V", symbol = "Device:D_TVS", footprint = "Diode_SMD:D_SOD-123F" },
   { ref = "D6", value = "ESD2CANFD24", part = "ESD2CANFD24DBZR", what = "guards the bus lines, 24 V, 2.5 pF; a place for it, not fitted", symbol = "Device:D_TVS_Dual_AAC", footprint = "Package_TO_SOT_SMD:SOT-23" },
@@ -113,9 +113,9 @@ parts = [
   { ref = "R7", value = "1k", what = "ERR", symbol = "Device:R", footprint = "Resistor_SMD:R_0402_1005Metric" },
 ]
 nets = [
-  { net = "5V_CHAIN", pins = ["J3.2", "J4.1", "D1.1", "C2.1", "FB1.1"] },
-  { net = "CAN-", pins = ["J3.3", "J4.4", "L1.2", "SW1.5", "D6.2"] },
-  { net = "CAN+", pins = ["J3.4", "J4.3", "L1.1", "SW1.2", "D6.1"] },
+  { net = "5V_CHAIN", pins = ["J3.2", "J4.3", "D1.1", "C2.1", "FB1.1"] },
+  { net = "CAN-", pins = ["J3.3", "J4.2", "L1.2", "SW1.5", "D6.2"] },
+  { net = "CAN+", pins = ["J3.4", "J4.1", "L1.1", "SW1.2", "D6.1"] },
   { net = "CANH", pins = ["L1.4", "U2.7"] },
   { net = "CANL", pins = ["L1.3", "U2.6"] },
   { net = "TERM_H", pins = ["SW1.1", "R1.1"] },
@@ -123,7 +123,7 @@ nets = [
   { net = "TERM_L", pins = ["R2.2", "SW1.4"] },
   { net = "5V", pins = ["FB1.2", "C12.1", "C4.1", "C3.1", "U2.3", "C5.1", "U3.1", "U3.3"] },
   { net = "3V3", pins = ["U3.5", "C6.1", "C7.1", "C8.1", "U2.5", "U1.4", "J5.1", "R4.1"] },
-  { net = "GND", pins = ["J3.1", "J4.2", "C12.2", "D6.3", "D1.2", "C1.2", "C2.2", "C3.2", "U2.2", "U2.8", "C4.2", "C5.2", "U3.2", "C6.2", "C7.2", "C8.2", "C9.2", "U1.5", "Y1.2", "Y1.4", "C10.2", "C11.2", "J5.3", "J5.5", "J5.9", "D2.1", "D3.1", "D4.1", "D5.1"] },
+  { net = "GND", pins = ["J3.MP", "J4.MP", "J3.1", "J4.4", "C12.2", "D6.3", "D1.2", "C1.2", "C2.2", "C3.2", "U2.2", "U2.8", "C4.2", "C5.2", "U3.2", "C6.2", "C7.2", "C8.2", "C9.2", "U1.5", "Y1.2", "Y1.4", "C10.2", "C11.2", "J5.3", "J5.5", "J5.9", "D2.1", "D3.1", "D4.1", "D5.1"] },
   { net = "CAN_TX", pins = ["U1.16", "U2.1"] },
   { net = "CAN_RX", pins = ["U1.15", "U2.4"] },
   { net = "OSC_IN", pins = ["U1.2", "Y1.1", "C10.1"] },
@@ -165,12 +165,12 @@ urls = [
   "https://www.ti.com/lit/ds/symlink/lp5907.pdf",
   "https://www.ti.com/lit/gpn/esd2canfd24",
   "https://download.epsondevice.com/td/pdf/brief/FA-238_en.pdf",
-  "https://www.molex.com/en-us/products/part-detail/2147551041",
-  "https://www.farnell.com/cad/3196380.pdf",
-  "https://static.chipdip.ru/lib/101/DOC015101881.pdf",
-  "https://www.farnell.com/datasheets/3296256.pdf",
+  "https://www.molex.com/en-us/products/part-detail/5055780471",
+  "https://www.molex.com/pdm_docs/sd/5055780471_sd.pdf",
+  "https://www.molex.com/en-us/products/part-detail/2181011041",
+  "https://www.molex.com/pdm_docs/sd/2181011041_sd.pdf",
   "https://github.com/STMicroelectronics/stm32c0xx-hal-driver",
   "https://docs.embassy.dev/stm32-metapac/git/stm32c092kb/can/regs/struct.Tscc.html",
   "https://hardcraft.ai/#rfcraft",
 ]
-confidence = { circuit = "our own design from the makers' datasheets", cable = "rows, wire gauge and current from the cable maker's datasheet; the order of the wires from its maker's drawing 2147551040: crossed, 1-2 and 3-4", choke = "the footprint is drawn from the lands its maker recommends", timing = "the frame stamps from ST's own driver source; the stamp's timer, TIM3, from the reference manual RM0490; nothing measured", dimensions = "the card's standard size and places; laid out, no board made yet" }
+confidence = { circuit = "our own design from the makers' datasheets", cable = "wire gauge, lengths and the order of the wires from the cable maker's drawing 2181011040, revision A: crossed, 1-4 and 2-3; its 3 A from the maker's datasheet", connector = "size, lands and pin 1 from its maker's drawing 5055780001, revision C; current, contact resistance and matings from the product specification 5055700001-PS; the footprint is drawn from them", choke = "the footprint is drawn from the lands its maker recommends", timing = "the frame stamps from ST's own driver source; the stamp's timer, TIM3, from the reference manual RM0490; nothing measured", dimensions = "the card's standard size and places; laid out, no board made yet" }
