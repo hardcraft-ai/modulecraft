@@ -2,7 +2,7 @@
 id = "hardcraft-can-port"
 name = "CAN FD chain port"
 what = "two 4-pin chain connectors and a CAN FD transceiver, for a board that has its own controller"
-version = "0.2.0"
+version = "0.2.1"
 module = "hardcraft-can-port"
 status = "drawn"           # drawn: not yet built on a board of ours; built; tested
 supply = [4.5, 5.5]

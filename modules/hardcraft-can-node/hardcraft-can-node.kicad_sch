@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "CAN FD card node")
-		(rev "0.6.0")
+		(rev "0.6.1")
 		(company "Hardcraft ModuleCraft")
 		(comment 1 "from module hardcraft-can-node")
 	)
@@ -4645,7 +4645,7 @@
 				(hide yes)
 			)
 		)
-		(property "Purpose" "guards the bus lines, 24 V, 2.5 pF; a place for it, not fitted"
+		(property "Purpose" "guards the bus lines, 24 V, 2.5 pF; always fitted"
 			(at 173.99 111.76 0)
 			(effects
 				(font

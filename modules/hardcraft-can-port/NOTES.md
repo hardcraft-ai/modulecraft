@@ -47,7 +47,9 @@ pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-can-port.kicad_sch --na
 - 5V_CHAIN and GND between the connectors as wide copper, for 2 A: the whole chain's current may pass through.
 - **C12 (100 µF, electrolytic) stays**, also on a board with other capacitors on its 5 V: its own resistance damps the jump when a cable
   is plugged in live. No ceramic one in its place.
-- D6 is a place for a guard diode, not fitted. Fit it when cables leave the bench.
+- **D6, the guard diode on CAN− and CAN+ (ESD2CANFD24, 24 V, 2.5 pF), is always fitted**, on the bench too. The chain's cables are plugged in
+  by hand, and a hand carries a static charge: the transceiver is not to take it alone. Close to the connectors, its ground pin
+  on a short way to the chain's ground.
 - **The connector's and the choke's footprints** are in this folder (`hardcraft-can-port.pretty`); name the folder in the project's `fp-lib-table` as `hardcraft-can-port`.
 - On a board with a radio: the connectors on another edge than the antennas, and the bus silent while something is measured.
 

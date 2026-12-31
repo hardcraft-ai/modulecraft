@@ -118,7 +118,9 @@ Measures are to the lower left corner, connectors down. They hold for every card
 - **C12 (100 µF, electrolytic) stands after FB1, on the card's own 5 V.** A cable plugged in live makes the ceramic capacitors ring: calculated, up to 9 V
   without C12, where the regulator stands 6 V; with it 5.5 V at most, its resistance being 0.36 Ω. Before FB1, on the chain, it would not do: FB1 and C4 ring by themselves.
   Do not replace it with a ceramic one: its own resistance is what damps.
-- **D6 is a place for a guard diode on CAN− and CAN+** (ESD2CANFD24, 24 V, 2.5 pF), not fitted. Fit it when cables leave the bench.
+- **D6, the guard diode on CAN− and CAN+ (ESD2CANFD24, 24 V, 2.5 pF), is always fitted**, on the bench too. The chain's cables are plugged in
+  by hand, and a hand carries a static charge: the transceiver is not to take it alone. Close to the connectors, its ground pin
+  on a short way to the chain's ground.
 - **5 V and GND between the two connectors** as wide copper, for 2 A: the whole chain's current passes through every card.
 - **The mounting holes are not joined to ground**, and no copper lies under the screw heads: a metal box would otherwise earth a floating set.
 - **CAN− and CAN+ side by side** from connector to connector, between two grounds, with short branches up to the choke and the END switch.

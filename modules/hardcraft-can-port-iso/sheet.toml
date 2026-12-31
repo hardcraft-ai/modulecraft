@@ -2,7 +2,7 @@
 id = "hardcraft-can-port-iso"
 name = "Isolated CAN FD chain port"
 what = "two 4-pin chain connectors and an isolated CAN FD transceiver, for a board whose ground stays apart from the chain's"
-version = "0.3.0"
+version = "0.3.1"
 module = "hardcraft-can-port-iso"
 status = "drawn"           # drawn: not yet built on a board of ours; built; tested
 supply = [4.5, 5.5]
