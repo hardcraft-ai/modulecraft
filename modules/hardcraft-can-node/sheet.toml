@@ -2,7 +2,7 @@
 id = "hardcraft-can-node"
 name = "CAN FD card node"
 what = "the half every card shares: controller, CAN FD, supply, lights and two 4-pin chain connectors"
-version = "0.6.0"
+version = "0.6.1"
 module = "hardcraft-can-node"
 status = "drawn"           # drawn: not yet built on a board of ours; built; tested
 supply = [4.5, 5.5]

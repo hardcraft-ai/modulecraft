@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "Isolated CAN FD chain port")
-		(rev "0.3.0")
+		(rev "0.3.1")
 		(company "Hardcraft ModuleCraft")
 		(comment 1 "from module hardcraft-can-port-iso")
 	)
@@ -2604,7 +2604,7 @@
 				(hide yes)
 			)
 		)
-		(property "Purpose" "guards the bus lines, 24 V, 2.5 pF; a place for it, not fitted"
+		(property "Purpose" "guards the bus lines, 24 V, 2.5 pF; always fitted"
 			(at 184.15 139.7 0)
 			(effects
 				(font

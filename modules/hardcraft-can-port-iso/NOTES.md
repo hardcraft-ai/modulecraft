@@ -26,8 +26,8 @@ pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-can-port-iso.kicad_sch 
     --nets 3V3=+3V3,CAN_TX=CAN_TX,CAN_RX=CAN_RX,5V_CHAIN=5V_CHAIN,GND_CHAIN=GND_CHAIN
 ```
 
-- **Two places are not fitted**: D6 and C8. The sheet cannot say so, so mark them on the board once it is added, by the
-  names they got there: `pcbcraft schematic set BOARD.kicad_sch REF --dnp yes`.
+- **One place is not fitted**: C8. The sheet cannot say so, so mark it on the board once the sheet is added, by the name it
+  got there: `pcbcraft schematic set BOARD.kicad_sch REF --dnp yes`. D6 is fitted always.
 - **Two grounds.** GND_CHAIN is a port, not the global ground: give it a net of its own on the board. Only U2 joins the two
   sides, and the place C8 when something is fitted there.
 - **The chain feeds the port's own chain side**, through FB1: U2's bus half, about 45 mA while it drives the bus (75 mA
@@ -97,7 +97,9 @@ pcbcraft schematic sheet BOARD.kicad_sch --add hardcraft-can-port-iso.kicad_sch 
 - 5V_CHAIN and GND_CHAIN between the connectors as wide copper, for 2 A: the whole chain's current may pass through.
 - **C12 (100 µF, electrolytic) stays**: its own resistance damps the jump when a cable is plugged in live. No ceramic one
   in its place.
-- D6 is a place for a guard diode, not fitted. Fit it when cables leave the bench.
+- **D6, the guard diode on CAN− and CAN+ (ESD2CANFD24, 24 V, 2.5 pF), is always fitted**, on the bench too. The chain's cables are plugged in
+  by hand, and a hand carries a static charge: the transceiver is not to take it alone. Close to the connectors, its ground pin
+  on a short way to the chain's ground.
 - **The connector's and the choke's footprints** are in this folder (`hardcraft-can-port-iso.pretty`); name the folder in the project's
   `fp-lib-table` as `hardcraft-can-port-iso`. They are the same as the plain port's.
 - On a board with a radio: the connectors on another edge than the antennas, and the bus silent while something is measured.
